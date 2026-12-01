@@ -208,6 +208,7 @@ interface BubbleSvgOverlayTextTarget {
   captureLayout(): void;
   clear(): void;
   clearCapturedLayout(): void;
+  getReservedHorizontalOffset(): number;
   getCapturedSize(): DrawableSize | undefined;
   getSize(): DrawableSize;
   refresh(): void;
@@ -499,6 +500,7 @@ function createTextTarget(
   group: SVGGElement,
 ): BubbleSvgOverlayTextTarget {
   let size: DrawableSize = { width: 180, height: 48 };
+  let alignment: BubbleSvgOverlayTextLayout["alignment"] = "center";
   let layoutProvider: (() => BubbleSvgOverlayRenderedText) | undefined;
   let capturedLayoutProvider: (() => BubbleSvgOverlayRenderedText) | undefined;
   let capturedSize: DrawableSize | undefined;
@@ -590,6 +592,7 @@ function createTextTarget(
     children.push(text);
     group.replaceChildren(...children);
     size = { width: layout.width, height: layout.height };
+    alignment = layout.alignment;
   };
 
   const applyLayout = (layoutInput: BubbleSvgOverlayTextLayout): void => {
@@ -631,6 +634,7 @@ function createTextTarget(
     children.push(text);
     group.replaceChildren(...children);
     size = { width: layout.width, height: layout.height };
+    alignment = layout.alignment;
   };
 
   const applyRendered = (rendered: BubbleSvgOverlayRenderedText): void => {
@@ -665,6 +669,12 @@ function createTextTarget(
     clearCapturedLayout(): void {
       capturedLayoutProvider = undefined;
       capturedSize = undefined;
+    },
+    getReservedHorizontalOffset(): number {
+      if (capturedSize === undefined || alignment === "center") return 0;
+      // The visible layout has its own center. Align its edge to the reserved layout.
+      const halfWidthDifference = (capturedSize.width - size.width) / 2;
+      return alignment === "left" ? -halfWidthDifference : halfWidthDifference;
     },
     getCapturedSize(): DrawableSize | undefined {
       return capturedSize;
@@ -1555,9 +1565,11 @@ export function createSvgOverlaySurface(
         toDomTransform(portraitX, portraitY),
       );
     }
+    const visibleTextX =
+      textX + text.getReservedHorizontalOffset() * scaleMultiplier;
     textGroup.setAttribute(
       "transform",
-      `${toDomTransform(textX, centerY)} scale(${scaleMultiplier})`,
+      `${toDomTransform(visibleTextX, centerY)} scale(${scaleMultiplier})`,
     );
     const indicatorX =
       textX +

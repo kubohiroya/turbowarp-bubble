@@ -103,6 +103,15 @@ function actor(id: string, x = 0, y = 0) {
   };
 }
 
+function firstTextAnchorX(window: Window): number {
+  const layer = window.document.querySelector('[data-bubble-layer="text"]')!;
+  const [, translateX, scale] = layer
+    .getAttribute("transform")!
+    .match(/translate\(([-\d.]+) [-\d.]+\) scale\(([-\d.]+)\)/u)!;
+  const lineX = Number(layer.querySelector("tspan")!.getAttribute("x"));
+  return Number(translateX) + lineX * Number(scale);
+}
+
 function speechTailTip(harness: ReturnType<typeof createHarness>) {
   const body = harness.window.document.querySelector(
     '[data-bubble-layer="body"]',
@@ -494,6 +503,44 @@ describe("SVG overlay backend", () => {
 
     await handle.close();
   });
+
+  it.each(["left", "center", "right"] as const)(
+    "keeps %s alignment while revealing and wrapping reserved text",
+    async (alignment) => {
+      const harness = createHarness();
+      const textLayouts = createSvgTextLayoutComposition();
+      textLayouts.defineStyle({ name: "body", alignment });
+      const composition = createTurboWarpBubbleComposition(harness.runtime, {
+        document: harness.window.document as unknown as Document,
+        svgOverlayTextCapability:
+          createSvgTextOverlayTextCapability(textLayouts),
+      });
+      composition.defineStyle({
+        name: "reserved",
+        placement: "FOOTER_LIKE",
+        textStyle: "body",
+        reveal: { unit: "CHARACTER", layout: "RESERVED", intervalSeconds: 0 },
+      });
+      const handle = await composition.show({
+        actor: actor("sprite-1"),
+        actorKey: "sprite-1",
+        kind: "say",
+        styleName: "reserved",
+        text: "ABC\nA",
+      });
+      const firstAnchor = firstTextAnchorX(harness.window);
+      expect(harness.window.document.querySelector("text")?.textContent).toBe(
+        "A",
+      );
+      while (await handle.revealNext()) {
+        expect(firstTextAnchorX(harness.window)).toBeCloseTo(firstAnchor);
+      }
+      expect(
+        harness.window.document.querySelectorAll("text tspan"),
+      ).toHaveLength(2);
+      await handle.close();
+    },
+  );
 
   it("relayouts both reserved full text and currently revealed text", async () => {
     const harness = createHarness();
@@ -1037,6 +1084,7 @@ describe("SVG overlay backend ruby content", () => {
       text: rubySentence,
     });
     const reservedHeight = bodyHeight(harness.window);
+    const firstAnchor = firstTextAnchorX(harness.window);
     const states: string[] = [];
     const record = (): void => {
       const readings = rubyTspans(harness.window, "reading");
@@ -1045,6 +1093,7 @@ describe("SVG overlay backend ruby content", () => {
       for (const base of bases) expect(base.textContent).toBe("中野");
       // RESERVED keeps the full content's size, reading room included.
       expect(bodyHeight(harness.window)).toBe(reservedHeight);
+      expect(firstTextAnchorX(harness.window)).toBeCloseTo(firstAnchor);
       states.push(
         harness.window.document.querySelector("text")?.textContent ?? "",
       );
