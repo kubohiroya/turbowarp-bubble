@@ -90,7 +90,7 @@
   "peerDependencies": {
     "@kubohiroya/turbowarp-asset-cache": "^0.10.1",
     "@kubohiroya/turbowarp-async-input": "^0.15.0",
-    "@kubohiroya/turbowarp-runtime-expression": "^0.12.1"
+    "@kubohiroya/turbowarp-runtime-expression": ">=0.12.1 <0.14.0"
   },
   "peerDependenciesMeta": {
     "@kubohiroya/turbowarp-async-input": {
@@ -108,9 +108,9 @@
     "@kubohiroya/turbowarp-asset-cache": "^0.10.1",
     "@kubohiroya/turbowarp-async-input": "^0.15.0",
     "@kubohiroya/turbowarp-extension-data-editor": "^0.11.5",
-    "@kubohiroya/turbowarp-extension-manifest": "^0.9.1",
-    "@kubohiroya/turbowarp-runtime-expression": "^0.12.1",
-    "@kubohiroya/vite-plugin-turbowarp-extension": "^0.12.0",
+    "@kubohiroya/turbowarp-extension-manifest": "^0.10.0",
+    "@kubohiroya/turbowarp-runtime-expression": "^0.13.0",
+    "@kubohiroya/vite-plugin-turbowarp-extension": "^1.0.0",
     "@types/node": "^26.1.2",
     "eslint": "^10.8.0",
     "happy-dom": "20.14.6",

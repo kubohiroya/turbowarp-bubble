@@ -28,14 +28,14 @@ importers:
         specifier: ^0.11.5
         version: 0.11.5(react@18.3.1)
       '@kubohiroya/turbowarp-extension-manifest':
-        specifier: ^0.9.1
-        version: 0.9.1
+        specifier: ^0.10.0
+        version: 0.10.0
       '@kubohiroya/turbowarp-runtime-expression':
-        specifier: ^0.12.1
-        version: 0.12.1
+        specifier: ^0.13.0
+        version: 0.13.0
       '@kubohiroya/vite-plugin-turbowarp-extension':
-        specifier: ^0.12.0
-        version: 0.12.0(vite@8.2.1(@types/node@26.1.2)(yaml@2.9.1))
+        specifier: ^1.0.0
+        version: 1.0.0(vite@8.2.1(@types/node@26.1.2)(yaml@2.9.1))
       '@types/node':
         specifier: ^26.1.2
         version: 26.1.2
@@ -172,24 +172,24 @@ packages:
       react-dom:
         optional: true
 
-  '@kubohiroya/turbowarp-extension-manifest@0.9.1':
-    resolution: {integrity: sha512-/RfNPvFGFskDPTIo1rzNCdfkNVp7XdyIPG0TGqRR09CHm5eonJPfDanDvNFQcsUIuPfnlUyVaYJXDUiqzpgHDA==}
+  '@kubohiroya/turbowarp-extension-manifest@0.10.0':
+    resolution: {integrity: sha512-wVfguUWhAeMu3mDQCURSHGILdq6YN9CnkCISokbUV26c13FP0Y/Q30sMPs/ktrndIXIpVWlJu+KG9RzB7ydGPA==}
     engines: {node: '>=24'}
 
   '@kubohiroya/turbowarp-named-data@0.9.0':
     resolution: {integrity: sha512-Kk9wWQd8DORKXAwGNcDcdlvPQNtFKJQFv/ltM9l4CTFUkEXfVrGgrTz+pJuSwLhE3QDXDi8ox+jvMKS+3qCS7w==}
     engines: {node: '>=24'}
 
-  '@kubohiroya/turbowarp-runtime-expression@0.12.1':
-    resolution: {integrity: sha512-zmhbsJpoeLFEAPJDzBKOeGQZo6osA557kJEgsgLpOO45PL1oDTqx8XJXQR5XpGGlpMa2hkfMDdCYDDVN3qqFJA==}
+  '@kubohiroya/turbowarp-runtime-expression@0.13.0':
+    resolution: {integrity: sha512-l7gmZxVEzkMl1MxzI445y6/5MsWNx7IREUlMs/tpfK1lnyYaPRoh1UOU14SRunYLAD3DP5SUA93K+fvZt15SgQ==}
     engines: {node: '>=24'}
 
   '@kubohiroya/turbowarp-svg-text@0.17.1':
     resolution: {integrity: sha512-UWXOO8Mh5aE7xoriKclcPn8fyCuv23hur8XKCEV0IEuhRQy7XQsmeNAT5AW60Ewy13kodXL6a0CeIinCO98DeQ==}
     engines: {node: '>=24'}
 
-  '@kubohiroya/vite-plugin-turbowarp-extension@0.12.0':
-    resolution: {integrity: sha512-N0coyfka5ACKxRpXRtaCeDS7AmiAxr0QkrSP8w7REB/4yqiFxiG2z0GePczCXYpKC+cvWP0+WgYJKp29NvUNCQ==}
+  '@kubohiroya/vite-plugin-turbowarp-extension@1.0.0':
+    resolution: {integrity: sha512-pNRv9mSfW6jn85vqxlYYpQqqDUrarv9Rf4xY51zHANppe8E+W/FP6ev0TQqLC6wF256OfQyUEyfev0x8OzjEFA==}
     engines: {node: '>=24'}
     peerDependencies:
       vite: '>=8.0.0'
@@ -1169,15 +1169,15 @@ snapshots:
     optionalDependencies:
       react: 18.3.1
 
-  '@kubohiroya/turbowarp-extension-manifest@0.9.1': {}
+  '@kubohiroya/turbowarp-extension-manifest@0.10.0': {}
 
   '@kubohiroya/turbowarp-named-data@0.9.0': {}
 
-  '@kubohiroya/turbowarp-runtime-expression@0.12.1': {}
+  '@kubohiroya/turbowarp-runtime-expression@0.13.0': {}
 
   '@kubohiroya/turbowarp-svg-text@0.17.1': {}
 
-  '@kubohiroya/vite-plugin-turbowarp-extension@0.12.0(vite@8.2.1(@types/node@26.1.2)(yaml@2.9.1))':
+  '@kubohiroya/vite-plugin-turbowarp-extension@1.0.0(vite@8.2.1(@types/node@26.1.2)(yaml@2.9.1))':
     dependencies:
       acorn: 8.18.0
       magic-string: 1.4.5
