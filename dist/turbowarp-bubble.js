@@ -12144,6 +12144,7 @@ function createTextTarget(document, group) {
     width: 180,
     height: 48
   };
+  let alignment = "center";
   let layoutProvider;
   let capturedLayoutProvider;
   let capturedSize;
@@ -12203,6 +12204,7 @@ function createTextTarget(document, group) {
       width: layout.width,
       height: layout.height
     };
+    alignment = layout.alignment;
   };
   const applyLayout = (layoutInput) => {
     const layout = normalizeTextLayout(layoutInput);
@@ -12227,6 +12229,7 @@ function createTextTarget(document, group) {
       width: layout.width,
       height: layout.height
     };
+    alignment = layout.alignment;
   };
   const applyRendered = (rendered) => {
     if (rendered.kind === "rich") {
@@ -12259,6 +12262,11 @@ function createTextTarget(document, group) {
     clearCapturedLayout() {
       capturedLayoutProvider = void 0;
       capturedSize = void 0;
+    },
+    getReservedHorizontalOffset() {
+      if (capturedSize === void 0 || alignment === "center") return 0;
+      const halfWidthDifference = (capturedSize.width - size.width) / 2;
+      return alignment === "left" ? -halfWidthDifference : halfWidthDifference;
     },
     getCapturedSize() {
       return capturedSize;
@@ -12845,7 +12853,8 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
       portraitBlink,
       portraitLipSync
     ]) target.group.setAttribute("transform", toDomTransform(portraitX, portraitY));
-    textGroup.setAttribute("transform", `${toDomTransform(textX, centerY)} scale(${scaleMultiplier})`);
+    const visibleTextX = textX + text.getReservedHorizontalOffset() * scaleMultiplier;
+    textGroup.setAttribute("transform", `${toDomTransform(visibleTextX, centerY)} scale(${scaleMultiplier})`);
     const indicatorX = textX + textSize.width / 2 - indicatorSize.width / 2 - contentGap$1 * scaleMultiplier;
     const indicatorY = centerY - textSize.height / 2 + indicatorSize.height / 2 + contentGap$1 * scaleMultiplier;
     continueIndicator.group.setAttribute("transform", toDomTransform(indicatorX, indicatorY));
@@ -13952,7 +13961,7 @@ var builtInBubbleStyles = Object.freeze([Object.freeze({
   textStyle: "default"
 })]);
 var EXTENSION_DOCS_URI = "https://kubohiroya.github.io/turbowarp-bubble/";
-var EXTENSION_VERSION = "0.22.2";
+var EXTENSION_VERSION = "0.22.3";
 var BLOCK_ICON_URI = extensionConfig$1.blockIconURI;
 function extensionError(message) {
   const error = /* @__PURE__ */ new Error(`[Bubble] ${message}`);

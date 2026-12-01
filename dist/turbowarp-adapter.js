@@ -6409,50 +6409,50 @@ function os(e, t) {
 	let n = {
 		width: 180,
 		height: 48
-	}, r, i, a, o = (t) => {
+	}, r = "center", i, a, o, s = (t) => {
 		if (t.backgroundColor === void 0 || t.backgroundColor === "transparent") return;
 		let n = e.createElementNS(Lo, "rect");
 		return n.setAttribute("x", String(-t.width / 2)), n.setAttribute("y", String(-t.height / 2)), n.setAttribute("width", String(t.width)), n.setAttribute("height", String(t.height)), n.setAttribute("fill", t.backgroundColor), t.backgroundCornerRadius !== void 0 && n.setAttribute("rx", String(t.backgroundCornerRadius)), n;
-	}, s = (t, n) => {
+	}, c = (t, n) => {
 		let r = e.createElementNS(Lo, "text");
 		return r.setAttribute("text-anchor", n), r.setAttribute("fill", t.fill), r.setAttribute("font-family", t.fontFamily), r.setAttribute("font-size", String(t.fontSize)), t.preserveWhitespace !== !1 && r.setAttributeNS(Ro, "xml:space", "preserve"), t.fontStyle !== void 0 && r.setAttribute("font-style", t.fontStyle), t.fontWeight !== void 0 && r.setAttribute("font-weight", String(t.fontWeight)), r;
-	}, c = (r) => {
-		let i = [], a = o(r);
-		a !== void 0 && i.push(a);
-		let c = s(r, "start"), l = (t, n, r, i, a) => {
+	}, l = (i) => {
+		let a = [], o = s(i);
+		o !== void 0 && a.push(o);
+		let l = c(i, "start"), u = (t, n, r, i, a) => {
 			let o = e.createElementNS(Lo, "tspan");
-			o.setAttribute("x", String(n)), o.setAttribute("y", String(r)), i !== void 0 && o.setAttribute("font-size", String(i)), a !== void 0 && o.setAttribute("data-bubble-ruby", a), o.textContent = t, c.appendChild(o);
+			o.setAttribute("x", String(n)), o.setAttribute("y", String(r)), i !== void 0 && o.setAttribute("font-size", String(i)), a !== void 0 && o.setAttribute("data-bubble-ruby", a), o.textContent = t, l.appendChild(o);
 		};
-		for (let e of r.lines) for (let t of e.fragments) {
+		for (let e of i.lines) for (let t of e.fragments) {
 			if (t.type === "text") {
-				l(t.text, t.x, t.baseline);
+				u(t.text, t.x, t.baseline);
 				continue;
 			}
 			let { base: e, reading: n } = t;
-			l(n.text, n.x, n.baseline, n.fontSize, "reading"), l(e.text, e.x, e.baseline, e.fontSize, "base");
+			u(n.text, n.x, n.baseline, n.fontSize, "reading"), u(e.text, e.x, e.baseline, e.fontSize, "base");
 		}
-		i.push(c), t.replaceChildren(...i), n = {
-			width: r.width,
-			height: r.height
-		};
-	}, l = (r) => {
-		let i = es(r), a = [], c = o(i);
-		c !== void 0 && a.push(c);
-		let l = i.alignment === "left" ? "start" : i.alignment === "right" ? "end" : "middle", u = i.alignment === "left" ? -i.width / 2 : i.alignment === "right" ? i.width / 2 : 0, d = s(i, l), f = -Math.max(i.fontSize, (i.lines.length - 1) * i.lineHeight + i.fontSize) / 2 + i.fontSize;
-		i.lines.forEach((t, n) => {
-			let r = e.createElementNS(Lo, "tspan"), a = typeof t == "string" ? void 0 : t;
-			r.setAttribute("x", String(a?.x ?? u)), r.setAttribute("y", String(a?.baseline ?? f + n * i.lineHeight)), r.textContent = typeof t == "string" ? t : t.text, d.appendChild(r);
-		}), a.push(d), t.replaceChildren(...a), n = {
+		a.push(l), t.replaceChildren(...a), n = {
 			width: i.width,
 			height: i.height
-		};
-	}, u = (e) => {
+		}, r = i.alignment;
+	}, u = (i) => {
+		let a = es(i), o = [], l = s(a);
+		l !== void 0 && o.push(l);
+		let u = a.alignment === "left" ? "start" : a.alignment === "right" ? "end" : "middle", d = a.alignment === "left" ? -a.width / 2 : a.alignment === "right" ? a.width / 2 : 0, f = c(a, u), p = -Math.max(a.fontSize, (a.lines.length - 1) * a.lineHeight + a.fontSize) / 2 + a.fontSize;
+		a.lines.forEach((t, n) => {
+			let r = e.createElementNS(Lo, "tspan"), i = typeof t == "string" ? void 0 : t;
+			r.setAttribute("x", String(i?.x ?? d)), r.setAttribute("y", String(i?.baseline ?? p + n * a.lineHeight)), r.textContent = typeof t == "string" ? t : t.text, f.appendChild(r);
+		}), o.push(f), t.replaceChildren(...o), n = {
+			width: a.width,
+			height: a.height
+		}, r = a.alignment;
+	}, d = (e) => {
 		if (e.kind === "rich") {
-			c(is(e.layout));
+			l(is(e.layout));
 			return;
 		}
-		l(e.layout);
-	}, d = (e) => e === void 0 ? void 0 : () => ({
+		u(e.layout);
+	}, f = (e) => e === void 0 ? void 0 : () => ({
 		kind: "plain",
 		layout: e()
 	});
@@ -6460,41 +6460,46 @@ function os(e, t) {
 		[Uo]: !0,
 		group: t,
 		captureLayout() {
-			i = r, a = { ...n };
+			a = i, o = { ...n };
 		},
 		clear() {
 			t.replaceChildren(), n = {
 				width: 180,
 				height: 48
-			}, r = void 0, i = void 0, a = void 0;
+			}, i = void 0, a = void 0, o = void 0;
 		},
 		clearCapturedLayout() {
-			i = void 0, a = void 0;
+			a = void 0, o = void 0;
+		},
+		getReservedHorizontalOffset() {
+			if (o === void 0 || r === "center") return 0;
+			let e = (o.width - n.width) / 2;
+			return r === "left" ? -e : e;
 		},
 		getCapturedSize() {
-			return a;
+			return o;
 		},
 		getSize() {
 			return n;
 		},
 		refresh() {
-			if (i !== void 0) {
-				let { layout: e } = as(i());
-				a = {
+			if (a !== void 0) {
+				let { layout: e } = as(a());
+				o = {
 					width: e.width,
 					height: e.height
 				};
 			}
-			r !== void 0 && u(r());
+			i !== void 0 && d(i());
 		},
 		render(e, t) {
-			r = d(t), l(e);
+			i = f(t), u(e);
 		},
 		renderRich(e, t) {
-			r = t === void 0 ? void 0 : () => ({
+			i = t === void 0 ? void 0 : () => ({
 				kind: "rich",
 				layout: t()
-			}), c(is(e));
+			}), l(is(e));
 		}
 	});
 }
@@ -6885,16 +6890,17 @@ function ws(e, t, n, r, i, a) {
 			p,
 			m
 		]) e.group.setAttribute("transform", me(de, fe));
-		h.setAttribute("transform", `${me(pe, B)} scale(${i})`);
-		let he = pe + s.width / 2 - v.width / 2 - Vo * i, ge = B - s.height / 2 + v.height / 2 + Vo * i;
-		_.group.setAttribute("transform", me(he, ge));
-		let _e = Math.min(T.portrait?.cornerRadius ?? 0, d.width / 2, d.height / 2);
-		w.setAttribute("x", String(-d.width / 2)), w.setAttribute("y", String(-d.height / 2)), w.setAttribute("width", String(d.width)), w.setAttribute("height", String(d.height)), w.setAttribute("rx", String(_e));
+		let he = pe + g.getReservedHorizontalOffset() * i;
+		h.setAttribute("transform", `${me(he, B)} scale(${i})`);
+		let ge = pe + s.width / 2 - v.width / 2 - Vo * i, _e = B - s.height / 2 + v.height / 2 + Vo * i;
+		_.group.setAttribute("transform", me(ge, _e));
+		let ve = Math.min(T.portrait?.cornerRadius ?? 0, d.width / 2, d.height / 2);
+		w.setAttribute("x", String(-d.width / 2)), w.setAttribute("y", String(-d.height / 2)), w.setAttribute("width", String(d.width)), w.setAttribute("height", String(d.height)), w.setAttribute("rx", String(ve));
 		for (let e of [
 			f,
 			p,
 			m
-		]) _e > 0 ? e.group.setAttribute("clip-path", `url(#${x})`) : e.group.removeAttribute("clip-path");
+		]) ve > 0 ? e.group.setAttribute("clip-path", `url(#${x})`) : e.group.removeAttribute("clip-path");
 		R(n);
 	}, B = t.onTargetVisualChange, V = (e) => {
 		B?.(e), z();
