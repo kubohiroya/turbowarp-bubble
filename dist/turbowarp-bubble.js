@@ -12732,8 +12732,12 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
     };
     for (const target of [portraitBlink, portraitLipSync]) if (hasPortrait) fitImage(target, portraitBoxSize$1 * portraitZoomMultiplier, scaleMultiplier);
     const indicatorSize = fitImage(continueIndicator, indicatorBoxSize$1, scaleMultiplier);
-    const totalWidth = portraitSize.width + (hasPortrait ? contentGap$1 * scaleMultiplier : 0) + textSize.width;
-    const contentHeight = Math.max(portraitSize.height, textSize.height);
+    const indicatorSlot = currentStyle.continueIndicator ? indicatorBoxSize$1 * scaleMultiplier : 0;
+    const indicatorGap = indicatorSlot > 0 ? contentGap$1 * scaleMultiplier : 0;
+    const textColumnWidth = Math.max(textSize.width, indicatorSlot);
+    const textColumnHeight = textSize.height + indicatorGap + indicatorSlot;
+    const totalWidth = portraitSize.width + (hasPortrait ? contentGap$1 * scaleMultiplier : 0) + textColumnWidth;
+    const contentHeight = Math.max(portraitSize.height, textColumnHeight);
     const { width: baseBubbleWidth, height: baseBubbleHeight } = bubbleBodySizeForContent({
       contentWidth: totalWidth / scaleMultiplier,
       contentHeight: contentHeight / scaleMultiplier,
@@ -12841,12 +12845,13 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
     const portraitOnRight = portraitPlacement.endsWith("right");
     const portraitOffsetX = (currentStyle.portrait?.offset.x ?? 0) * scaleMultiplier;
     const portraitOffsetY = (currentStyle.portrait?.offset.y ?? 0) * scaleMultiplier;
-    const portraitX = (portraitOnRight ? left + textSize.width + contentGap$1 * scaleMultiplier : left) + portraitSize.width / 2 + portraitOffsetX;
+    const portraitX = (portraitOnRight ? left + textColumnWidth + contentGap$1 * scaleMultiplier : left) + portraitSize.width / 2 + portraitOffsetX;
     let portraitY = centerY;
     if (portraitPlacement.startsWith("top-")) portraitY = centerY + contentHeight / 2 - portraitSize.height / 2;
     else if (portraitPlacement.startsWith("bottom-")) portraitY = centerY - contentHeight / 2 + portraitSize.height / 2;
     portraitY += portraitOffsetY;
-    const textX = (portraitOnRight || !hasPortrait ? left : left + portraitSize.width + contentGap$1 * scaleMultiplier) + textSize.width / 2;
+    const textX = (portraitOnRight || !hasPortrait ? left : left + portraitSize.width + contentGap$1 * scaleMultiplier) + textColumnWidth / 2;
+    const textY = centerY + (textColumnHeight - textSize.height) / 2;
     const toDomTransform = (x, y) => `translate(${native.width / 2 + x} ${native.height / 2 - y})`;
     for (const target of [
       portraitBase,
@@ -12854,9 +12859,9 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
       portraitLipSync
     ]) target.group.setAttribute("transform", toDomTransform(portraitX, portraitY));
     const visibleTextX = textX + text.getReservedHorizontalOffset() * scaleMultiplier;
-    textGroup.setAttribute("transform", `${toDomTransform(visibleTextX, centerY)} scale(${scaleMultiplier})`);
-    const indicatorX = textX + textSize.width / 2 - indicatorSize.width / 2 - contentGap$1 * scaleMultiplier;
-    const indicatorY = centerY - textSize.height / 2 + indicatorSize.height / 2 + contentGap$1 * scaleMultiplier;
+    textGroup.setAttribute("transform", `${toDomTransform(visibleTextX, textY)} scale(${scaleMultiplier})`);
+    const indicatorX = textX + (textColumnWidth - indicatorSize.width) / 2;
+    const indicatorY = centerY - (textColumnHeight - indicatorSlot) / 2;
     continueIndicator.group.setAttribute("transform", toDomTransform(indicatorX, indicatorY));
     const radius = Math.min(currentStyle.portrait?.cornerRadius ?? 0, portraitSize.width / 2, portraitSize.height / 2);
     clipRect.setAttribute("x", String(-portraitSize.width / 2));
@@ -13399,8 +13404,12 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
         height: 0,
         scalePercent: 0
       };
-      const totalWidth = portraitSize.width + (hasPortrait ? contentGap * scaleMultiplier : 0) + textSize.width;
-      const contentHeight = Math.max(portraitSize.height, textSize.height);
+      const indicatorSlot = currentStyle.continueIndicator ? indicatorBoxSize * scaleMultiplier : 0;
+      const indicatorGap = indicatorSlot > 0 ? contentGap * scaleMultiplier : 0;
+      const textColumnWidth = Math.max(textSize.width, indicatorSlot);
+      const textColumnHeight = textSize.height + indicatorGap + indicatorSlot;
+      const totalWidth = portraitSize.width + (hasPortrait ? contentGap * scaleMultiplier : 0) + textColumnWidth;
+      const contentHeight = Math.max(portraitSize.height, textColumnHeight);
       const { width: baseBubbleWidth, height: baseBubbleHeight } = bubbleBodySizeForContent({
         contentWidth: totalWidth / scaleMultiplier,
         contentHeight: contentHeight / scaleMultiplier,
@@ -13516,12 +13525,13 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
       const portraitOnRight = portraitPlacement.endsWith("right");
       const portraitOffsetX = (currentStyle.portrait?.offset.x ?? 0) * scaleMultiplier;
       const portraitOffsetY = (currentStyle.portrait?.offset.y ?? 0) * scaleMultiplier;
-      const portraitX = (portraitOnRight ? left + textSize.width + contentGap * scaleMultiplier : left) + portraitSize.width / 2 + portraitOffsetX;
+      const portraitX = (portraitOnRight ? left + textColumnWidth + contentGap * scaleMultiplier : left) + portraitSize.width / 2 + portraitOffsetX;
       let portraitY = centerY;
       if (portraitPlacement.startsWith("top-")) portraitY = centerY + contentHeight / 2 - portraitSize.height / 2;
       else if (portraitPlacement.startsWith("bottom-")) portraitY = centerY - contentHeight / 2 + portraitSize.height / 2;
       portraitY += portraitOffsetY;
-      const textX = (portraitOnRight || !hasPortrait ? left : left + portraitSize.width + contentGap * scaleMultiplier) + textSize.width / 2;
+      const textX = (portraitOnRight || !hasPortrait ? left : left + portraitSize.width + contentGap * scaleMultiplier) + textColumnWidth / 2;
+      const textY = centerY + (textColumnHeight - textSize.height) / 2;
       for (const target of [
         portraitBase,
         portraitBlink,
@@ -13555,14 +13565,15 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
         }
         renderer.updateDrawablePosition(portraitMask.drawableID, [portraitX, portraitY]);
       }
-      renderer.updateDrawablePosition(text.drawableID, [textX, centerY]);
-      if (continueIndicator) renderer.updateDrawablePosition(continueIndicator.drawableID, [textX + textSize.width / 2 - indicatorSize.width / 2 - contentGap * scaleMultiplier, centerY - textSize.height / 2 + indicatorSize.height / 2 + contentGap * scaleMultiplier]);
+      renderer.updateDrawablePosition(text.drawableID, [textX, textY]);
+      const indicatorPosition = [textX + (textColumnWidth - indicatorSize.width) / 2, centerY - (textColumnHeight - indicatorSlot) / 2];
+      if (continueIndicator) renderer.updateDrawablePosition(continueIndicator.drawableID, indicatorPosition);
       const remember = (target, positionValue) => {
         if (!target) return;
         layoutPositions.set(target.drawableID, positionValue);
       };
       remember(body, [centerX - bodyCenterOffset.x, centerY + bodyCenterOffset.y]);
-      remember(text, [textX, centerY]);
+      remember(text, [textX, textY]);
       remember(portraitBase, [portraitX, portraitY]);
       remember(portraitBlink, [portraitX, portraitY]);
       remember(portraitLipSync, [portraitX, portraitY]);
@@ -13580,7 +13591,7 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
       }
       if (portraitMask) layoutScales.set(portraitMask.drawableID, [scaleMultiplier * 100, scaleMultiplier * 100]);
       if (continueIndicator) layoutScales.set(continueIndicator.drawableID, [indicatorSize.scalePercent, indicatorSize.scalePercent]);
-      if (continueIndicator) remember(continueIndicator, [textX + textSize.width / 2 - indicatorSize.width / 2 - contentGap * scaleMultiplier, centerY - textSize.height / 2 + indicatorSize.height / 2 + contentGap * scaleMultiplier]);
+      remember(continueIndicator, indicatorPosition);
       applyMotionTransforms();
       updateVisibility();
     };
