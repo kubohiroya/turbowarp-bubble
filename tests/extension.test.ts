@@ -311,6 +311,59 @@ afterEach(() => {
 });
 
 describe("TurboWarp composition adapter", () => {
+  it("places the scratch-render continue indicator below multiline speech", async () => {
+    const harness = createRuntime();
+    const scheduler = new TestScheduler();
+    const composition = createScratchRenderComposition(harness.runtime, {
+      scheduler,
+    });
+    composition.defineStyle({
+      name: "speech",
+      textStyle: "default",
+      visualStyle: "NORMAL",
+      continueIndicator: {
+        frames: ["Next1", "Next2"],
+        frameIntervalSeconds: 0.1,
+      },
+    });
+    const content = "一行目の文字。\n右端まで表示します。";
+    const handle = await composition.show({
+      actor: actor(),
+      actorKey: "hero-id",
+      kind: "say",
+      styleName: "speech",
+      text: content,
+    });
+    try {
+      const textId = harness.setText.mock.calls.at(-1)![1].target.drawableID!;
+      const indicatorId = [...harness.drawableSkins].find(
+        ([, skinId]) => skinId === 15,
+      )![0];
+      const textPosition = harness.positions.get(textId)!;
+      const textBottom = textPosition[1] - 24;
+      const assertSeparated = () => {
+        const [indicatorX, indicatorY] = harness.positions.get(indicatorId)!;
+        expect(textBottom - (indicatorY + 9)).toBeGreaterThanOrEqual(8);
+        expect(indicatorX + 9).toBeCloseTo(textPosition[0] + 90);
+        expect(harness.positions.get(textId)).toEqual(textPosition);
+      };
+      expect(harness.setText.mock.calls.at(-1)![0]).toMatchObject({
+        TEXT: content,
+      });
+      expect(harness.visibility.get(indicatorId)).toBe(false);
+      await handle.setAnimationMode("awaiting-continue");
+      expect(harness.visibility.get(indicatorId)).toBe(true);
+      assertSeparated();
+      scheduler.runNewest();
+      await vi.waitFor(() =>
+        expect(harness.drawableSkins.get(indicatorId)).toBe(16),
+      );
+      assertSeparated();
+    } finally {
+      await handle.close();
+    }
+  });
+
   it("automatically wraps custom speech through the scratch-render backend", async () => {
     const harness = createRuntime();
     const composition = createScratchRenderComposition(harness.runtime);

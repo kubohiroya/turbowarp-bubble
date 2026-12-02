@@ -261,6 +261,107 @@ describe("custom Bubble stage bounds", () => {
 });
 
 describe("SVG overlay backend", () => {
+  it.each(["字", "一行目の文字。\n右端まで表示します。"])(
+    "reserves a footer for the continue indicator with text %j",
+    async (content) => {
+      const harness = createHarness();
+      const composition = createTurboWarpBubbleComposition(harness.runtime, {
+        document: harness.window.document as unknown as Document,
+        svgOverlayTextCapability: harness.textCapability,
+        svgOverlayImageCapability: {
+          isRegistered: () => true,
+          getMimeType: () => "image/png",
+          resolveImage: (name) => ({
+            height: name === "wide" ? 9 : 18,
+            mimeType: "image/png",
+            release: () => {},
+            src: `blob:https://example.test/${String(name)}`,
+            width: 18,
+          }),
+        },
+      });
+      const style = {
+        name: "dialog",
+        textStyle: "body",
+        visualStyle: "NORMAL",
+      } as const;
+      composition.defineStyle(style);
+      const request = {
+        actor: actor("speaker"),
+        actorKey: "speaker",
+        kind: "say",
+        styleName: "dialog",
+        text: content,
+      } as const;
+      const document = harness.window.document;
+      const bodyHeight = () =>
+        Number(
+          document
+            .querySelector('[data-bubble-layer="body"]')!
+            .getAttribute("data-bubble-body-height"),
+        );
+      const plain = await composition.show(request);
+      const plainHeight = bodyHeight();
+      await plain.close();
+      composition.defineStyle({
+        ...style,
+        continueIndicator: {
+          frames: ["square", "wide"],
+          frameIntervalSeconds: 0.1,
+        },
+      });
+      const handle = await composition.show(request);
+      vi.useFakeTimers();
+      try {
+        const text = document.querySelector('[data-bubble-layer="text"]')!;
+        const indicator = document.querySelector(
+          '[data-bubble-layer="continue-indicator"]',
+        )!;
+        const textTransform = text.getAttribute("transform");
+        const translateY = (layer: typeof text) =>
+          Number(
+            layer
+              .getAttribute("transform")!
+              .match(/translate\([^ ]+ ([^)]+)\)/u)![1],
+          );
+        const textBottom =
+          translateY(text) +
+          harness.textCapability.layoutText({
+            nativeSize: { width: 480, height: 360 },
+            text: content,
+            styleName: "body",
+          }).height /
+            2;
+        const image = indicator.querySelector("image")!;
+        const assertSeparated = () => {
+          const indicatorTop =
+            translateY(indicator) + Number(image.getAttribute("y"));
+          expect(indicatorTop - textBottom).toBeGreaterThanOrEqual(8);
+          expect(text.getAttribute("transform")).toBe(textTransform);
+        };
+        const markedHeight = bodyHeight();
+        expect(markedHeight).toBeGreaterThan(plainHeight);
+        expect(indicator.getAttribute("visibility")).toBe("hidden");
+        expect(
+          [...text.querySelectorAll("tspan")]
+            .map((line) => line.textContent)
+            .join("\n"),
+        ).toBe(content);
+
+        await handle.setAnimationMode("awaiting-continue");
+        expect(indicator.getAttribute("visibility")).toBe("visible");
+        assertSeparated();
+        await vi.advanceTimersByTimeAsync(100);
+        expect(image.getAttribute("href")).toContain("/wide");
+        expect(bodyHeight()).toBe(markedHeight);
+        assertSeparated();
+      } finally {
+        await handle.close();
+        vi.useRealTimers();
+      }
+    },
+  );
+
   it("renders the basic style with Scratch dimensions, tails, and placement", async () => {
     const harness = createHarness();
     const composition = createTurboWarpBubbleComposition(harness.runtime, {

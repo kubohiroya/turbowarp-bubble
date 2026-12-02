@@ -1367,11 +1367,18 @@ export function createSvgOverlaySurface(
       indicatorBoxSize,
       scaleMultiplier,
     );
+    // Reserve the footer before showing the indicator, independent of the active frame.
+    const indicatorSlot = currentStyle.continueIndicator
+      ? indicatorBoxSize * scaleMultiplier
+      : 0;
+    const indicatorGap = indicatorSlot > 0 ? contentGap * scaleMultiplier : 0;
+    const textColumnWidth = Math.max(textSize.width, indicatorSlot);
+    const textColumnHeight = textSize.height + indicatorGap + indicatorSlot;
     const totalWidth =
       portraitSize.width +
       (hasPortrait ? contentGap * scaleMultiplier : 0) +
-      textSize.width;
-    const contentHeight = Math.max(portraitSize.height, textSize.height);
+      textColumnWidth;
+    const contentHeight = Math.max(portraitSize.height, textColumnHeight);
     // Grow the body until its outline encloses the content with clearance.
     const { width: baseBubbleWidth, height: baseBubbleHeight } =
       bubbleBodySizeForContent({
@@ -1541,7 +1548,7 @@ export function createSvgOverlaySurface(
       (currentStyle.portrait?.offset.y ?? 0) * scaleMultiplier;
     const portraitX =
       (portraitOnRight
-        ? left + textSize.width + contentGap * scaleMultiplier
+        ? left + textColumnWidth + contentGap * scaleMultiplier
         : left) +
       portraitSize.width / 2 +
       portraitOffsetX;
@@ -1556,7 +1563,8 @@ export function createSvgOverlaySurface(
       (portraitOnRight || !hasPortrait
         ? left
         : left + portraitSize.width + contentGap * scaleMultiplier) +
-      textSize.width / 2;
+      textColumnWidth / 2;
+    const textY = centerY + (textColumnHeight - textSize.height) / 2;
     const toDomTransform = (x: number, y: number): string =>
       `translate(${native.width / 2 + x} ${native.height / 2 - y})`;
     for (const target of [portraitBase, portraitBlink, portraitLipSync]) {
@@ -1569,18 +1577,10 @@ export function createSvgOverlaySurface(
       textX + text.getReservedHorizontalOffset() * scaleMultiplier;
     textGroup.setAttribute(
       "transform",
-      `${toDomTransform(visibleTextX, centerY)} scale(${scaleMultiplier})`,
+      `${toDomTransform(visibleTextX, textY)} scale(${scaleMultiplier})`,
     );
-    const indicatorX =
-      textX +
-      textSize.width / 2 -
-      indicatorSize.width / 2 -
-      contentGap * scaleMultiplier;
-    const indicatorY =
-      centerY -
-      textSize.height / 2 +
-      indicatorSize.height / 2 +
-      contentGap * scaleMultiplier;
+    const indicatorX = textX + (textColumnWidth - indicatorSize.width) / 2;
+    const indicatorY = centerY - (textColumnHeight - indicatorSlot) / 2;
     continueIndicator.group.setAttribute(
       "transform",
       toDomTransform(indicatorX, indicatorY),

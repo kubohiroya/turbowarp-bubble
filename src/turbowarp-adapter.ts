@@ -827,11 +827,18 @@ function createSurface(
             scaleMultiplier,
           )
         : { width: 0, height: 0, scalePercent: 0 };
+      // Reserve the footer before showing the indicator, independent of the active frame.
+      const indicatorSlot = currentStyle.continueIndicator
+        ? indicatorBoxSize * scaleMultiplier
+        : 0;
+      const indicatorGap = indicatorSlot > 0 ? contentGap * scaleMultiplier : 0;
+      const textColumnWidth = Math.max(textSize.width, indicatorSlot);
+      const textColumnHeight = textSize.height + indicatorGap + indicatorSlot;
       const totalWidth =
         portraitSize.width +
         (hasPortrait ? contentGap * scaleMultiplier : 0) +
-        textSize.width;
-      const contentHeight = Math.max(portraitSize.height, textSize.height);
+        textColumnWidth;
+      const contentHeight = Math.max(portraitSize.height, textColumnHeight);
       // Grow the body until its outline encloses the content with clearance.
       const { width: baseBubbleWidth, height: baseBubbleHeight } =
         bubbleBodySizeForContent({
@@ -1022,7 +1029,7 @@ function createSurface(
         (currentStyle.portrait?.offset.y ?? 0) * scaleMultiplier;
       const portraitX =
         (portraitOnRight
-          ? left + textSize.width + contentGap * scaleMultiplier
+          ? left + textColumnWidth + contentGap * scaleMultiplier
           : left) +
         portraitSize.width / 2 +
         portraitOffsetX;
@@ -1037,7 +1044,8 @@ function createSurface(
         (portraitOnRight || !hasPortrait
           ? left
           : left + portraitSize.width + contentGap * scaleMultiplier) +
-        textSize.width / 2;
+        textColumnWidth / 2;
+      const textY = centerY + (textColumnHeight - textSize.height) / 2;
       for (const target of [portraitBase, portraitBlink, portraitLipSync]) {
         if (target) {
           renderer.updateDrawablePosition(target.drawableID, [
@@ -1090,19 +1098,16 @@ function createSurface(
           portraitY,
         ]);
       }
-      renderer.updateDrawablePosition(text.drawableID, [textX, centerY]);
-      if (continueIndicator) {
-        renderer.updateDrawablePosition(continueIndicator.drawableID, [
-          textX +
-            textSize.width / 2 -
-            indicatorSize.width / 2 -
-            contentGap * scaleMultiplier,
-          centerY -
-            textSize.height / 2 +
-            indicatorSize.height / 2 +
-            contentGap * scaleMultiplier,
-        ]);
-      }
+      renderer.updateDrawablePosition(text.drawableID, [textX, textY]);
+      const indicatorPosition: [number, number] = [
+        textX + (textColumnWidth - indicatorSize.width) / 2,
+        centerY - (textColumnHeight - indicatorSlot) / 2,
+      ];
+      if (continueIndicator)
+        renderer.updateDrawablePosition(
+          continueIndicator.drawableID,
+          indicatorPosition,
+        );
       const remember = (
         target: DrawableTarget | undefined,
         positionValue: [number, number],
@@ -1114,7 +1119,7 @@ function createSurface(
         centerX - bodyCenterOffset.x,
         centerY + bodyCenterOffset.y,
       ]);
-      remember(text, [textX, centerY]);
+      remember(text, [textX, textY]);
       remember(portraitBase, [portraitX, portraitY]);
       remember(portraitBlink, [portraitX, portraitY]);
       remember(portraitLipSync, [portraitX, portraitY]);
@@ -1140,18 +1145,7 @@ function createSurface(
           indicatorSize.scalePercent,
           indicatorSize.scalePercent,
         ]);
-      if (continueIndicator) {
-        remember(continueIndicator, [
-          textX +
-            textSize.width / 2 -
-            indicatorSize.width / 2 -
-            contentGap * scaleMultiplier,
-          centerY -
-            textSize.height / 2 +
-            indicatorSize.height / 2 +
-            contentGap * scaleMultiplier,
-        ]);
-      }
+      remember(continueIndicator, indicatorPosition);
       applyMotionTransforms();
       updateVisibility();
     };
