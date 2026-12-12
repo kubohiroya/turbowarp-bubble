@@ -278,7 +278,28 @@ var block_definitions_default$1 = {
         },
         "SECONDS": {
           "type": "NUMBER",
-          "defaultValue": .2
+          "defaultValue": 1
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setContinueAnimation",
+      "blockType": "COMMAND",
+      "text": "set continue animation [MODE] period [SECONDS] seconds for bubble style [STYLE]",
+      "description": "Sets the full loop duration and crossfade or blink mode. Configure continue frames first. Defaults to a two-second crossfade loop.",
+      "arguments": {
+        "MODE": {
+          "type": "STRING",
+          "defaultValue": "crossfade",
+          "menu": "continueAnimationMode"
+        },
+        "SECONDS": {
+          "type": "NUMBER",
+          "defaultValue": 2
         },
         "STYLE": {
           "type": "STRING",
@@ -625,6 +646,16 @@ var block_definitions_default$1 = {
     }
   ],
   menus: {
+    "continueAnimationMode": {
+      "acceptReporters": true,
+      "items": [{
+        "text": "クロスフェード / Crossfade",
+        "value": "crossfade"
+      }, {
+        "text": "ブリンク / Blink",
+        "value": "blink"
+      }]
+    },
     "closePolicyTrigger": {
       "acceptReporters": true,
       "items": [
@@ -1501,7 +1532,7 @@ function actorRelativeBubbleCenter(input) {
   });
 }
 //#endregion
-//#region node_modules/.pnpm/jsclipper@https+++codeload.github.com+platener+jsclipper+tar.gz+56aed19845113e1939d8971c47233054659436b1/node_modules/jsclipper/jsclipper.js
+//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/jsclipper@https+++codeload.github.com+platener+jsclipper+tar.gz+56aed19845113e1939d8971c47233054659436b1/node_modules/jsclipper/jsclipper.js
 var require_jsclipper = /* @__PURE__ */ __commonJSMin(((exports, module) => {
   /********************************************************************************
   *                                                                              *
@@ -7234,11 +7265,11 @@ function renderBubbleSvg(input) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" data-bubble-renderer="canonical" data-bubble-style="${input.style}" data-bubble-body-width="${width}" data-bubble-body-height="${height}"${transitionAttributes}><title>${title}</title>${body}${text}</svg>`;
 }
 //#endregion
-//#region node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/constants.js
+//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/constants.js
 var LSCP_INDEX_2_OFFSET = 2048;
 var INDEX_1_OFFSET = 2112;
 //#endregion
-//#region node_modules/.pnpm/fflate@0.8.3/node_modules/fflate/esm/browser.js
+//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/fflate@0.8.3/node_modules/fflate/esm/browser.js
 var u8 = Uint8Array;
 var u16 = Uint16Array;
 var i32 = Int32Array;
@@ -7570,7 +7601,7 @@ try {
   td.decode(et, { stream: true });
 } catch (e) {}
 //#endregion
-//#region node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/swap.js
+//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/swap.js
 var isBigEndian = new Uint8Array(new Uint32Array([305419896]).buffer)[0] === 18;
 /**
 * Exported for testing
@@ -7595,7 +7626,7 @@ function swap32(array) {
 function noOp(_array) {}
 var swap32LE = isBigEndian ? swap32 : noOp;
 //#endregion
-//#region node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/index.js
+//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/index.js
 var DECODER = new TextDecoder();
 /**
 * @typedef {object} TrieValues
@@ -7677,7 +7708,7 @@ var UnicodeTrie = class UnicodeTrie {
   }
 };
 //#endregion
-//#region node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/LineBreak.js
+//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/LineBreak.js
 var LineBreak = UnicodeTrie.fromBase64(`AAgOAAEAAAD/////nRQAAB+LCAC4xcFoAgPtnQnwlkUdx1+URLxABcUUghTEEK8Cmwp0LJAa
    MRrFbBSPSXHSAUYNdFQoBWMKyQrUCo/EyMIjD3TIAxXJM5NBHBm0RDSPzDOVdAz7/nB/07bt
    s8/e+/zhfef9zD7HPs/e129/u8/yzVutVWANeBl079xq9QJ9wUCwDxjqYQ4DI8BoMBYcBY4D
@@ -7823,7 +7854,7 @@ function _defineProperty(e, r, t) {
   }) : e[r] = t, e;
 }
 //#endregion
-//#region node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/state.js
+//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/state.js
 var _Symbol$for;
 var _Symbol$for2;
 var { AI, AL: AL$1, CJ, CM: CM$1, NS: NS$1, SA, SG, SP: SP$1, XX } = names$1;
@@ -8068,7 +8099,7 @@ var BreakerState = class {
   }
 };
 //#endregion
-//#region node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/break.js
+//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/break.js
 var Break = class {
   /**
   * @param {number} position
@@ -8110,7 +8141,7 @@ var Break = class {
   }
 };
 //#endregion
-//#region node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/EastAsianWidth.js
+//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/EastAsianWidth.js
 var EastAsianWidth = UnicodeTrie.fromBase64(`AAAEAAAAAAD/////wQIAAB+LCAC1xcFoAgPtmj1IHUEQxzd5FiaEkMLSKqQIViEQCEmTjyqk
    SUgR7OySTrHxdVoIYqUg2AgqFhYWFhYidpYqKDaClVZaqJWF2qj/xT1cjjtv772Z3T1uHvzY
    753d2b252ds3+1SpRbAMVkGSrlMo5LNjIfqoB/uEfR2Ao5yy4zb7PgUX4Brcgo6GUi9AF+gG
@@ -8159,7 +8190,7 @@ function _classPrivateFieldGet2(s, a) {
   return s.get(_assertClassBrand(s, a));
 }
 //#endregion
-//#region node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/index.js
+//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/index.js
 var { AK, AL, AP, AS, B2, BA, BB, BK, CB, CL, CM, CP, CR, EB, EM, EX, GL, H2, H3, HH, HL, HY, ID, IN, IS, JL, JT, JV, LF, NU, OP, NL, NS, PO, PR, RI, SP, SY, QU, VF, VI, WJ, ZW, ZWJ } = names$1;
 var ALHLNU = /* @__PURE__ */ new Set([
   AL,
@@ -9668,6 +9699,32 @@ function normalizeAnimation(value, label, minimumFrames) {
     frameIntervalSeconds: interval
   });
 }
+function normalizeContinueIndicator(value) {
+  const label = "Bubble continue indicator";
+  if (!isRecord$5(value)) throw new BubbleCompositionError("BUBBLE-COMPOSITION-001", `${label} must be an object.`);
+  requireExactKeys$1(value, ["frames"], [
+    "frameIntervalSeconds",
+    "periodSeconds",
+    "mode"
+  ], label);
+  for (const key of ["periodSeconds", "frameIntervalSeconds"]) {
+    const number = value[key];
+    if (number !== void 0 && (typeof number !== "number" || !Number.isFinite(number) || number <= 0)) throw new BubbleCompositionError("BUBBLE-COMPOSITION-001", `${label}.${key} must be a positive finite number.`);
+  }
+  const mode = value.mode ?? "crossfade";
+  if (mode !== "crossfade" && mode !== "blink") throw new BubbleCompositionError("BUBBLE-COMPOSITION-001", `${label}.mode must be crossfade or blink.`);
+  const count = Array.isArray(value.frames) ? value.frames.length : 0;
+  const period = value.periodSeconds ?? (value.frameIntervalSeconds === void 0 ? 2 : Number(value.frameIntervalSeconds) * count);
+  const animation = normalizeAnimation({
+    frames: value.frames,
+    frameIntervalSeconds: Number(period) / count
+  }, label, 2);
+  return Object.freeze({
+    ...animation,
+    periodSeconds: Number(period),
+    mode
+  });
+}
 function normalizePortrait(value) {
   if (!isRecord$5(value)) throw new BubbleCompositionError("BUBBLE-COMPOSITION-001", "Bubble portrait must be an object.");
   requireExactKeys$1(value, ["base"], [
@@ -9774,7 +9831,7 @@ function normalizeStyle(value) {
     "hideAnimation"
   ], "Bubble style");
   const portrait = value.portrait === void 0 ? void 0 : normalizePortrait(value.portrait);
-  const continueIndicator = value.continueIndicator === void 0 ? void 0 : normalizeAnimation(value.continueIndicator, "Bubble continue indicator", 2);
+  const continueIndicator = value.continueIndicator === void 0 ? void 0 : normalizeContinueIndicator(value.continueIndicator);
   let reveal;
   if (value.reveal !== void 0) try {
     reveal = normalizeBubbleReveal(value.reveal);
@@ -9882,6 +9939,7 @@ function validateSurface(value, style) {
   requireLayerTarget("portraitBlink", style.portrait?.blink !== void 0);
   requireLayerTarget("portraitLipSync", style.portrait?.lipSync !== void 0);
   requireLayerTarget("continueIndicator", style.continueIndicator !== void 0);
+  requireLayerTarget("continueIndicatorNext", false);
   return value;
 }
 function requireImageAsset(imageResolver, name) {
@@ -9950,6 +10008,9 @@ function createFrameLoop(options) {
   let frameIndex = 0;
   let timer;
   let pending = Promise.resolve();
+  let elapsed = 0;
+  let primary = true;
+  const interval = options.animation.frameIntervalSeconds * 1e3;
   const applyFrame = async (index) => {
     const assetName = options.animation.frames[index];
     if (assetName === void 0) return;
@@ -9975,7 +10036,33 @@ function createFrameLoop(options) {
       }).then(() => {
         if (running && generation === expectedGeneration) schedule(expectedGeneration);
       });
-    }, options.animation.frameIntervalSeconds * 1e3);
+    }, interval);
+  };
+  const scheduleFade = (expectedGeneration) => {
+    const step = Math.min(16, interval - elapsed);
+    timer = options.scheduler.setTimeout(() => {
+      timer = void 0;
+      pending = pending.then(async () => {
+        if (!running || generation !== expectedGeneration) return;
+        elapsed += step;
+        const progress = Math.min(1, elapsed / interval);
+        options.crossfade.setMix(primary ? progress : 1 - progress);
+        if (progress === 1) {
+          frameIndex = (frameIndex + 1) % options.animation.frames.length;
+          primary = !primary;
+          elapsed = 0;
+          if (options.animation.frames.length > 2) {
+            const next = options.animation.frames[(frameIndex + 1) % options.animation.frames.length];
+            await options.imageResolver.applyToTarget(next, primary ? options.crossfade.target : options.target);
+          }
+        }
+        if (running && generation === expectedGeneration) scheduleFade(expectedGeneration);
+      }).catch((error) => {
+        running = false;
+        generation += 1;
+        reportError(error, options.animation.frames[frameIndex] ?? "");
+      });
+    }, step);
   };
   return Object.freeze({
     async start(startOptions = {}) {
@@ -9984,9 +10071,16 @@ function createFrameLoop(options) {
       generation += 1;
       const expectedGeneration = generation;
       frameIndex = 0;
-      if (!(startOptions.primed ?? false)) await applyFrame(frameIndex);
+      if (options.crossfade) {
+        elapsed = 0;
+        primary = true;
+        options.crossfade.setMix(0);
+        await applyFrame(0);
+        await options.imageResolver.applyToTarget(options.animation.frames[1], options.crossfade.target);
+      } else if (!(startOptions.primed ?? false)) await applyFrame(frameIndex);
       if (!running || generation !== expectedGeneration) return;
-      schedule(expectedGeneration);
+      if (options.crossfade) scheduleFade(expectedGeneration);
+      else schedule(expectedGeneration);
     },
     async stop(stopOptions = {}) {
       const wasRunning = running;
@@ -10099,6 +10193,7 @@ function createBubbleComposition(options) {
         const lipSyncFirst = nextStyle.portrait.lipSync?.frames[0];
         if (lipSyncFirst !== void 0) operations.push(Promise.resolve(capability.applyToTarget(lipSyncFirst, nextSurface.targets.portraitLipSync)));
       }
+      nextSurface.setContinueIndicatorMix?.(0);
       const continueFirst = nextStyle.continueIndicator?.frames[0];
       if (continueFirst !== void 0) {
         const capability = requireImageResolver(imageCapability);
@@ -10129,6 +10224,10 @@ function createBubbleComposition(options) {
         actorKey: input.actorKey,
         layer: "continueIndicator",
         animation: nextStyle.continueIndicator,
+        ...nextStyle.continueIndicator.mode === "crossfade" && nextSurface.targets.continueIndicatorNext && nextSurface.setContinueIndicatorMix ? { crossfade: {
+          target: nextSurface.targets.continueIndicatorNext,
+          setMix: (progress) => nextSurface.setContinueIndicatorMix(progress)
+        } } : {},
         target: nextSurface.targets.continueIndicator,
         imageResolver: requireImageResolver(nextImageResolver),
         scheduler,
@@ -10584,7 +10683,7 @@ function createBubbleComposition(options) {
   });
 }
 //#endregion
-//#region node_modules/.pnpm/@kubohiroya+turbowarp-svg-text@0.17.1/node_modules/@kubohiroya/turbowarp-svg-text/dist/composition.js
+//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@kubohiroya+turbowarp-svg-text@0.17.1/node_modules/@kubohiroya/turbowarp-svg-text/dist/composition.js
 var block_definitions_default = {
   extensionName: "SVG Text",
   blocks: [{
@@ -12621,12 +12720,15 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
   const textGroup = createLayerGroup("text");
   const text = createTextTarget(document, textGroup);
   const continueIndicator = createImageTarget(document, `bubble:${actorKey}:${sequence}:continue-indicator`, createLayerGroup("continue-indicator"));
+  const continueIndicatorNext = createImageTarget(document, `bubble:${actorKey}:${sequence}:continue-indicator-next`, createLayerGroup("continue-indicator-next"));
+  let indicatorMix = 0;
   const targets = Object.freeze({
     text,
     portraitBase,
     portraitBlink,
     portraitLipSync,
-    continueIndicator
+    continueIndicator,
+    continueIndicatorNext
   });
   const layerTargets = /* @__PURE__ */ new Map([
     ["portraitBase", portraitBase],
@@ -12676,6 +12778,9 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
     bodyGroup.setAttribute("visibility", visible && (scratchDefaultRendered || currentStyle.visualStyle !== "NO_BUBBLE") ? "visible" : "hidden");
     textGroup.setAttribute("visibility", visible && !scratchDefaultRendered ? "visible" : "hidden");
     for (const [layer, target] of layerTargets) target.setVisible(visible && layerAllowedByStyle(layer) && (layerVisibility.get(layer) ?? false));
+    continueIndicator.group.setAttribute("opacity", String(1 - indicatorMix));
+    continueIndicatorNext.group.setAttribute("opacity", String(indicatorMix));
+    continueIndicatorNext.setVisible(visible && currentStyle.continueIndicator !== void 0 && (layerVisibility.get("continueIndicator") ?? false) && indicatorMix > 0);
     applyMotionTransform(nativeSize);
   };
   const position = () => {
@@ -12732,6 +12837,7 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
     };
     for (const target of [portraitBlink, portraitLipSync]) if (hasPortrait) fitImage(target, portraitBoxSize$1 * portraitZoomMultiplier, scaleMultiplier);
     const indicatorSize = fitImage(continueIndicator, indicatorBoxSize$1, scaleMultiplier);
+    const nextIndicatorSize = fitImage(continueIndicatorNext, indicatorBoxSize$1, scaleMultiplier);
     const indicatorSlot = currentStyle.continueIndicator ? indicatorBoxSize$1 * scaleMultiplier : 0;
     const indicatorGap = indicatorSlot > 0 ? contentGap$1 * scaleMultiplier : 0;
     const textColumnWidth = Math.max(textSize.width, indicatorSlot);
@@ -12863,6 +12969,7 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
     const indicatorX = textX + (textColumnWidth - indicatorSize.width) / 2;
     const indicatorY = centerY - (textColumnHeight - indicatorSlot) / 2;
     continueIndicator.group.setAttribute("transform", toDomTransform(indicatorX, indicatorY));
+    continueIndicatorNext.group.setAttribute("transform", toDomTransform(textX + (textColumnWidth - nextIndicatorSize.width) / 2, indicatorY));
     const radius = Math.min(currentStyle.portrait?.cornerRadius ?? 0, portraitSize.width / 2, portraitSize.height / 2);
     clipRect.setAttribute("x", String(-portraitSize.width / 2));
     clipRect.setAttribute("y", String(-portraitSize.height / 2));
@@ -12891,6 +12998,13 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
   renderer.on?.("NativeSizeChanged", nativeSizeHook);
   return Object.freeze({
     targets,
+    setContinueIndicatorMix(progress) {
+      if (disposed) return;
+      const atFrameBoundary = indicatorMix === 0 || indicatorMix === 1;
+      indicatorMix = Math.max(0, Math.min(1, progress));
+      if (atFrameBoundary) position();
+      else updateVisibility();
+    },
     setLayerVisible(layer, visible) {
       if (disposed) return;
       layerVisibility.set(layer, visible);
@@ -12902,7 +13016,7 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
         portraitBase,
         portraitBlink,
         portraitLipSync
-      ] : [...nextStyle.portrait.blink === void 0 ? [portraitBlink] : [], ...nextStyle.portrait.lipSync === void 0 ? [portraitLipSync] : []], ...nextStyle.continueIndicator === void 0 ? [continueIndicator] : []];
+      ] : [...nextStyle.portrait.blink === void 0 ? [portraitBlink] : [], ...nextStyle.portrait.lipSync === void 0 ? [portraitLipSync] : []], ...nextStyle.continueIndicator === void 0 ? [continueIndicator, continueIndicatorNext] : []];
       await Promise.all(removedTargets.map((target) => target.release()));
       const wasActorRelative = currentStyle.placement.basis === "actor";
       currentStyle = nextStyle;
@@ -13057,7 +13171,7 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
       runCleanup(() => renderer.off?.("NativeSizeChanged", nativeSizeHook));
       runCleanup(() => manager.release(surfaceGroup));
       runCleanup(() => text.clear());
-      const releaseResults = await Promise.allSettled([...layerTargets.values()].map((target) => target.release()));
+      const releaseResults = await Promise.allSettled([...layerTargets.values(), continueIndicatorNext].map((target) => target.release()));
       cleanupErrors.push(...releaseResults.flatMap((result) => result.status === "rejected" ? [result.reason] : []));
       if (cleanupErrors.length === 1) throw cleanupErrors[0];
       if (cleanupErrors.length > 1) throw new AggregateError(cleanupErrors, "Failed to dispose SVG overlay Bubble surface.");
@@ -13283,12 +13397,15 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
     const portraitMask = style.portrait ? createTarget("portrait-corner-mask") : void 0;
     const text = createTarget("text");
     const continueIndicator = style.continueIndicator ? createTarget("continue-indicator") : void 0;
+    const continueIndicatorNext = style.continueIndicator ? createTarget("continue-indicator-next") : void 0;
+    let indicatorMix = 0;
     const targets = Object.freeze({
       text,
       ...portraitBase ? { portraitBase } : {},
       ...portraitBlink ? { portraitBlink } : {},
       ...portraitLipSync ? { portraitLipSync } : {},
-      ...continueIndicator ? { continueIndicator } : {}
+      ...continueIndicator ? { continueIndicator } : {},
+      ...continueIndicatorNext ? { continueIndicatorNext } : {}
     });
     const layerTargets = /* @__PURE__ */ new Map();
     if (portraitBase) layerTargets.set("portraitBase", portraitBase);
@@ -13316,7 +13433,7 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
         if (basePosition) renderer.updateDrawablePosition(target.drawableID, [basePosition[0] + motionTranslation[0], basePosition[1] + motionTranslation[1]]);
         const baseScale = layoutScales.get(target.drawableID);
         if (baseScale) renderer.updateDrawableScale(target.drawableID, [baseScale[0] * motionScaleMultiplier, baseScale[1] * motionScaleMultiplier]);
-        renderer.updateDrawableEffect?.(target.drawableID, "ghost", (1 - motionOpacity) * 100);
+        renderer.updateDrawableEffect?.(target.drawableID, "ghost", (1 - motionOpacity * (target === continueIndicator ? 1 - indicatorMix : target === continueIndicatorNext ? indicatorMix : 1)) * 100);
       }
     };
     const updateVisibility = () => {
@@ -13325,6 +13442,7 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
       renderer.updateDrawableVisible(body.drawableID, surfaceVisible && actorVisible && (scratchDefaultRendered || currentStyle.visualStyle !== "NO_BUBBLE") && (renderer.updateDrawableEffect !== void 0 || motionOpacity > 0));
       renderer.updateDrawableVisible(text.drawableID, surfaceVisible && actorVisible && !scratchDefaultRendered && (renderer.updateDrawableEffect !== void 0 || motionOpacity > 0));
       for (const [layer, target] of layerTargets) renderer.updateDrawableVisible(target.drawableID, surfaceVisible && actorVisible && (layerVisibility.get(layer) ?? false) && (renderer.updateDrawableEffect !== void 0 || motionOpacity > 0));
+      if (continueIndicatorNext) renderer.updateDrawableVisible(continueIndicatorNext.drawableID, surfaceVisible && actorVisible && (layerVisibility.get("continueIndicator") ?? false) && indicatorMix > 0);
       if (portraitMask) renderer.updateDrawableVisible(portraitMask.drawableID, surfaceVisible && actorVisible && currentStyle.portrait !== void 0 && currentStyle.portrait.cornerRadius > 0 && currentStyle.visualStyle !== "NO_BUBBLE" && (layerVisibility.get("portraitBase") ?? false) && (renderer.updateDrawableEffect !== void 0 || motionOpacity > 0));
       applyMotionTransforms();
       runtime.requestRedraw?.();
@@ -13400,6 +13518,11 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
         portraitLayerScales.set(target.drawableID, fitted.scalePercent);
       }
       const indicatorSize = continueIndicator ? fitDrawable(renderer, continueIndicator, indicatorBoxSize, scaleMultiplier) : {
+        width: 0,
+        height: 0,
+        scalePercent: 0
+      };
+      const nextIndicatorSize = continueIndicatorNext ? fitDrawable(renderer, continueIndicatorNext, indicatorBoxSize, scaleMultiplier) : {
         width: 0,
         height: 0,
         scalePercent: 0
@@ -13592,6 +13715,10 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
       if (portraitMask) layoutScales.set(portraitMask.drawableID, [scaleMultiplier * 100, scaleMultiplier * 100]);
       if (continueIndicator) layoutScales.set(continueIndicator.drawableID, [indicatorSize.scalePercent, indicatorSize.scalePercent]);
       remember(continueIndicator, indicatorPosition);
+      if (continueIndicatorNext) {
+        remember(continueIndicatorNext, [textX + (textColumnWidth - nextIndicatorSize.width) / 2, indicatorPosition[1]]);
+        layoutScales.set(continueIndicatorNext.drawableID, [nextIndicatorSize.scalePercent, nextIndicatorSize.scalePercent]);
+      }
       applyMotionTransforms();
       updateVisibility();
     };
@@ -13605,6 +13732,13 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
     renderer.on?.("NativeSizeChanged", nativeSizeHook);
     return Object.freeze({
       targets,
+      ...renderer.updateDrawableEffect ? { setContinueIndicatorMix(progress) {
+        if (disposed) return;
+        const atFrameBoundary = indicatorMix === 0 || indicatorMix === 1;
+        indicatorMix = Math.max(0, Math.min(1, progress));
+        if (atFrameBoundary) position();
+        else updateVisibility();
+      } } : {},
       setLayerVisible(layer, visible) {
         if (disposed) return;
         layerVisibility.set(layer, visible);
@@ -14168,13 +14302,33 @@ var BubbleExtension = class {
     const style = this.requireStyle(args.STYLE);
     const frames = this.parseFrames(args.ASSETS);
     if (frames.length === 1) throw extensionError("continue frames must contain at least two assets.");
-    const continueIndicator = frames.length === 0 ? void 0 : this.animationInput(frames, args.SECONDS, "continue");
+    const continueIndicator = frames.length === 0 ? void 0 : {
+      ...this.animationInput(frames, args.SECONDS, "continue"),
+      ...style.continueIndicator?.mode === void 0 ? {} : { mode: style.continueIndicator.mode },
+      ...style.continueIndicator?.periodSeconds === void 0 ? {} : { periodSeconds: style.continueIndicator.periodSeconds }
+    };
     const { continueIndicator: previousContinue, ...withoutContinue } = style;
     const nextStyle = Object.freeze({
       ...withoutContinue,
       ...continueIndicator ? { continueIndicator } : {}
     });
     this.installStyle(nextStyle);
+  }
+  setContinueAnimation(args) {
+    const style = this.requireStyle(args.STYLE);
+    if (!style.continueIndicator) throw extensionError("Set continue frames before configuring their animation.");
+    const mode = this.toString(args.MODE).trim();
+    if (mode !== "crossfade" && mode !== "blink") throw extensionError("Continue animation must be crossfade or blink.");
+    const periodSeconds = Number(args.SECONDS);
+    if (!Number.isFinite(periodSeconds) || periodSeconds <= 0) throw extensionError("Continue period must be a positive finite number.");
+    this.installStyle(Object.freeze({
+      ...style,
+      continueIndicator: {
+        ...style.continueIndicator,
+        periodSeconds,
+        mode
+      }
+    }));
   }
   setBubbleReveal(args) {
     const style = this.requireStyle(args.STYLE);

@@ -307,6 +307,7 @@ describe("SVG overlay backend", () => {
         ...style,
         continueIndicator: {
           frames: ["square", "wide"],
+          mode: "blink",
           frameIntervalSeconds: 0.1,
         },
       });
@@ -1279,4 +1280,67 @@ describe("SVG overlay backend ruby content", () => {
     await handle.close().catch(() => undefined);
     expect(composition.hasActiveBubble("sprite-1")).toBe(false);
   });
+});
+
+it("crossfades both SVG indicator layers without moving the text", async () => {
+  vi.useFakeTimers();
+  const h = createHarness();
+  const released = vi.fn();
+  const composition = createTurboWarpBubbleComposition(h.runtime, {
+    bubbleRenderBackend: "svg-overlay",
+    document: h.window.document as unknown as Document,
+    svgOverlayTextCapability: h.textCapability,
+    svgOverlayImageCapability: {
+      isRegistered: () => true,
+      getMimeType: () => "image/png",
+      resolveImage: (name) => ({
+        width: 18,
+        height: 18,
+        mimeType: "image/png",
+        src: `blob:https://example.test/${String(name)}`,
+        release: released,
+      }),
+    },
+  });
+  composition.defineStyle({
+    name: "indicator",
+    textStyle: "default",
+    continueIndicator: { frames: ["filled", "outline"] },
+  });
+  try {
+    const handle = await composition.show({
+      actor: actor("hero"),
+      actorKey: "hero",
+      kind: "say",
+      styleName: "indicator",
+      text: "本文",
+    });
+    await handle.setAnimationMode("awaiting-continue");
+    const doc = h.window.document;
+    const first = doc.querySelector(
+      '[data-bubble-layer="continue-indicator"]',
+    )!;
+    const next = doc.querySelector(
+      '[data-bubble-layer="continue-indicator-next"]',
+    )!;
+    const text = doc.querySelector('[data-bubble-layer="text"]')!;
+    const position = text.getAttribute("transform");
+    await vi.advanceTimersByTimeAsync(500);
+    expect(Number(first.getAttribute("opacity"))).toBeCloseTo(0.5, 1);
+    expect(Number(next.getAttribute("opacity"))).toBeCloseTo(0.5, 1);
+    expect(next.getAttribute("visibility")).toBe("visible");
+    expect(text.getAttribute("transform")).toBe(position);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(first.getAttribute("opacity")).toBe("0");
+    expect(next.getAttribute("opacity")).toBe("1");
+    await handle.setAnimationMode("idle");
+    expect(first.getAttribute("visibility")).toBe("hidden");
+    expect(next.getAttribute("visibility")).toBe("hidden");
+    expect(vi.getTimerCount()).toBe(0);
+    await handle.close();
+    expect(released).toHaveBeenCalledTimes(3);
+  } finally {
+    await composition.dispose();
+    vi.useRealTimers();
+  }
 });

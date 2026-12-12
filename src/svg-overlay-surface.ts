@@ -1192,12 +1192,19 @@ export function createSvgOverlaySurface(
     `bubble:${actorKey}:${sequence}:continue-indicator`,
     createLayerGroup("continue-indicator"),
   );
+  const continueIndicatorNext = createImageTarget(
+    document,
+    `bubble:${actorKey}:${sequence}:continue-indicator-next`,
+    createLayerGroup("continue-indicator-next"),
+  );
+  let indicatorMix = 0;
   const targets: BubbleSurfaceTargets = Object.freeze({
     text,
     portraitBase,
     portraitBlink,
     portraitLipSync,
     continueIndicator,
+    continueIndicatorNext,
   });
   const layerTargets = new Map<BubbleLayer, BubbleSvgOverlayImageTarget>([
     ["portraitBase", portraitBase],
@@ -1282,6 +1289,14 @@ export function createSvgOverlaySurface(
           (layerVisibility.get(layer) ?? false),
       );
     }
+    continueIndicator.group.setAttribute("opacity", String(1 - indicatorMix));
+    continueIndicatorNext.group.setAttribute("opacity", String(indicatorMix));
+    continueIndicatorNext.setVisible(
+      visible &&
+        currentStyle.continueIndicator !== undefined &&
+        (layerVisibility.get("continueIndicator") ?? false) &&
+        indicatorMix > 0,
+    );
     applyMotionTransform(nativeSize);
   };
 
@@ -1364,6 +1379,11 @@ export function createSvgOverlaySurface(
     }
     const indicatorSize = fitImage(
       continueIndicator,
+      indicatorBoxSize,
+      scaleMultiplier,
+    );
+    const nextIndicatorSize = fitImage(
+      continueIndicatorNext,
       indicatorBoxSize,
       scaleMultiplier,
     );
@@ -1585,6 +1605,13 @@ export function createSvgOverlaySurface(
       "transform",
       toDomTransform(indicatorX, indicatorY),
     );
+    continueIndicatorNext.group.setAttribute(
+      "transform",
+      toDomTransform(
+        textX + (textColumnWidth - nextIndicatorSize.width) / 2,
+        indicatorY,
+      ),
+    );
 
     const radius = Math.min(
       currentStyle.portrait?.cornerRadius ?? 0,
@@ -1620,6 +1647,14 @@ export function createSvgOverlaySurface(
 
   return Object.freeze({
     targets,
+    setContinueIndicatorMix(progress: number): void {
+      if (disposed) return;
+      const atFrameBoundary = indicatorMix === 0 || indicatorMix === 1;
+      indicatorMix = Math.max(0, Math.min(1, progress));
+      // Image geometry only changes when a new frame enters the loop.
+      if (atFrameBoundary) position();
+      else updateVisibility();
+    },
     setLayerVisible(layer: BubbleLayer, visible: boolean): void {
       if (disposed) return;
       layerVisibility.set(layer, visible);
@@ -1639,7 +1674,7 @@ export function createSvgOverlaySurface(
                 : []),
             ]),
         ...(nextStyle.continueIndicator === undefined
-          ? [continueIndicator]
+          ? [continueIndicator, continueIndicatorNext]
           : []),
       ];
       await Promise.all(removedTargets.map((target) => target.release()));
@@ -1839,7 +1874,9 @@ export function createSvgOverlaySurface(
       runCleanup(() => manager.release(surfaceGroup));
       runCleanup(() => text.clear());
       const releaseResults = await Promise.allSettled(
-        [...layerTargets.values()].map((target) => target.release()),
+        [...layerTargets.values(), continueIndicatorNext].map((target) =>
+          target.release(),
+        ),
       );
       cleanupErrors.push(
         ...releaseResults.flatMap((result) =>

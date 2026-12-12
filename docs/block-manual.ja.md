@@ -367,3 +367,21 @@ pnpm docs:check
 ```
 
 `docs:check`は、SVGのviewBox、production renderer／wrapText由来marker、全visual style、GIFの寸法・16フレーム・ループ設定、マニュアルから画像と全16ブロックへの参照、およびPages用HTMLが最新であることを検証します。
+
+### 続きマークの周期と切り替え
+
+`continueIndicator` の `periodSeconds` は全フレームを一巡する秒数です。▼と▽の2枚なら、既定値 `2` は「▼→▽→▼」で2秒を意味します。`mode` は `crossfade`（クロスフェード、既定）または `blink`（ブリンク）を指定します。クロスフェードでは2枚の画像を重ね、不透明度を連続的に変えます。
+
+```js
+continueIndicator: {
+  frames: ["Next1", "Next2"],
+  periodSeconds: 2,
+  mode: "crossfade",
+}
+```
+
+`periodSeconds` と従来の `frameIntervalSeconds` を省略すると2秒周期です。従来の `frameIntervalSeconds` は1フレームあたりの時間として引き続き使えます。両方を指定した場合は `periodSeconds` を優先します。周期・間隔は0より大きい有限数が必要です。
+
+ブロックでは `set continue frames` で画像を設定した後、`set continue animation` で「クロスフェード / Crossfade」「ブリンク / Blink」と周期を選びます。画像ブロックの既定間隔は1秒（2枚で2秒周期）、アニメーション設定ブロックの既定周期は2秒です。
+
+SVGオーバーレイとScratch Renderはクロスフェードに対応します。独自の `BubbleSurface` では `targets.continueIndicatorNext` と `setContinueIndicatorMix(progress)` を実装すると利用できます。未対応の独自surfaceは指定周期のブリンクにフォールバックします。停止・close時にはタイマーと画像を解放します。

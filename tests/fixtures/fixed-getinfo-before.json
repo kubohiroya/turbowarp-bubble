@@ -227,7 +227,27 @@
         },
         "SECONDS": {
           "type": "number",
-          "defaultValue": 0.2
+          "defaultValue": 1
+        },
+        "STYLE": {
+          "type": "string",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setContinueAnimation",
+      "blockType": "command",
+      "text": "set continue animation [MODE] period [SECONDS] seconds for bubble style [STYLE]",
+      "arguments": {
+        "MODE": {
+          "type": "string",
+          "defaultValue": "crossfade",
+          "menu": "continueAnimationMode"
+        },
+        "SECONDS": {
+          "type": "number",
+          "defaultValue": 2
         },
         "STYLE": {
           "type": "string",
@@ -661,6 +681,19 @@
     "ease": {
       "acceptReporters": true,
       "items": ["linear", "easeIn", "easeOut", "easeInOut"]
+    },
+    "continueAnimationMode": {
+      "acceptReporters": true,
+      "items": [
+        {
+          "text": "クロスフェード / Crossfade",
+          "value": "crossfade"
+        },
+        {
+          "text": "ブリンク / Blink",
+          "value": "blink"
+        }
+      ]
     }
   }
 }

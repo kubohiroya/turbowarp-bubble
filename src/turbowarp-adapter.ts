@@ -593,12 +593,17 @@ function createSurface(
     const continueIndicator = style.continueIndicator
       ? createTarget("continue-indicator")
       : undefined;
+    const continueIndicatorNext = style.continueIndicator
+      ? createTarget("continue-indicator-next")
+      : undefined;
+    let indicatorMix = 0;
     const targets: BubbleSurfaceTargets = Object.freeze({
       text,
       ...(portraitBase ? { portraitBase } : {}),
       ...(portraitBlink ? { portraitBlink } : {}),
       ...(portraitLipSync ? { portraitLipSync } : {}),
       ...(continueIndicator ? { continueIndicator } : {}),
+      ...(continueIndicatorNext ? { continueIndicatorNext } : {}),
     });
     const layerTargets = new Map<BubbleLayer, DrawableTarget>();
     if (portraitBase) layerTargets.set("portraitBase", portraitBase);
@@ -648,7 +653,14 @@ function createSurface(
         renderer.updateDrawableEffect?.(
           target.drawableID,
           "ghost",
-          (1 - motionOpacity) * 100,
+          (1 -
+            motionOpacity *
+              (target === continueIndicator
+                ? 1 - indicatorMix
+                : target === continueIndicatorNext
+                  ? indicatorMix
+                  : 1)) *
+            100,
         );
       }
     };
@@ -684,6 +696,14 @@ function createSurface(
             (renderer.updateDrawableEffect !== undefined || motionOpacity > 0),
         );
       }
+      if (continueIndicatorNext)
+        renderer.updateDrawableVisible(
+          continueIndicatorNext.drawableID,
+          surfaceVisible &&
+            actorVisible &&
+            (layerVisibility.get("continueIndicator") ?? false) &&
+            indicatorMix > 0,
+        );
       if (portraitMask) {
         renderer.updateDrawableVisible(
           portraitMask.drawableID,
@@ -823,6 +843,14 @@ function createSurface(
         ? fitDrawable(
             renderer,
             continueIndicator,
+            indicatorBoxSize,
+            scaleMultiplier,
+          )
+        : { width: 0, height: 0, scalePercent: 0 };
+      const nextIndicatorSize = continueIndicatorNext
+        ? fitDrawable(
+            renderer,
+            continueIndicatorNext,
             indicatorBoxSize,
             scaleMultiplier,
           )
@@ -1146,6 +1174,16 @@ function createSurface(
           indicatorSize.scalePercent,
         ]);
       remember(continueIndicator, indicatorPosition);
+      if (continueIndicatorNext) {
+        remember(continueIndicatorNext, [
+          textX + (textColumnWidth - nextIndicatorSize.width) / 2,
+          indicatorPosition[1],
+        ]);
+        layoutScales.set(continueIndicatorNext.drawableID, [
+          nextIndicatorSize.scalePercent,
+          nextIndicatorSize.scalePercent,
+        ]);
+      }
       applyMotionTransforms();
       updateVisibility();
     };
@@ -1163,6 +1201,18 @@ function createSurface(
 
     return Object.freeze({
       targets,
+      ...(renderer.updateDrawableEffect
+        ? {
+            setContinueIndicatorMix(progress: number): void {
+              if (disposed) return;
+              const atFrameBoundary = indicatorMix === 0 || indicatorMix === 1;
+              indicatorMix = Math.max(0, Math.min(1, progress));
+              // Image geometry only changes when a new frame enters the loop.
+              if (atFrameBoundary) position();
+              else updateVisibility();
+            },
+          }
+        : {}),
       setLayerVisible(layer: BubbleLayer, visible: boolean): void {
         if (disposed) return;
         layerVisibility.set(layer, visible);
