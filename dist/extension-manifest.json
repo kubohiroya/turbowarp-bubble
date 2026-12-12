@@ -360,6 +360,25 @@
       ]
     },
     {
+      "opcode": "setContinueAnimation",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "MODE",
+          "type": "STRING",
+          "menu": "continueAnimationMode"
+        },
+        {
+          "id": "SECONDS",
+          "type": "NUMBER"
+        },
+        {
+          "id": "STYLE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
       "opcode": "setContinueFrames",
       "blockType": "COMMAND",
       "arguments": [
@@ -533,6 +552,10 @@
     },
     {
       "id": "closePolicyTrigger",
+      "acceptReporters": true
+    },
+    {
+      "id": "continueAnimationMode",
       "acceptReporters": true
     },
     {

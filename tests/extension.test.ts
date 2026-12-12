@@ -323,6 +323,7 @@ describe("TurboWarp composition adapter", () => {
       visualStyle: "NORMAL",
       continueIndicator: {
         frames: ["Next1", "Next2"],
+        mode: "blink",
         frameIntervalSeconds: 0.1,
       },
     });
@@ -877,6 +878,7 @@ describe("Bubble extension", () => {
       "setBlinkFrames",
       "setLipSyncFrames",
       "setContinueFrames",
+      "setContinueAnimation",
       "setBubbleReveal",
       "setBubbleWordDelimiters",
       "setBubbleRevealSound",
@@ -1365,7 +1367,7 @@ describe("Bubble extension", () => {
       { target },
     );
 
-    expect(harness.created).toHaveLength(7);
+    expect(harness.created).toHaveLength(8);
     expect(harness.setText).toHaveBeenCalledWith(
       { STYLE: "dialogue-text", TEXT: "こんにちは" },
       { target: expect.objectContaining({ drawableID: expect.any(Number) }) },
@@ -1381,7 +1383,7 @@ describe("Bubble extension", () => {
 
     await extension.closeBubble({}, { target });
     expect(scheduler.size).toBe(0);
-    expect(harness.destroyed).toHaveLength(7);
+    expect(harness.destroyed).toHaveLength(8);
     expect(harness.destroyedSkins).toHaveLength(1);
     expect(harness.releaseTextActor).toHaveBeenCalledOnce();
   });
@@ -1854,4 +1856,68 @@ describe("Bubble extension", () => {
     ).resolves.toBeUndefined();
     expect(noText.createdSvgSkins).not.toHaveLength(0);
   });
+});
+
+it("configures indicator crossfade and blink through blocks on Scratch Render", async () => {
+  vi.useFakeTimers();
+  const h = createRuntime();
+  const extension = createScratchRenderExtension(h.runtime);
+  const target = actor();
+  try {
+    extension.defineBubbleStyle({ STYLE: "dialog", TEXT_STYLE: "default" });
+    extension.setContinueFrames({
+      STYLE: "dialog",
+      ASSETS: "Next1,Next2",
+      SECONDS: 1,
+    });
+    extension.setContinueAnimation({
+      STYLE: "dialog",
+      MODE: "crossfade",
+      SECONDS: 2,
+    });
+    await extension.sayWithBubbleStyle(
+      { STYLE: "dialog", MESSAGE: "本文" },
+      { target },
+    );
+    await extension.setBubbleAnimationMode(
+      { MODE: "awaiting-continue" },
+      { target },
+    );
+    const first = [...h.drawableSkins].find(([, skin]) => skin === 15)![0];
+    const next = [...h.drawableSkins].find(([, skin]) => skin === 16)![0];
+    const ghost = (id: number) =>
+      h.ghostHistory.filter(([key]) => key === id).at(-1)![1];
+    await vi.advanceTimersByTimeAsync(500);
+    expect(ghost(first)).toBeCloseTo(49.6);
+    expect(ghost(next)).toBeCloseTo(50.4);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(ghost(first)).toBe(100);
+    expect(ghost(next)).toBe(0);
+    await extension.closeBubble({}, { target });
+    expect(vi.getTimerCount()).toBe(0);
+    extension.setContinueAnimation({
+      STYLE: "dialog",
+      MODE: "blink",
+      SECONDS: 4,
+    });
+    await extension.sayWithBubbleStyle(
+      { STYLE: "dialog", MESSAGE: "本文" },
+      { target },
+    );
+    await extension.setBubbleAnimationMode(
+      { MODE: "awaiting-continue" },
+      { target },
+    );
+    const indicator = [...h.drawableSkins]
+      .filter(([id, skin]) => skin === 15 && !h.destroyed.includes(id))
+      .at(-1)![0];
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(h.drawableSkins.get(indicator)).toBe(15);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(h.drawableSkins.get(indicator)).toBe(16);
+    await extension.closeBubble({}, { target });
+  } finally {
+    await extension.closeBubble({}, { target });
+    vi.useRealTimers();
+  }
 });

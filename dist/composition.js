@@ -4415,6 +4415,30 @@ function ji(e, t, n) {
 	});
 }
 function Mi(e) {
+	let t = "Bubble continue indicator";
+	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", `${t} must be an object.`);
+	Oi(e, ["frames"], [
+		"frameIntervalSeconds",
+		"periodSeconds",
+		"mode"
+	], t);
+	for (let n of ["periodSeconds", "frameIntervalSeconds"]) {
+		let r = e[n];
+		if (r !== void 0 && (typeof r != "number" || !Number.isFinite(r) || r <= 0)) throw new Q("BUBBLE-COMPOSITION-001", `${t}.${n} must be a positive finite number.`);
+	}
+	let n = e.mode ?? "crossfade";
+	if (n !== "crossfade" && n !== "blink") throw new Q("BUBBLE-COMPOSITION-001", `${t}.mode must be crossfade or blink.`);
+	let r = Array.isArray(e.frames) ? e.frames.length : 0, i = e.periodSeconds ?? (e.frameIntervalSeconds === void 0 ? 2 : Number(e.frameIntervalSeconds) * r), a = ji({
+		frames: e.frames,
+		frameIntervalSeconds: Number(i) / r
+	}, t, 2);
+	return Object.freeze({
+		...a,
+		periodSeconds: Number(i),
+		mode: n
+	});
+}
+function Ni(e) {
 	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", "Bubble portrait must be an object.");
 	Oi(e, ["base"], [
 		"blink",
@@ -4438,7 +4462,7 @@ function Mi(e) {
 		cornerRadius: a
 	});
 }
-function Ni(e, t) {
+function Pi(e, t) {
 	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", `${t} must be an object.`);
 	if (Oi(e, ["name"], [
 		"durationSeconds",
@@ -4472,7 +4496,7 @@ function Ni(e, t) {
 		...l === void 0 ? {} : { visualStyle: l }
 	});
 }
-function Pi(e) {
+function Fi(e) {
 	if (e === void 0) return;
 	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", "Bubble audio must be an object.");
 	Oi(e, [], [
@@ -4491,7 +4515,7 @@ function Pi(e) {
 	}
 	return Object.freeze(t);
 }
-function Fi(e) {
+function Ii(e) {
 	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", "Bubble style must be an object.");
 	Oi(e, ["name", "textStyle"], [
 		"placement",
@@ -4508,13 +4532,13 @@ function Fi(e) {
 		"showAnimation",
 		"hideAnimation"
 	], "Bubble style");
-	let t = e.portrait === void 0 ? void 0 : Mi(e.portrait), n = e.continueIndicator === void 0 ? void 0 : ji(e.continueIndicator, "Bubble continue indicator", 2), r;
+	let t = e.portrait === void 0 ? void 0 : Ni(e.portrait), n = e.continueIndicator === void 0 ? void 0 : Mi(e.continueIndicator), r;
 	if (e.reveal !== void 0) try {
 		r = zr(e.reveal);
 	} catch (e) {
 		throw new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble reveal is invalid.");
 	}
-	let i = Pi(e.audio), a = e.showAnimation === void 0 ? void 0 : Ni(e.showAnimation, "Bubble showAnimation"), o = e.hideAnimation === void 0 ? void 0 : Ni(e.hideAnimation, "Bubble hideAnimation"), s;
+	let i = Fi(e.audio), a = e.showAnimation === void 0 ? void 0 : Pi(e.showAnimation, "Bubble showAnimation"), o = e.hideAnimation === void 0 ? void 0 : Pi(e.hideAnimation, "Bubble hideAnimation"), s;
 	try {
 		s = y(e.placement ?? "up-right");
 	} catch (e) {
@@ -4553,13 +4577,13 @@ function Fi(e) {
 		...o === void 0 ? {} : { hideAnimation: o }
 	});
 }
-function Ii(e) {
+function Li(e) {
 	if (e !== void 0) {
 		if (!$(e) || typeof e.applyToTarget != "function" || typeof e.getMimeType != "function" || typeof e.isRegistered != "function") throw TypeError("Bubble image capability must provide applyToTarget, getMimeType, and isRegistered.");
 		return e;
 	}
 }
-function Li(e) {
+function Ri(e) {
 	if (e !== void 0) {
 		if (!$(e) || typeof e.playSound != "function") throw TypeError("Bubble audio capability must provide playSound.");
 		if (e.isRegistered !== void 0 && typeof e.isRegistered != "function") throw TypeError("Bubble audio capability isRegistered must be a function.");
@@ -4567,76 +4591,76 @@ function Li(e) {
 		return e;
 	}
 }
-function Ri(e) {
+function zi(e) {
 	if (e === void 0) throw new Q("BUBBLE-COMPOSITION-006", "Bubble image assets require an image capability. Provide options.imageResolver.");
 	return e;
 }
-function zi(e) {
+function Bi(e) {
 	if (!$(e) || typeof e.setText != "function" || typeof e.releaseTarget != "function") throw TypeError("Bubble text capability must provide setText and releaseTarget.");
 	return e;
 }
-function Bi() {
+function Vi() {
 	return Object.freeze({
 		setTimeout: (e, t) => globalThis.setTimeout(e, t),
 		clearTimeout: (e) => globalThis.clearTimeout(e)
 	});
 }
-function Vi(e) {
+function Hi(e) {
 	if (!$(e) || typeof e.setTimeout != "function" || typeof e.clearTimeout != "function") throw TypeError("Bubble scheduler must provide setTimeout and clearTimeout.");
 	return e;
 }
-function Hi(e, t) {
+function Ui(e, t) {
 	if (!$(e) || typeof e.id != "string" || e.id.length === 0 || typeof e.isStage != "boolean") throw new Q("BUBBLE-COMPOSITION-004", `${t} must provide id and isStage.`);
 	return e;
 }
-function Ui(e) {
+function Wi(e) {
 	if (typeof e != "object" || !e) throw new Q("BUBBLE-COMPOSITION-004", "Bubble text target must be a non-null object.");
 	return e;
 }
-function Wi(e, t) {
+function Gi(e, t) {
 	if (!$(e) || !$(e.targets) || typeof e.setLayerVisible != "function" || typeof e.updateStyle != "function" || typeof e.show != "function" || typeof e.hide != "function" || typeof e.dispose != "function") throw new Q("BUBBLE-COMPOSITION-004", "Bubble surface is invalid.");
 	let n = e.targets;
-	Ui(n.text);
+	Wi(n.text);
 	let r = /* @__PURE__ */ new Set(), i = (e, t) => {
 		let i = n[e];
 		if (!t && i === void 0) return;
-		let a = Hi(i, `Bubble surface ${e}`);
+		let a = Ui(i, `Bubble surface ${e}`);
 		if (r.has(a.id)) throw new Q("BUBBLE-COMPOSITION-004", "Bubble image layers must use distinct target IDs.");
 		r.add(a.id);
 	};
-	return i("portraitBase", t.portrait !== void 0), i("portraitBlink", t.portrait?.blink !== void 0), i("portraitLipSync", t.portrait?.lipSync !== void 0), i("continueIndicator", t.continueIndicator !== void 0), e;
+	return i("portraitBase", t.portrait !== void 0), i("portraitBlink", t.portrait?.blink !== void 0), i("portraitLipSync", t.portrait?.lipSync !== void 0), i("continueIndicator", t.continueIndicator !== void 0), i("continueIndicatorNext", !1), e;
 }
-function Gi(e, t) {
+function Ki(e, t) {
 	if (e === void 0) throw new Q("BUBBLE-COMPOSITION-006", `Bubble image capability is required for: ${t}. Provide options.imageResolver.`);
 	if (!e.isRegistered(t)) throw new Q("BUBBLE-COMPOSITION-003", `Bubble image asset is not registered: ${t}`);
 	if (!e.getMimeType(t).startsWith("image/")) throw new Q("BUBBLE-COMPOSITION-003", `Bubble asset is not an image: ${t}`);
 }
-function Ki(e, t) {
+function qi(e, t) {
 	if (e === void 0) throw new Q("BUBBLE-COMPOSITION-006", `Bubble audio assets require an audio capability: ${t}. Provide options.audio.`);
 	if (e.isRegistered?.(t) === !1) throw new Q("BUBBLE-COMPOSITION-003", `Bubble audio asset is not registered: ${t}`);
 	let n = e.getMimeType?.(t);
 	if (n !== void 0 && !n.startsWith("audio/")) throw new Q("BUBBLE-COMPOSITION-003", `Bubble asset is not audio: ${t}`);
 }
-function qi(e) {
+function Ji(e) {
 	return [...e.portrait === void 0 ? [] : [
 		e.portrait.base,
 		...e.portrait.blink?.frames ?? [],
 		...e.portrait.lipSync?.frames ?? []
 	], ...e.continueIndicator?.frames ?? []];
 }
-function Ji(e) {
+function Yi(e) {
 	let t = e.setRichText;
 	if (typeof t != "function") throw new Q("BUBBLE-COMPOSITION-007", "Bubble ruby content requires the text capability setRichText method.");
 	return t;
 }
-function Yi(e, t, n, r) {
+function Xi(e, t, n, r) {
 	return !Mr(e) && typeof r.splitRichText == "function" ? r.splitRichText({
 		reveal: t,
 		runs: e,
 		styleName: n
 	}) : Kr(e, t);
 }
-function Xi(e, t, n) {
+function Zi(e, t, n) {
 	if (t.layoutProfile === "scratch-default") return gi(e, (e) => typeof n.measureText == "function" ? n.measureText({
 		styleName: t.textStyle,
 		text: e
@@ -4653,46 +4677,62 @@ function Xi(e, t, n) {
 		}) ?? 0
 	}).lines.map(({ text: e }) => e).join("\n");
 }
-function Zi(e, t) {
+function Qi(e, t) {
 	if (e.length === 1) throw e[0];
 	if (e.length > 1) throw AggregateError(e, t);
 }
-function Qi(e) {
-	let t = !1, n = 0, r = 0, i, a = Promise.resolve(), o = async (t) => {
+function $i(e) {
+	let t = !1, n = 0, r = 0, i, a = Promise.resolve(), o = 0, s = !0, c = e.animation.frameIntervalSeconds * 1e3, l = async (t) => {
 		let n = e.animation.frames[t];
 		n !== void 0 && await e.imageResolver.applyToTarget(n, e.target);
-	}, s = (t, n) => {
+	}, u = (t, n) => {
 		e.onError?.(t, Object.freeze({
 			actorKey: e.actorKey,
 			layer: e.layer,
 			assetName: n
 		}));
-	}, c = (l) => {
+	}, d = (o) => {
 		i = e.scheduler.setTimeout(() => {
-			if (i = void 0, !t || n !== l) return;
+			if (i = void 0, !t || n !== o) return;
 			r = (r + 1) % e.animation.frames.length;
-			let u = e.animation.frames[r];
-			a = a.then(() => o(r)).catch((e) => {
-				t = !1, n += 1, s(e, u ?? "");
+			let s = e.animation.frames[r];
+			a = a.then(() => l(r)).catch((e) => {
+				t = !1, n += 1, u(e, s ?? "");
 			}).then(() => {
-				t && n === l && c(l);
+				t && n === o && d(o);
 			});
-		}, e.animation.frameIntervalSeconds * 1e3);
+		}, c);
+	}, f = (l) => {
+		let d = Math.min(16, c - o);
+		i = e.scheduler.setTimeout(() => {
+			i = void 0, a = a.then(async () => {
+				if (!t || n !== l) return;
+				o += d;
+				let i = Math.min(1, o / c);
+				if (e.crossfade.setMix(s ? i : 1 - i), i === 1 && (r = (r + 1) % e.animation.frames.length, s = !s, o = 0, e.animation.frames.length > 2)) {
+					let t = e.animation.frames[(r + 1) % e.animation.frames.length];
+					await e.imageResolver.applyToTarget(t, s ? e.crossfade.target : e.target);
+				}
+				t && n === l && f(l);
+			}).catch((i) => {
+				t = !1, n += 1, u(i, e.animation.frames[r] ?? "");
+			});
+		}, d);
 	};
 	return Object.freeze({
-		async start(e = {}) {
+		async start(i = {}) {
 			if (t) return;
 			t = !0, n += 1;
-			let i = n;
-			r = 0, (e.primed ?? !1) || await o(r), !(!t || n !== i) && c(i);
+			let a = n;
+			r = 0, e.crossfade ? (o = 0, s = !0, e.crossfade.setMix(0), await l(0), await e.imageResolver.applyToTarget(e.animation.frames[1], e.crossfade.target)) : (i.primed ?? !1) || await l(r), !(!t || n !== a) && (e.crossfade ? f(a) : d(a));
 		},
-		async stop(s = {}) {
-			let c = t;
-			t = !1, n += 1, i !== void 0 && e.scheduler.clearTimeout(i), i = void 0, await a, (s.reset ?? !1) && (c || r !== 0) && (r = 0, await o(r));
+		async stop(o = {}) {
+			let s = t;
+			t = !1, n += 1, i !== void 0 && e.scheduler.clearTimeout(i), i = void 0, await a, (o.reset ?? !1) && (s || r !== 0) && (r = 0, await l(r));
 		}
 	});
 }
-function $i(e) {
+function ea(e) {
 	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", "Show bubble input must be an object.");
 	if (Oi(e, [
 		"actor",
@@ -4725,12 +4765,12 @@ function $i(e) {
 		...r === void 0 ? {} : { reveal: r }
 	};
 }
-function ea(e) {
+function ta(e) {
 	if (!$(e)) throw TypeError("Bubble composition options must be an object.");
-	let t = Ii(e.imageResolver), n = Li(e.audio), r = zi(e.textCapability);
+	let t = Li(e.imageResolver), n = Ri(e.audio), r = Bi(e.textCapability);
 	if (typeof e.createSurface != "function") throw TypeError("Bubble composition createSurface must be a function.");
 	if (e.onAnimationError !== void 0 && typeof e.onAnimationError != "function") throw TypeError("Bubble composition onAnimationError must be a function.");
-	let i = Vi(e.scheduler ?? Bi()), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), c = !1, l = () => {
+	let i = Hi(e.scheduler ?? Vi()), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), c = !1, l = () => {
 		if (c) throw new Q("BUBBLE-COMPOSITION-005", "Bubble composition has been disposed.");
 	}, u = async (e, t) => {
 		let n = (s.get(e) ?? Promise.resolve()).catch(() => void 0).then(t);
@@ -4751,8 +4791,8 @@ function ea(e) {
 			reveal: s.reveal
 		}));
 		let d = s.content, f = (e) => {
-			let n = new Set(qi(e)), r = n.size === 0 ? void 0 : Ri(t);
-			for (let e of n) Gi(r, e);
+			let n = new Set(Ji(e)), r = n.size === 0 ? void 0 : zi(t);
+			for (let e of n) Ki(r, e);
 			return r;
 		}, p = f(u);
 		for (let e of [
@@ -4760,63 +4800,68 @@ function ea(e) {
 			u.audio?.reveal,
 			u.audio?.finish,
 			u.reveal?.sound
-		]) e !== void 0 && Ki(n, e);
+		]) e !== void 0 && qi(n, e);
 		let m = async (e, t = !1) => {
 			e !== void 0 && n !== void 0 && await n.playSound(e, { untilDone: t });
 		}, h = async (e, t, n) => {
-			let r = qi(e).length === 0 ? void 0 : Ri(t), i = [];
+			let r = Ji(e).length === 0 ? void 0 : zi(t), i = [];
 			if (e.portrait) {
-				let t = Ri(r);
+				let t = zi(r);
 				i.push(Promise.resolve(t.applyToTarget(e.portrait.base, n.targets.portraitBase)));
 				let a = e.portrait.blink?.frames[0];
 				a !== void 0 && i.push(Promise.resolve(t.applyToTarget(a, n.targets.portraitBlink)));
 				let o = e.portrait.lipSync?.frames[0];
 				o !== void 0 && i.push(Promise.resolve(t.applyToTarget(o, n.targets.portraitLipSync)));
 			}
+			n.setContinueIndicatorMix?.(0);
 			let a = e.continueIndicator?.frames[0];
 			if (a !== void 0) {
-				let e = Ri(r);
+				let e = zi(r);
 				i.push(Promise.resolve(e.applyToTarget(a, n.targets.continueIndicator)));
 			}
 			await Promise.all(i);
 		}, g = (t, n, r) => {
-			x = t.portrait?.blink === void 0 ? void 0 : Qi({
+			x = t.portrait?.blink === void 0 ? void 0 : $i({
 				actorKey: s.actorKey,
 				layer: "portraitBlink",
 				animation: t.portrait.blink,
 				target: r.targets.portraitBlink,
-				imageResolver: Ri(n),
+				imageResolver: zi(n),
 				scheduler: i,
 				...e.onAnimationError === void 0 ? {} : { onError: e.onAnimationError }
-			}), S = t.portrait?.lipSync === void 0 ? void 0 : Qi({
+			}), S = t.portrait?.lipSync === void 0 ? void 0 : $i({
 				actorKey: s.actorKey,
 				layer: "portraitLipSync",
 				animation: t.portrait.lipSync,
 				target: r.targets.portraitLipSync,
-				imageResolver: Ri(n),
+				imageResolver: zi(n),
 				scheduler: i,
 				...e.onAnimationError === void 0 ? {} : { onError: e.onAnimationError }
-			}), C = t.continueIndicator === void 0 ? void 0 : Qi({
+			}), C = t.continueIndicator === void 0 ? void 0 : $i({
 				actorKey: s.actorKey,
 				layer: "continueIndicator",
 				animation: t.continueIndicator,
+				...t.continueIndicator.mode === "crossfade" && r.targets.continueIndicatorNext && r.setContinueIndicatorMix ? { crossfade: {
+					target: r.targets.continueIndicatorNext,
+					setMix: (e) => r.setContinueIndicatorMix(e)
+				} } : {},
 				target: r.targets.continueIndicator,
-				imageResolver: Ri(n),
+				imageResolver: zi(n),
 				scheduler: i,
 				...e.onAnimationError === void 0 ? {} : { onError: e.onAnimationError }
 			});
 		}, _ = o.get(s.actorKey);
 		_ && await _.close();
-		let v, y = !1, b = !1, x, S, C, w = u.reveal, T = w ? Yi(s.content, w, u.textStyle, r) : Object.freeze([s.content]), E = w ? Math.min(1, T.length) : 1, D, ee = 0;
+		let v, y = !1, b = !1, x, S, C, w = u.reveal, T = w ? Xi(s.content, w, u.textStyle, r) : Object.freeze([s.content]), E = w ? Math.min(1, T.length) : 1, D, ee = 0;
 		try {
-			v = Wi(await e.createSurface(Object.freeze({
+			v = Gi(await e.createSurface(Object.freeze({
 				actor: s.actor,
 				actorKey: s.actorKey,
 				kind: s.kind,
 				style: u
 			})), u);
 			let t = (e, t, n) => {
-				Ji(r)({
+				Yi(r)({
 					runs: e,
 					styleName: t.textStyle,
 					target: n,
@@ -4852,13 +4897,13 @@ function ea(e) {
 				v && (r.setText({
 					styleName: n.textStyle,
 					target: v.targets.text,
-					text: Xi(i, n, r)
+					text: Zi(i, n, r)
 				}), y = !0);
 			}, _ = (e, n = u) => {
 				v && (n = c(e, n), a() ? t(e, n, v.targets.text) : (r.setText({
 					styleName: n.textStyle,
 					target: v.targets.text,
-					text: Xi(Nr(e), n, r)
+					text: Zi(Nr(e), n, r)
 				}), y = !0), v.captureTextLayout?.());
 			};
 			w?.layout === "RESERVED" && _(s.content), await l(w ? qr(T, E) : s.content), await h(u, p, v), g(u, p, v);
@@ -4898,32 +4943,32 @@ function ea(e) {
 						return Promise.reject(new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble text is invalid."));
 					}
 					return A = A.then(async () => {
-						v && (M(), d = t, w ? (T = Yi(t, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && _(t), await j(), N()) : await j());
+						v && (M(), d = t, w ? (T = Xi(t, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && _(t), await j(), N()) : await j());
 					}), A;
 				},
 				updateStyle(e) {
 					if (k) return Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`));
 					let t;
 					try {
-						t = Fi(e);
+						t = Ii(e);
 					} catch (e) {
 						return Promise.reject(e);
 					}
 					return A = A.then(async () => {
 						if (!v) return;
-						Wi(v, t);
+						Gi(v, t);
 						let e = f(t);
 						for (let e of [
 							t.audio?.voice,
 							t.audio?.reveal,
 							t.audio?.finish,
 							t.reveal?.sound
-						]) e !== void 0 && Ki(n, e);
+						]) e !== void 0 && qi(n, e);
 						await Promise.all([
 							x?.stop(),
 							S?.stop(),
 							C?.stop()
-						]), await h(t, e, v), await v.updateStyle(t), u = t, w = t.reveal, T = w ? Yi(d, w, t.textStyle, r) : Object.freeze([d]), E = w ? Math.min(1, T.length) : 1, M(), w?.layout === "RESERVED" && _(d, t), await l(d, t), g(t, e, v), await Promise.all([
+						]), await h(t, e, v), await v.updateStyle(t), u = t, w = t.reveal, T = w ? Xi(d, w, t.textStyle, r) : Object.freeze([d]), E = w ? Math.min(1, T.length) : 1, M(), w?.layout === "RESERVED" && _(d, t), await l(d, t), g(t, e, v), await Promise.all([
 							v.setLayerVisible("portraitBase", t.portrait !== void 0),
 							v.setLayerVisible("portraitBlink", t.portrait?.blink !== void 0),
 							v.setLayerVisible("portraitLipSync", !1),
@@ -4955,7 +5000,7 @@ function ea(e) {
 						if (M(), e.unit !== void 0 && (w = zr({
 							...w ?? {},
 							unit: e.unit
-						}), T = Yi(d, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && v && _(d)), w) for (; await te(););
+						}), T = Xi(d, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && v && _(d)), w) for (; await te(););
 						let n = e.condition;
 						if (n === void 0 && t === 0) {
 							await m(u.audio?.finish);
@@ -4988,7 +5033,7 @@ function ea(e) {
 					if (k) return Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`));
 					let t;
 					try {
-						t = Ni(e, "Bubble motion");
+						t = Pi(e, "Bubble motion");
 					} catch (e) {
 						return Promise.reject(e);
 					}
@@ -5034,7 +5079,7 @@ function ea(e) {
 					} catch (t) {
 						e.push(t);
 					}
-					o.get(s.actorKey) === re && o.delete(s.actorKey), Zi(e, `Failed to close bubble: ${s.actorKey}`);
+					o.get(s.actorKey) === re && o.delete(s.actorKey), Qi(e, `Failed to close bubble: ${s.actorKey}`);
 				}
 			});
 			return o.set(s.actorKey, re), N(), u.showAnimation !== void 0 && await re.animate(u.showAnimation), re;
@@ -5066,7 +5111,7 @@ function ea(e) {
 	return Object.freeze({
 		defineStyle(e) {
 			l();
-			let t = Fi(e);
+			let t = Ii(e);
 			a.set(t.name, t);
 		},
 		hasActiveBubble(e) {
@@ -5074,7 +5119,7 @@ function ea(e) {
 		},
 		async show(e) {
 			l();
-			let t = $i(e);
+			let t = ea(e);
 			return u(t.actorKey, () => d(t));
 		},
 		releaseTarget(e) {
@@ -5085,15 +5130,15 @@ function ea(e) {
 			});
 		},
 		async releaseAll() {
-			l(), await Promise.allSettled([...s.values()]), Zi((await Promise.allSettled([...o.values()].map((e) => e.close()))).flatMap((e) => e.status === "rejected" ? [e.reason] : []), "Failed to release all bubbles");
+			l(), await Promise.allSettled([...s.values()]), Qi((await Promise.allSettled([...o.values()].map((e) => e.close()))).flatMap((e) => e.status === "rejected" ? [e.reason] : []), "Failed to release all bubbles");
 		},
 		async dispose() {
 			if (c) return;
 			c = !0, await Promise.allSettled([...s.values()]);
 			let e = await Promise.allSettled([...o.values()].map((e) => e.close()));
-			a.clear(), Zi(e.flatMap((e) => e.status === "rejected" ? [e.reason] : []), "Failed to dispose bubble composition");
+			a.clear(), Qi(e.flatMap((e) => e.status === "rejected" ? [e.reason] : []), "Failed to dispose bubble composition");
 		}
 	});
 }
 //#endregion
-export { Q as BubbleCompositionError, br as UnicodeLineBreakProvider, ee as actorRelativeBubbleCenter, d as bubbleBackgroundRegions, Ee as bubbleBodyCenterOffset, Nr as bubbleContentPlainText, Pr as bubbleContentReadingText, u as bubbleDirectionAliases, l as bubbleDirectionNames, fi as bubbleLayoutProfileForStyleInput, Jr as bubblePortraitPlacements, Ir as bubbleRevealUnits, N as bubbleVisualStyles, ea as createBubbleComposition, x as defaultBubbleDistance, C as defaultBubbleOffset, f as defaultBubblePlacementInput, Zr as defaultBubblePortraitCornerRadius, Xr as defaultBubblePortraitOffset, Yr as defaultBubblePortraitPlacement, S as defaultBubbleTailLength, mi as formatScratchBubbleArgument, Mr as isPlainBubbleContent, pi as isScratchDefaultBubbleStyleInput, gi as layoutScratchBubbleText, Fr as mergeBubbleContent, jr as normalizeBubbleContent, T as normalizeBubbleDistance, D as normalizeBubbleOffset, y as normalizeBubblePlacement, ei as normalizeBubblePortraitCornerRadius, $r as normalizeBubblePortraitOffset, Qr as normalizeBubblePortraitPlacement, zr as normalizeBubbleReveal, E as normalizeBubbleTailLength, vi as positionScratchBubble, Oe as renderBubbleSvg, Ci as renderScratchBubbleSvg, qr as revealedBubbleContent, Hr as revealedBubbleText, oi as scratchBubbleCornerRadius, ci as scratchBubbleFontSize, li as scratchBubbleLineHeight, ni as scratchBubbleMaximumLineWidth, _i as scratchBubbleMetrics, ri as scratchBubbleMinimumTextWidth, ai as scratchBubblePadding, ii as scratchBubbleStrokeWidth, si as scratchBubbleTailHeight, ti as scratchBubbleTextLimit, Kr as splitBubbleContent, Vr as splitBubbleText, Dr as wrapText };
+export { Q as BubbleCompositionError, br as UnicodeLineBreakProvider, ee as actorRelativeBubbleCenter, d as bubbleBackgroundRegions, Ee as bubbleBodyCenterOffset, Nr as bubbleContentPlainText, Pr as bubbleContentReadingText, u as bubbleDirectionAliases, l as bubbleDirectionNames, fi as bubbleLayoutProfileForStyleInput, Jr as bubblePortraitPlacements, Ir as bubbleRevealUnits, N as bubbleVisualStyles, ta as createBubbleComposition, x as defaultBubbleDistance, C as defaultBubbleOffset, f as defaultBubblePlacementInput, Zr as defaultBubblePortraitCornerRadius, Xr as defaultBubblePortraitOffset, Yr as defaultBubblePortraitPlacement, S as defaultBubbleTailLength, mi as formatScratchBubbleArgument, Mr as isPlainBubbleContent, pi as isScratchDefaultBubbleStyleInput, gi as layoutScratchBubbleText, Fr as mergeBubbleContent, jr as normalizeBubbleContent, T as normalizeBubbleDistance, D as normalizeBubbleOffset, y as normalizeBubblePlacement, ei as normalizeBubblePortraitCornerRadius, $r as normalizeBubblePortraitOffset, Qr as normalizeBubblePortraitPlacement, zr as normalizeBubbleReveal, E as normalizeBubbleTailLength, vi as positionScratchBubble, Oe as renderBubbleSvg, Ci as renderScratchBubbleSvg, qr as revealedBubbleContent, Hr as revealedBubbleText, oi as scratchBubbleCornerRadius, ci as scratchBubbleFontSize, li as scratchBubbleLineHeight, ni as scratchBubbleMaximumLineWidth, _i as scratchBubbleMetrics, ri as scratchBubbleMinimumTextWidth, ai as scratchBubblePadding, ii as scratchBubbleStrokeWidth, si as scratchBubbleTailHeight, ti as scratchBubbleTextLimit, Kr as splitBubbleContent, Vr as splitBubbleText, Dr as wrapText };

@@ -212,6 +212,21 @@ export interface BubbleFrameAnimationInput {
   readonly frameIntervalSeconds: number;
 }
 
+export type BubbleContinueIndicatorMode = "crossfade" | "blink";
+
+export interface BubbleContinueIndicatorInput {
+  readonly frames: ReadonlyArray<string>;
+  /** Full loop duration; takes precedence over the legacy per-frame interval. */
+  readonly periodSeconds?: number;
+  readonly frameIntervalSeconds?: number;
+  readonly mode?: BubbleContinueIndicatorMode;
+}
+
+export interface BubbleContinueIndicator extends BubbleFrameAnimation {
+  readonly periodSeconds: number;
+  readonly mode: BubbleContinueIndicatorMode;
+}
+
 export interface BubblePortraitInput {
   readonly base: string;
   readonly blink?: BubbleFrameAnimationInput;
@@ -234,7 +249,7 @@ export interface BubbleStyleInput {
   readonly offset?: BubbleOffsetInput;
   readonly visualStyle?: BubbleVisualStyle;
   readonly portrait?: BubblePortraitInput;
-  readonly continueIndicator?: BubbleFrameAnimationInput;
+  readonly continueIndicator?: BubbleContinueIndicatorInput;
   readonly reveal?: BubbleRevealInput;
   readonly audio?: BubbleAudioInput;
   /** Animation played when the Bubble drawable first becomes visible. */
@@ -269,7 +284,7 @@ export interface BubbleStyle {
   readonly offset: BubbleOffset;
   readonly visualStyle: BubbleVisualStyle;
   readonly portrait?: BubblePortrait;
-  readonly continueIndicator?: BubbleFrameAnimation;
+  readonly continueIndicator?: BubbleContinueIndicator;
   readonly reveal?: NormalizedBubbleReveal;
   readonly audio?: BubbleAudioInput;
   readonly showAnimation?: BubbleMotionInput;
@@ -305,11 +320,14 @@ export interface BubbleSurfaceTargets {
   readonly portraitBlink?: BubbleAssetTarget;
   readonly portraitLipSync?: BubbleAssetTarget;
   readonly continueIndicator?: BubbleAssetTarget;
+  readonly continueIndicatorNext?: BubbleAssetTarget;
 }
 
 export interface BubbleSurface {
   readonly targets: BubbleSurfaceTargets;
   setLayerVisible(layer: BubbleLayer, visible: boolean): void | Promise<void>;
+  /** Blend the two indicator targets. Older custom surfaces fall back to blink. */
+  setContinueIndicatorMix?(progress: number): void;
   updateStyle(style: BubbleStyle): void | Promise<void>;
   show(): void | Promise<void>;
   hide(): void | Promise<void>;
@@ -423,7 +441,7 @@ interface NormalizedPortrait extends BubblePortrait {
 
 interface NormalizedStyle extends BubbleStyle {
   readonly portrait?: NormalizedPortrait;
-  readonly continueIndicator?: NormalizedFrameAnimation;
+  readonly continueIndicator?: BubbleContinueIndicator;
 }
 
 interface FrameLoop {
@@ -535,6 +553,53 @@ function normalizeAnimation(
     );
   }
   return Object.freeze({ frames, frameIntervalSeconds: interval });
+}
+
+function normalizeContinueIndicator(value: unknown): BubbleContinueIndicator {
+  const label = "Bubble continue indicator";
+  if (!isRecord(value)) {
+    throw new BubbleCompositionError(
+      "BUBBLE-COMPOSITION-001",
+      `${label} must be an object.`,
+    );
+  }
+  requireExactKeys(
+    value,
+    ["frames"],
+    ["frameIntervalSeconds", "periodSeconds", "mode"],
+    label,
+  );
+  for (const key of ["periodSeconds", "frameIntervalSeconds"] as const) {
+    const number = value[key];
+    if (
+      number !== undefined &&
+      (typeof number !== "number" || !Number.isFinite(number) || number <= 0)
+    ) {
+      throw new BubbleCompositionError(
+        "BUBBLE-COMPOSITION-001",
+        `${label}.${key} must be a positive finite number.`,
+      );
+    }
+  }
+  const mode = value.mode ?? "crossfade";
+  if (mode !== "crossfade" && mode !== "blink") {
+    throw new BubbleCompositionError(
+      "BUBBLE-COMPOSITION-001",
+      `${label}.mode must be crossfade or blink.`,
+    );
+  }
+  const count = Array.isArray(value.frames) ? value.frames.length : 0;
+  const period =
+    value.periodSeconds ??
+    (value.frameIntervalSeconds === undefined
+      ? 2
+      : Number(value.frameIntervalSeconds) * count);
+  const animation = normalizeAnimation(
+    { frames: value.frames, frameIntervalSeconds: Number(period) / count },
+    label,
+    2,
+  );
+  return Object.freeze({ ...animation, periodSeconds: Number(period), mode });
 }
 
 function normalizePortrait(value: unknown): NormalizedPortrait {
@@ -738,11 +803,7 @@ function normalizeStyle(value: unknown): NormalizedStyle {
   const continueIndicator =
     value.continueIndicator === undefined
       ? undefined
-      : normalizeAnimation(
-          value.continueIndicator,
-          "Bubble continue indicator",
-          2,
-        );
+      : normalizeContinueIndicator(value.continueIndicator);
   let reveal: NormalizedBubbleReveal | undefined;
   if (value.reveal !== undefined) {
     try {
@@ -1001,6 +1062,7 @@ function validateSurface(
     "continueIndicator",
     style.continueIndicator !== undefined,
   );
+  requireLayerTarget("continueIndicatorNext", false);
   return value as unknown as BubbleSurface;
 }
 
@@ -1150,6 +1212,10 @@ function createFrameLoop(options: {
   readonly target: BubbleAssetTarget;
   readonly imageResolver: BubbleImageCapability;
   readonly scheduler: BubbleScheduler;
+  readonly crossfade?: Readonly<{
+    target: BubbleAssetTarget;
+    setMix: (progress: number) => void;
+  }>;
   readonly onError?: BubbleCompositionOptions["onAnimationError"];
 }): FrameLoop {
   let running = false;
@@ -1157,6 +1223,9 @@ function createFrameLoop(options: {
   let frameIndex = 0;
   let timer: unknown;
   let pending = Promise.resolve();
+  let elapsed = 0;
+  let primary = true;
+  const interval = options.animation.frameIntervalSeconds * 1000;
 
   const applyFrame = async (index: number): Promise<void> => {
     const assetName = options.animation.frames[index];
@@ -1193,7 +1262,44 @@ function createFrameLoop(options: {
             schedule(expectedGeneration);
           }
         });
-    }, options.animation.frameIntervalSeconds * 1000);
+    }, interval);
+  };
+
+  const scheduleFade = (expectedGeneration: number): void => {
+    const step = Math.min(16, interval - elapsed);
+    timer = options.scheduler.setTimeout(() => {
+      timer = undefined;
+      pending = pending
+        .then(async () => {
+          if (!running || generation !== expectedGeneration) return;
+          elapsed += step;
+          const progress = Math.min(1, elapsed / interval);
+          options.crossfade!.setMix(primary ? progress : 1 - progress);
+          if (progress === 1) {
+            frameIndex = (frameIndex + 1) % options.animation.frames.length;
+            primary = !primary;
+            elapsed = 0;
+            // Two-frame loops keep both images resident throughout the animation.
+            if (options.animation.frames.length > 2) {
+              const next =
+                options.animation.frames[
+                  (frameIndex + 1) % options.animation.frames.length
+                ]!;
+              await options.imageResolver.applyToTarget(
+                next,
+                primary ? options.crossfade!.target : options.target,
+              );
+            }
+          }
+          if (running && generation === expectedGeneration)
+            scheduleFade(expectedGeneration);
+        })
+        .catch((error: unknown) => {
+          running = false;
+          generation += 1;
+          reportError(error, options.animation.frames[frameIndex] ?? "");
+        });
+    }, step);
   };
 
   return Object.freeze({
@@ -1205,9 +1311,19 @@ function createFrameLoop(options: {
       generation += 1;
       const expectedGeneration = generation;
       frameIndex = 0;
-      if (!(startOptions.primed ?? false)) await applyFrame(frameIndex);
+      if (options.crossfade) {
+        elapsed = 0;
+        primary = true;
+        options.crossfade.setMix(0);
+        await applyFrame(0);
+        await options.imageResolver.applyToTarget(
+          options.animation.frames[1]!,
+          options.crossfade.target,
+        );
+      } else if (!(startOptions.primed ?? false)) await applyFrame(frameIndex);
       if (!running || generation !== expectedGeneration) return;
-      schedule(expectedGeneration);
+      if (options.crossfade) scheduleFade(expectedGeneration);
+      else schedule(expectedGeneration);
     },
     async stop(stopOptions: Readonly<{ reset?: boolean }> = {}): Promise<void> {
       const wasRunning = running;
@@ -1431,6 +1547,7 @@ export function createBubbleComposition(
           );
         }
       }
+      nextSurface.setContinueIndicatorMix?.(0);
       const continueFirst = nextStyle.continueIndicator?.frames[0];
       if (continueFirst !== undefined) {
         const capability = requireImageResolver(imageCapability);
@@ -1486,6 +1603,17 @@ export function createBubbleComposition(
               actorKey: input.actorKey,
               layer: "continueIndicator",
               animation: nextStyle.continueIndicator,
+              ...(nextStyle.continueIndicator.mode === "crossfade" &&
+              nextSurface.targets.continueIndicatorNext &&
+              nextSurface.setContinueIndicatorMix
+                ? {
+                    crossfade: {
+                      target: nextSurface.targets.continueIndicatorNext,
+                      setMix: (progress: number) =>
+                        nextSurface.setContinueIndicatorMix!(progress),
+                    },
+                  }
+                : {}),
               target: nextSurface.targets
                 .continueIndicator as BubbleAssetTarget,
               imageResolver: requireImageResolver(nextImageResolver),

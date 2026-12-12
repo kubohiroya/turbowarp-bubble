@@ -44,6 +44,18 @@ export interface BubbleFrameAnimationInput {
     readonly frames: ReadonlyArray<string>;
     readonly frameIntervalSeconds: number;
 }
+export type BubbleContinueIndicatorMode = "crossfade" | "blink";
+export interface BubbleContinueIndicatorInput {
+    readonly frames: ReadonlyArray<string>;
+    /** Full loop duration; takes precedence over the legacy per-frame interval. */
+    readonly periodSeconds?: number;
+    readonly frameIntervalSeconds?: number;
+    readonly mode?: BubbleContinueIndicatorMode;
+}
+export interface BubbleContinueIndicator extends BubbleFrameAnimation {
+    readonly periodSeconds: number;
+    readonly mode: BubbleContinueIndicatorMode;
+}
 export interface BubblePortraitInput {
     readonly base: string;
     readonly blink?: BubbleFrameAnimationInput;
@@ -65,7 +77,7 @@ export interface BubbleStyleInput {
     readonly offset?: BubbleOffsetInput;
     readonly visualStyle?: BubbleVisualStyle;
     readonly portrait?: BubblePortraitInput;
-    readonly continueIndicator?: BubbleFrameAnimationInput;
+    readonly continueIndicator?: BubbleContinueIndicatorInput;
     readonly reveal?: BubbleRevealInput;
     readonly audio?: BubbleAudioInput;
     /** Animation played when the Bubble drawable first becomes visible. */
@@ -97,7 +109,7 @@ export interface BubbleStyle {
     readonly offset: BubbleOffset;
     readonly visualStyle: BubbleVisualStyle;
     readonly portrait?: BubblePortrait;
-    readonly continueIndicator?: BubbleFrameAnimation;
+    readonly continueIndicator?: BubbleContinueIndicator;
     readonly reveal?: NormalizedBubbleReveal;
     readonly audio?: BubbleAudioInput;
     readonly showAnimation?: BubbleMotionInput;
@@ -125,10 +137,13 @@ export interface BubbleSurfaceTargets {
     readonly portraitBlink?: BubbleAssetTarget;
     readonly portraitLipSync?: BubbleAssetTarget;
     readonly continueIndicator?: BubbleAssetTarget;
+    readonly continueIndicatorNext?: BubbleAssetTarget;
 }
 export interface BubbleSurface {
     readonly targets: BubbleSurfaceTargets;
     setLayerVisible(layer: BubbleLayer, visible: boolean): void | Promise<void>;
+    /** Blend the two indicator targets. Older custom surfaces fall back to blink. */
+    setContinueIndicatorMix?(progress: number): void;
     updateStyle(style: BubbleStyle): void | Promise<void>;
     show(): void | Promise<void>;
     hide(): void | Promise<void>;

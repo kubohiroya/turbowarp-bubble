@@ -147,8 +147,29 @@
       "description": "Sets at least two comma-separated registered image assets for the awaiting-continue indicator. An empty list removes the indicator.",
       "arguments": {
         "ASSETS": { "type": "STRING", "defaultValue": "Next1,Next2" },
-        "SECONDS": { "type": "NUMBER", "defaultValue": 0.2 },
+        "SECONDS": { "type": "NUMBER", "defaultValue": 1 },
         "STYLE": { "type": "STRING", "defaultValue": "dialogue" }
+      }
+    },
+    {
+      "opcode": "setContinueAnimation",
+      "blockType": "COMMAND",
+      "text": "set continue animation [MODE] period [SECONDS] seconds for bubble style [STYLE]",
+      "description": "Sets the full loop duration and crossfade or blink mode. Configure continue frames first. Defaults to a two-second crossfade loop.",
+      "arguments": {
+        "MODE": {
+          "type": "STRING",
+          "defaultValue": "crossfade",
+          "menu": "continueAnimationMode"
+        },
+        "SECONDS": {
+          "type": "NUMBER",
+          "defaultValue": 2
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
       }
     },
     {
@@ -412,6 +433,19 @@
     }
   ],
   "menus": {
+    "continueAnimationMode": {
+      "acceptReporters": true,
+      "items": [
+        {
+          "text": "クロスフェード / Crossfade",
+          "value": "crossfade"
+        },
+        {
+          "text": "ブリンク / Blink",
+          "value": "blink"
+        }
+      ]
+    },
     "closePolicyTrigger": {
       "acceptReporters": true,
       "items": ["condition", "timeout", "condition-or-timeout"]

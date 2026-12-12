@@ -759,3 +759,21 @@ pnpm check
 ## 固定入力の編集
 
 起動時の `blockEditorDialogs=1&blockEditorFixedInputs=1` でoptional GUI編集を有効にします（既定OFF）。[全ブロックの固定アンカーと保持規則](docs/ja/index.html#fixed-input-editing)を参照してください。Schema正本は `schemas/block-editor-fixed-inputs.schema.json` です。raw値・reporter・既存runtime/composition APIを維持します。共通エディターはlockfileでnpm版 `@kubohiroya/turbowarp-extension-data-editor@0.5.0` に固定したdev/type依存で、製品bundleへruntime importを追加しません。
+
+### 続きマークの周期と切り替え
+
+`continueIndicator` の `periodSeconds` は全フレームを一巡する秒数です。▼と▽の2枚なら、既定値 `2` は「▼→▽→▼」で2秒を意味します。`mode` は `crossfade`（クロスフェード、既定）または `blink`（ブリンク）を指定します。クロスフェードでは2枚の画像を重ね、不透明度を連続的に変えます。
+
+```js
+continueIndicator: {
+  frames: ["Next1", "Next2"],
+  periodSeconds: 2,
+  mode: "crossfade",
+}
+```
+
+`periodSeconds` と従来の `frameIntervalSeconds` を省略すると2秒周期です。従来の `frameIntervalSeconds` は1フレームあたりの時間として引き続き使えます。両方を指定した場合は `periodSeconds` を優先します。周期・間隔は0より大きい有限数が必要です。
+
+ブロックでは `set continue frames` で画像を設定した後、`set continue animation` で「クロスフェード / Crossfade」「ブリンク / Blink」と周期を選びます。画像ブロックの既定間隔は1秒（2枚で2秒周期）、アニメーション設定ブロックの既定周期は2秒です。
+
+SVGオーバーレイとScratch Renderはクロスフェードに対応します。独自の `BubbleSurface` では `targets.continueIndicatorNext` と `setContinueIndicatorMix(progress)` を実装すると利用できます。未対応の独自surfaceは指定周期のブリンクにフォールバックします。停止・close時にはタイマーと画像を解放します。

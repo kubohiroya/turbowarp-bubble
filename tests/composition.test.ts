@@ -818,6 +818,8 @@ describe("Bubble composition", () => {
           continueIndicator: {
             frames: [imageNames[3], imageNames[4]],
             frameIntervalSeconds: 0.2,
+            periodSeconds: 0.4,
+            mode: "crossfade",
           },
           reveal: expect.objectContaining({ sound: soundNames[1] }),
           audio: { voice: soundNames[0], finish: soundNames[2] },
@@ -876,4 +878,217 @@ describe("Bubble composition", () => {
       }),
     ).rejects.toMatchObject({ code: "BUBBLE-COMPOSITION-005" });
   });
+});
+
+describe("continue indicator animation", () => {
+  it.each([
+    { periodSeconds: 0 },
+    { periodSeconds: -1 },
+    { periodSeconds: Infinity },
+    { periodSeconds: NaN },
+    { frameIntervalSeconds: 0 },
+    { mode: "fade" },
+  ])("rejects invalid settings %j", (settings) => {
+    const { composition } = createHarness();
+    expect(() =>
+      composition.defineStyle({
+        name: "bad",
+        textStyle: "default",
+        continueIndicator: {
+          frames: ["Next1", "Next2"],
+          ...settings,
+        } as never,
+      }),
+    ).toThrow(BubbleCompositionError);
+  });
+
+  it.each([
+    [{}, 2, "crossfade"],
+    [{ periodSeconds: 4, mode: "blink" }, 4, "blink"],
+    [{ frameIntervalSeconds: 0.3 }, 0.6, "crossfade"],
+    [{ periodSeconds: 4, frameIntervalSeconds: 0.3 }, 4, "crossfade"],
+  ] as const)(
+    "normalizes defaults and legacy intervals %j",
+    async (settings, period, mode) => {
+      const h = createHarness();
+      h.composition.defineStyle({
+        name: "indicator",
+        textStyle: "default",
+        continueIndicator: {
+          frames: ["Next1", "Next2"],
+          ...settings,
+        },
+      });
+      const handle = await h.composition.show({
+        actor: {},
+        actorKey: "test",
+        kind: "say",
+        styleName: "indicator",
+        text: "test",
+      });
+      expect(h.createSurface).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          style: expect.objectContaining({
+            continueIndicator: {
+              frames: ["Next1", "Next2"],
+              periodSeconds: period,
+              frameIntervalSeconds: period / 2,
+              mode,
+            },
+          }),
+        }),
+      );
+      await handle.close();
+    },
+  );
+
+  it.each([2, 4])(
+    "crossfades a full %s-second loop and cancels on close",
+    async (periodSeconds) => {
+      vi.useFakeTimers();
+      const h = createHarness();
+      const mix = vi.fn();
+      Object.assign(h.surface.targets, {
+        continueIndicatorNext: { id: "next", isStage: false },
+      });
+      h.surface.setContinueIndicatorMix = mix;
+      const composition = createBubbleComposition({
+        imageResolver: h.imageResolver,
+        textCapability: h.textCapability,
+        createSurface: () => h.surface,
+      });
+      composition.defineStyle({
+        name: "indicator",
+        textStyle: "default",
+        continueIndicator: {
+          frames: ["Next1", "Next2"],
+          ...(periodSeconds === 2 ? {} : { periodSeconds }),
+        },
+      });
+      try {
+        const handle = await composition.show({
+          actor: {},
+          actorKey: "test",
+          kind: "say",
+          styleName: "indicator",
+          text: "test",
+        });
+        await handle.setAnimationMode("awaiting-continue");
+        expect(mix).toHaveBeenLastCalledWith(0);
+        await vi.advanceTimersByTimeAsync(periodSeconds * 250);
+        expect(mix.mock.calls.at(-1)![0]).toBeCloseTo(0.5, 1);
+        await vi.advanceTimersByTimeAsync(periodSeconds * 250);
+        expect(mix).toHaveBeenLastCalledWith(1);
+        await vi.advanceTimersByTimeAsync(periodSeconds * 500);
+        expect(mix).toHaveBeenLastCalledWith(0);
+        const count = h.applied.length;
+        await vi.advanceTimersByTimeAsync(periodSeconds * 1000);
+        expect(h.applied).toHaveLength(count);
+        await handle.close();
+        const calls = mix.mock.calls.length;
+        await vi.advanceTimersByTimeAsync(4000);
+        expect(mix).toHaveBeenCalledTimes(calls);
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        await composition.dispose();
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it("blinks at half the configured two-frame period", async () => {
+    vi.useFakeTimers();
+    const h = createHarness();
+    const composition = createBubbleComposition({
+      imageResolver: h.imageResolver,
+      textCapability: h.textCapability,
+      createSurface: () => h.surface,
+    });
+    composition.defineStyle({
+      name: "indicator",
+      textStyle: "default",
+      continueIndicator: {
+        frames: ["Next1", "Next2"],
+        mode: "blink",
+        periodSeconds: 4,
+      },
+    });
+    try {
+      const handle = await composition.show({
+        actor: {},
+        actorKey: "test",
+        kind: "say",
+        styleName: "indicator",
+        text: "test",
+      });
+      await handle.setAnimationMode("awaiting-continue");
+      await vi.advanceTimersByTimeAsync(1999);
+      expect(h.applied.at(-1)?.assetName).toBe("Next1");
+      await vi.advanceTimersByTimeAsync(1);
+      expect(h.applied.at(-1)?.assetName).toBe("Next2");
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(h.applied.at(-1)?.assetName).toBe("Next1");
+      await handle.close();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      await composition.dispose();
+      vi.useRealTimers();
+    }
+  });
+});
+
+it("cycles three crossfade frames and resets blending when switched to blink", async () => {
+  vi.useFakeTimers();
+  const h = createHarness();
+  const mix = vi.fn();
+  Object.assign(h.surface.targets, {
+    continueIndicatorNext: { id: "next", isStage: false },
+  });
+  h.surface.setContinueIndicatorMix = mix;
+  const c = createBubbleComposition({
+    imageResolver: h.imageResolver,
+    textCapability: h.textCapability,
+    createSurface: () => h.surface,
+  });
+  const style = {
+    name: "indicator",
+    textStyle: "default",
+    continueIndicator: { frames: ["Next1", "Next2", "Face"], periodSeconds: 3 },
+  };
+  c.defineStyle(style);
+  try {
+    const handle = await c.show({
+      actor: {},
+      actorKey: "test",
+      kind: "say",
+      styleName: "indicator",
+      text: "test",
+    });
+    await handle.setAnimationMode("awaiting-continue");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(mix).toHaveBeenLastCalledWith(1);
+    expect(h.applied.at(-1)).toEqual({
+      assetName: "Face",
+      targetId: "continue-indicator",
+    });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(mix).toHaveBeenLastCalledWith(0);
+    expect(h.applied.at(-1)).toEqual({ assetName: "Next1", targetId: "next" });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(mix).toHaveBeenLastCalledWith(1);
+    await handle.updateStyle({
+      ...style,
+      continueIndicator: { ...style.continueIndicator, mode: "blink" },
+    });
+    expect(mix).toHaveBeenLastCalledWith(0);
+    const calls = mix.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(mix).toHaveBeenCalledTimes(calls);
+    expect(h.applied.at(-1)?.assetName).toBe("Next2");
+    await handle.close();
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    await c.dispose();
+    vi.useRealTimers();
+  }
 });

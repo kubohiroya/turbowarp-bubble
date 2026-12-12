@@ -56,7 +56,9 @@ interface BlockDefinition {
 
 interface DefinitionMenu {
   readonly acceptReporters: boolean;
-  readonly items: readonly string[];
+  readonly items: readonly (
+    string | Readonly<{ text: string; value: string }>
+  )[];
 }
 
 interface BlockUtility {
@@ -415,7 +417,15 @@ export class BubbleExtension implements TurboWarpExtension {
     const continueIndicator =
       frames.length === 0
         ? undefined
-        : this.animationInput(frames, args.SECONDS, "continue");
+        : {
+            ...this.animationInput(frames, args.SECONDS, "continue"),
+            ...(style.continueIndicator?.mode === undefined
+              ? {}
+              : { mode: style.continueIndicator.mode }),
+            ...(style.continueIndicator?.periodSeconds === undefined
+              ? {}
+              : { periodSeconds: style.continueIndicator.periodSeconds }),
+          };
     const { continueIndicator: previousContinue, ...withoutContinue } = style;
     void previousContinue;
     const nextStyle: BubbleStyleInput = Object.freeze({
@@ -423,6 +433,30 @@ export class BubbleExtension implements TurboWarpExtension {
       ...(continueIndicator ? { continueIndicator } : {}),
     });
     this.installStyle(nextStyle);
+  }
+
+  public setContinueAnimation(args: BlockArguments): void {
+    const style = this.requireStyle(args.STYLE);
+    if (!style.continueIndicator)
+      throw extensionError(
+        "Set continue frames before configuring their animation.",
+      );
+    const mode = this.toString(args.MODE).trim();
+    if (mode !== "crossfade" && mode !== "blink")
+      throw extensionError("Continue animation must be crossfade or blink.");
+    const periodSeconds = Number(args.SECONDS);
+    if (!Number.isFinite(periodSeconds) || periodSeconds <= 0)
+      throw extensionError("Continue period must be a positive finite number.");
+    this.installStyle(
+      Object.freeze({
+        ...style,
+        continueIndicator: {
+          ...style.continueIndicator,
+          periodSeconds,
+          mode: mode as "crossfade" | "blink",
+        },
+      }),
+    );
   }
 
   public setBubbleReveal(args: BlockArguments): void {
