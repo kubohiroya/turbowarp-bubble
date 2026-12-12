@@ -210,7 +210,7 @@ function ee(e) {
 	});
 }
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/jsclipper@https+++codeload.github.com+platener+jsclipper+tar.gz+56aed19845113e1939d8971c47233054659436b1/node_modules/jsclipper/jsclipper.js
+//#region node_modules/.pnpm/jsclipper@https+++codeload.github.com+platener+jsclipper+tar.gz+56aed19845113e1939d8971c47233054659436b1/node_modules/jsclipper/jsclipper.js
 var O = /* @__PURE__ */ o(((e, t) => {
 	(function() {
 		var e = {}, n = !1;
@@ -3131,7 +3131,7 @@ function Oe(e) {
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="${u}" height="${d}" viewBox="0 0 ${u} ${d}" role="img" data-bubble-renderer="canonical" data-bubble-style="${e.style}" data-bubble-body-width="${u}" data-bubble-body-height="${d}"${C}><title>${S}</title>${x}${b}</svg>`;
 }
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/constants.js
+//#region node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/constants.js
 var ke = 2048, Ae = 2112, L = Uint8Array, je = Uint16Array, Me = Int32Array, Ne = new L([
 	0,
 	0,
@@ -3389,7 +3389,7 @@ try {
 	at.decode(tt, { stream: !0 });
 } catch {}
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/swap.js
+//#region node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/swap.js
 var ot = new Uint8Array(new Uint32Array([305419896]).buffer)[0] === 18;
 function st(e) {
 	let t = e.length;

@@ -1532,7 +1532,7 @@ function actorRelativeBubbleCenter(input) {
   });
 }
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/jsclipper@https+++codeload.github.com+platener+jsclipper+tar.gz+56aed19845113e1939d8971c47233054659436b1/node_modules/jsclipper/jsclipper.js
+//#region node_modules/.pnpm/jsclipper@https+++codeload.github.com+platener+jsclipper+tar.gz+56aed19845113e1939d8971c47233054659436b1/node_modules/jsclipper/jsclipper.js
 var require_jsclipper = /* @__PURE__ */ __commonJSMin(((exports, module) => {
   /********************************************************************************
   *                                                                              *
@@ -7265,11 +7265,11 @@ function renderBubbleSvg(input) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" data-bubble-renderer="canonical" data-bubble-style="${input.style}" data-bubble-body-width="${width}" data-bubble-body-height="${height}"${transitionAttributes}><title>${title}</title>${body}${text}</svg>`;
 }
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/constants.js
+//#region node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/constants.js
 var LSCP_INDEX_2_OFFSET = 2048;
 var INDEX_1_OFFSET = 2112;
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/fflate@0.8.3/node_modules/fflate/esm/browser.js
+//#region node_modules/.pnpm/fflate@0.8.3/node_modules/fflate/esm/browser.js
 var u8 = Uint8Array;
 var u16 = Uint16Array;
 var i32 = Int32Array;
@@ -7601,7 +7601,7 @@ try {
   td.decode(et, { stream: true });
 } catch (e) {}
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/swap.js
+//#region node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/swap.js
 var isBigEndian = new Uint8Array(new Uint32Array([305419896]).buffer)[0] === 18;
 /**
 * Exported for testing
@@ -7626,7 +7626,7 @@ function swap32(array) {
 function noOp(_array) {}
 var swap32LE = isBigEndian ? swap32 : noOp;
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/index.js
+//#region node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/index.js
 var DECODER = new TextDecoder();
 /**
 * @typedef {object} TrieValues
@@ -7708,7 +7708,7 @@ var UnicodeTrie = class UnicodeTrie {
   }
 };
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/LineBreak.js
+//#region node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/LineBreak.js
 var LineBreak = UnicodeTrie.fromBase64(`AAgOAAEAAAD/////nRQAAB+LCAC4xcFoAgPtnQnwlkUdx1+URLxABcUUghTEEK8Cmwp0LJAa
    MRrFbBSPSXHSAUYNdFQoBWMKyQrUCo/EyMIjD3TIAxXJM5NBHBm0RDSPzDOVdAz7/nB/07bt
    s8/e+/zhfef9zD7HPs/e129/u8/yzVutVWANeBl079xq9QJ9wUCwDxjqYQ4DI8BoMBYcBY4D
@@ -7854,7 +7854,7 @@ function _defineProperty(e, r, t) {
   }) : e[r] = t, e;
 }
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/state.js
+//#region node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/state.js
 var _Symbol$for;
 var _Symbol$for2;
 var { AI, AL: AL$1, CJ, CM: CM$1, NS: NS$1, SA, SG, SP: SP$1, XX } = names$1;
@@ -8099,7 +8099,7 @@ var BreakerState = class {
   }
 };
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/break.js
+//#region node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/break.js
 var Break = class {
   /**
   * @param {number} position
@@ -8141,7 +8141,7 @@ var Break = class {
   }
 };
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/EastAsianWidth.js
+//#region node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/EastAsianWidth.js
 var EastAsianWidth = UnicodeTrie.fromBase64(`AAAEAAAAAAD/////wQIAAB+LCAC1xcFoAgPtmj1IHUEQxzd5FiaEkMLSKqQIViEQCEmTjyqk
    SUgR7OySTrHxdVoIYqUg2AgqFhYWFhYidpYqKDaClVZaqJWF2qj/xT1cjjtv772Z3T1uHvzY
    753d2b252ds3+1SpRbAMVkGSrlMo5LNjIfqoB/uEfR2Ao5yy4zb7PgUX4Brcgo6GUi9AF+gG
@@ -8190,7 +8190,7 @@ function _classPrivateFieldGet2(s, a) {
   return s.get(_assertClassBrand(s, a));
 }
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/index.js
+//#region node_modules/.pnpm/@cto.af+linebreak@4.0.3/node_modules/@cto.af/linebreak/lib/index.js
 var { AK, AL, AP, AS, B2, BA, BB, BK, CB, CL, CM, CP, CR, EB, EM, EX, GL, H2, H3, HH, HL, HY, ID, IN, IS, JL, JT, JV, LF, NU, OP, NL, NS, PO, PR, RI, SP, SY, QU, VF, VI, WJ, ZW, ZWJ } = names$1;
 var ALHLNU = /* @__PURE__ */ new Set([
   AL,
@@ -10683,7 +10683,7 @@ function createBubbleComposition(options) {
   });
 }
 //#endregion
-//#region ../../../../Dev/turbowarp-bubble/node_modules/.pnpm/@kubohiroya+turbowarp-svg-text@0.17.1/node_modules/@kubohiroya/turbowarp-svg-text/dist/composition.js
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-svg-text@0.17.1/node_modules/@kubohiroya/turbowarp-svg-text/dist/composition.js
 var block_definitions_default = {
   extensionName: "SVG Text",
   blocks: [{
