@@ -1,4 +1,6 @@
 import { wrapText } from "./text-layout.js";
+import { roundedRectanglePoints, unionBodyAndTail } from "./bubble-svg.js";
+import type { BubbleTailTarget } from "./speaker-tail.js";
 
 export const scratchBubbleTextLimit = 330;
 export const scratchBubbleMaximumLineWidth = 170;
@@ -51,6 +53,7 @@ export interface ScratchBubbleMetrics {
 }
 
 export interface ScratchBubblePositionInput {
+  readonly gap?: number;
   readonly bounds: Readonly<{
     bottom: number;
     left: number;
@@ -179,32 +182,34 @@ export function scratchBubbleMetrics(
 export function positionScratchBubble(
   input: ScratchBubblePositionInput,
 ): ScratchBubblePosition {
+  const bounds = {
+    ...input.bounds,
+    left: input.bounds.left - (input.gap ?? 0),
+    right: input.bounds.right + (input.gap ?? 0),
+  };
   const stageLeft = -input.stageWidth / 2;
   const stageRight = input.stageWidth / 2;
   const stageTop = input.stageHeight / 2;
   let pointsLeft = input.pointsLeft;
   if (
     !pointsLeft &&
-    input.width + input.bounds.right > stageRight &&
-    input.bounds.left - input.width > stageLeft
+    input.width + bounds.right > stageRight &&
+    bounds.left - input.width > stageLeft
   ) {
     pointsLeft = true;
   } else if (
     pointsLeft &&
-    input.bounds.left - input.width < stageLeft &&
-    input.width + input.bounds.right < stageRight
+    bounds.left - input.width < stageLeft &&
+    input.width + bounds.right < stageRight
   ) {
     pointsLeft = false;
   }
   const left = pointsLeft
     ? Math.min(
         stageRight - input.width,
-        Math.max(stageLeft, input.bounds.left - input.width),
+        Math.max(stageLeft, bounds.left - input.width),
       )
-    : Math.max(
-        stageLeft,
-        Math.min(stageRight - input.width, input.bounds.right),
-      );
+    : Math.max(stageLeft, Math.min(stageRight - input.width, bounds.right));
   const top = Math.min(stageTop, input.bounds.bottom + input.height);
   return Object.freeze({
     centerX: left + input.width / 2,
@@ -256,15 +261,42 @@ export function renderScratchBubbleSvg(
     kind: ScratchBubbleKind;
     layout: ScratchBubbleTextLayout;
     pointsLeft: boolean;
+    tailTarget?: BubbleTailTarget;
     title?: string;
   }>,
 ): string {
   const metrics = scratchBubbleMetrics(input.layout);
-  const body =
-    input.kind === "say" ? scratchSayBody(metrics) : scratchThinkBody(metrics);
-  const bodyTransform = input.pointsLeft
-    ? `translate(${scratchBubbleStrokeWidth / 2} ${scratchBubbleStrokeWidth / 2})`
-    : `translate(${metrics.width} 0) scale(-1 1) translate(${scratchBubbleStrokeWidth / 2} ${scratchBubbleStrokeWidth / 2})`;
+  const targeted = input.kind === "say" && input.tailTarget !== undefined;
+  const body = targeted
+    ? unionBodyAndTail(
+        roundedRectanglePoints(
+          metrics.width,
+          metrics.bodyHeight,
+          Math.min(
+            scratchBubbleCornerRadius,
+            metrics.paddedWidth / 2,
+            metrics.paddedHeight / 2,
+          ),
+          scratchBubbleStrokeWidth / 2,
+        ),
+        { x: metrics.width / 2, y: metrics.bodyHeight / 2 },
+        input.tailTarget!,
+        "white",
+        "rgba(0, 0, 0, 0.15)",
+        'paint-order="stroke fill"',
+        input.tailTarget,
+      ).replace(
+        'stroke-width="3"',
+        `stroke-width="${scratchBubbleStrokeWidth}"`,
+      )
+    : input.kind === "say"
+      ? scratchSayBody(metrics)
+      : scratchThinkBody(metrics);
+  const bodyTransform = targeted
+    ? "translate(0 0)"
+    : input.pointsLeft
+      ? `translate(${scratchBubbleStrokeWidth / 2} ${scratchBubbleStrokeWidth / 2})`
+      : `translate(${metrics.width} 0) scale(-1 1) translate(${scratchBubbleStrokeWidth / 2} ${scratchBubbleStrokeWidth / 2})`;
   const firstBaseline =
     scratchBubbleStrokeWidth / 2 +
     scratchBubblePadding +

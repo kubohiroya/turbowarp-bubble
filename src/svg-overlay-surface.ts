@@ -1,4 +1,5 @@
 import { actorRelativeBubbleCenter } from "./actor-transform.js";
+import { speakerTailTarget } from "./speaker-tail.js";
 import {
   bubbleBodyCenterOffset,
   bubbleBodySizeForContent,
@@ -1310,6 +1311,8 @@ export function createSvgOverlaySurface(
       const metrics = scratchBubbleMetrics(scratchTextLayout);
       const nextPosition = positionScratchBubble({
         bounds: targetBounds(actor),
+        gap:
+          kind === "say" ? currentStyle.distance + currentStyle.tailLength : 0,
         height: metrics.height,
         pointsLeft: scratchPointsLeft,
         stageHeight: native.height,
@@ -1318,10 +1321,20 @@ export function createSvgOverlaySurface(
       });
       scratchPointsLeft = nextPosition.pointsLeft;
       center = [nextPosition.centerX, nextPosition.centerY];
+      const tailTarget =
+        kind === "say"
+          ? speakerTailTarget(
+              actor,
+              targetBounds(actor),
+              { x: -nextPosition.left, y: nextPosition.top },
+              currentStyle.distance,
+            )
+          : undefined;
       const nextBodySignature = JSON.stringify({
         kind,
         layout: scratchTextLayout,
         pointsLeft: scratchPointsLeft,
+        tailTarget,
       });
       if (nextBodySignature !== bodySignature) {
         replaceBodyFromCanonicalSvg(
@@ -1330,6 +1343,7 @@ export function createSvgOverlaySurface(
             kind,
             layout: scratchTextLayout,
             pointsLeft: scratchPointsLeft,
+            ...(tailTarget === undefined ? {} : { tailTarget }),
             title: `${currentStyle.name} ${kind} Bubble`,
           }),
           document,
@@ -1489,19 +1503,32 @@ export function createSvgOverlaySurface(
     const actorCenterY = Number.isFinite(actor.y)
       ? Number(actor.y)
       : (bounds.bottom + bounds.top) / 2;
-    // Convert the speaker center after fencing into the canonical SVG coordinates.
+    // Convert the speaker and its bounds after fencing into SVG coordinates.
     const tailTarget =
       tailDirection === null
         ? undefined
-        : {
-            x:
-              baseBubbleWidth / 2 + bodyCenterOffset.x + actorCenterX - centerX,
-            y:
-              baseBubbleHeight / 2 +
-              bodyCenterOffset.y +
-              centerY -
-              actorCenterY,
-          };
+        : kind === "say"
+          ? speakerTailTarget(
+              actor,
+              bounds,
+              {
+                x: baseBubbleWidth / 2 + bodyCenterOffset.x - centerX,
+                y: baseBubbleHeight / 2 + bodyCenterOffset.y + centerY,
+              },
+              currentStyle.distance,
+            )
+          : {
+              x:
+                baseBubbleWidth / 2 +
+                bodyCenterOffset.x +
+                actorCenterX -
+                centerX,
+              y:
+                baseBubbleHeight / 2 +
+                bodyCenterOffset.y +
+                centerY -
+                actorCenterY,
+            };
     const nextBodySignature = JSON.stringify({
       baseBubbleHeight,
       baseBubbleWidth,

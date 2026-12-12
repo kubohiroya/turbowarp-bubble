@@ -1,4 +1,5 @@
 import type { BubbleOffsetInput } from "./actor-transform.js";
+import { type BubbleTailTarget } from "./speaker-tail.js";
 export declare const bubbleVisualStyles: readonly ["NORMAL", "THINKING", "DREAMING", "YELLING", "OFF_PANEL", "WAVY", "WHISPERING", "ANNOUNCEMENT", "NARRATION", "NO_BUBBLE"];
 export type BubbleVisualStyle = (typeof bubbleVisualStyles)[number];
 export declare function bubbleBodyMinimumSize(...styles: readonly BubbleVisualStyle[]): Readonly<{
@@ -27,11 +28,8 @@ export interface RenderBubbleSvgInput {
     readonly height?: number;
     /** Scratch direction: 0 is up, 90 is right. */
     readonly tailDirection?: number | null;
-    /** Speaker center in this SVG's coordinate system, after body placement. */
-    readonly tailTarget?: Readonly<{
-        x: number;
-        y: number;
-    }>;
+    /** Speaker aim point and optional bounds in this SVG's coordinate system. */
+    readonly tailTarget?: BubbleTailTarget;
     readonly tailLength?: number;
     readonly offset?: BubbleOffsetInput;
     readonly fillColor?: string;
@@ -59,6 +57,12 @@ export interface BubbleBodyCenterOffsetInput {
     readonly tailLength?: number;
     readonly offset: BubbleOffsetInput;
 }
+interface Point {
+    readonly x: number;
+    readonly y: number;
+}
+export declare function roundedRectanglePoints(width: number, height: number, radius?: number, inset?: number): Point[];
+export declare function unionBodyAndTail(body: readonly Point[], bodyCenter: Point, tip: Point, fill: string, border: string, extra?: string, target?: BubbleTailTarget, tailLength?: number): string;
 export declare function bubbleBodyCenterOffset(input: BubbleBodyCenterOffsetInput): Readonly<{
     x: number;
     y: number;
@@ -68,3 +72,4 @@ export declare function bubbleBodyCenterOffset(input: BubbleBodyCenterOffsetInpu
  * The function is pure so documentation and runtime adapters can share it.
  */
 export declare function renderBubbleSvg(input: RenderBubbleSvgInput): string;
+export {};

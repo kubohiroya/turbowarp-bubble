@@ -427,6 +427,8 @@ The apply block snapshots the named definition when it starts. Replacing the sam
 
 Bubble provides two built-in Bubble styles. `say` owns the speech body and speech tail; `think` owns the thought body and round trail. The body and tail/trail are one visual-style choice rather than independently selected properties. The matching short block selects each style automatically, so neither a style-definition block nor a style input is required. Both styles use the reserved text profile `default`: 14px Helvetica, 16px line height, a 170px maximum line width, 50px minimum text width, 10px padding, 16px corners, a white fill, and Scratch text/stroke colors. The 4px SVG stroke is painted before the white fill, which covers its inner half and leaves the same thin visible outline as TurboWarp's standard bubble. The profile starts on the Actor's right, flips to the left only when that side fits, follows Actor bounds, fences the Stage top and sides, formats numeric block inputs like Scratch, limits text to 330 characters, and closes on an empty block input.
 
+Basic `say` also uses the closest outline point, aims halfway between the sprite center and top, and reserves the default clearance of 12. Right/left body placement includes room for the tail. The comparison screenshots below record the placement and tails before this correction.
+
 ##### TurboWarp standard comparison
 
 The following screenshots were captured from the same TurboWarp Editor project with the English UI, a `Cat` sprite at `x=-80`, `y=0`, size `80%`, a white Stage, and matching `Hello!` / `Hmm...` inputs. The left column runs TurboWarp's standard Looks blocks. The right column runs Bubble's basic blocks with their matching built-in `say` / `think` styles; no definition or setter block is used.
@@ -467,9 +469,9 @@ Each of the 16 directions in the figure shows an Actor, the actual Bubble outlin
 
 ![Actor-relative distance, tail length, offset, and scale compared](docs/assets/actor-transform-guide.svg)
 
-Actor-relative `distance` determines the body's initial gap from the Actor's Stage-coordinate AABB (the bounds returned by `getBoundsForBubble()`). Its default is `12`. `tail length` measures from the midpoint of the tail's border attachment to its tip, with a default of `18`. The tip stops at the Actor center if it would otherwise pass it.
+Actor-relative `distance` sets the speech tail tip clearance from the Actor's Stage-coordinate AABB (the bounds returned by `getBoundsForBubble()`), defaulting to `12`. Stroke width is also reserved to prevent overlap. `tail length`, defaulting to `18`, sets the nominal gap used for initial body placement. The final speech tail length is determined by the placed body and the speaker bounds.
 
-The default `offset x/y/scale` is `[0, 0, 100]`. Positive x points right, and positive y points up. Scale applies together to the Bubble outline, SVG Text content and font size, expression images, continue icon, and inner padding. After applying scale, offsets, and Stage fencing to the body, the adapter generates the tail from the midpoint of its two border attachment points toward the sprite's coordinate center (`x`, `y`). Moving the body therefore preserves the direction toward the speaker. A body covering the Actor center omits the tail. These three settings are ignored for background-relative placement.
+The default `offset x/y/scale` is `[0, 0, 100]`. Positive x points right, and positive y points up. Scale applies together to the Bubble outline, SVG Text content and font size, expression images, continue icon, and inner padding. After applying scale, offsets, and Stage fencing, the speech tail starts at the outline point closest to the Actor bounds and aims halfway between the sprite coordinate center (`x`, `y`) and its top. Equally close outline points are resolved toward the aim point. Overlapping bodies or insufficient clearance omit the tail. Thought trails retain their previous center-directed nominal length. These three settings are ignored for background-relative placement.
 
 #### Portrait, blink, and lip-sync
 

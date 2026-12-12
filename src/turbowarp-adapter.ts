@@ -45,6 +45,7 @@ export {
   type TurboWarpSvgTextExtension,
 } from "./turbowarp-svg-text-adapter.js";
 import { actorRelativeBubbleCenter } from "./actor-transform.js";
+import { speakerTailTarget } from "./speaker-tail.js";
 import {
   bubbleBodyCenterOffset,
   bubbleBodySizeForContent,
@@ -738,6 +739,10 @@ function createSurface(
         const metrics = scratchBubbleMetrics(scratchTextLayout);
         const nextPosition = positionScratchBubble({
           bounds: targetBounds(actor),
+          gap:
+            kind === "say"
+              ? currentStyle.distance + currentStyle.tailLength
+              : 0,
           height: metrics.height,
           pointsLeft: scratchPointsLeft,
           stageHeight,
@@ -745,19 +750,50 @@ function createSurface(
           width: metrics.width,
         });
         scratchPointsLeft = nextPosition.pointsLeft;
+        const tailTarget =
+          kind === "say"
+            ? speakerTailTarget(
+                actor,
+                targetBounds(actor),
+                { x: -nextPosition.left, y: nextPosition.top },
+                currentStyle.distance,
+              )
+            : undefined;
         const nextBodySkinSignature = JSON.stringify({
           kind,
           layout: scratchTextLayout,
           pointsLeft: scratchPointsLeft,
+          tailTarget,
         });
         if (nextBodySkinSignature !== cachedBodySkinSignature) {
           const nextSkinId = renderer.createSVGSkin(
-            renderScratchBubbleSvg({
-              kind,
-              layout: scratchTextLayout,
-              pointsLeft: scratchPointsLeft,
-              title: `${currentStyle.name} ${kind} Bubble`,
-            }),
+            expandSvgViewport(
+              renderScratchBubbleSvg({
+                kind,
+                layout: scratchTextLayout,
+                pointsLeft: scratchPointsLeft,
+                ...(tailTarget === undefined ? {} : { tailTarget }),
+                title: `${currentStyle.name} ${kind} Bubble`,
+              }),
+              metrics.width,
+              metrics.height,
+              tailTarget === undefined
+                ? 0
+                : Math.max(
+                    0,
+                    Math.abs(tailTarget.x - metrics.width / 2) -
+                      metrics.width / 2 +
+                      4,
+                  ),
+              tailTarget === undefined
+                ? 0
+                : Math.max(
+                    0,
+                    Math.abs(tailTarget.y - metrics.height / 2) -
+                      metrics.height / 2 +
+                      4,
+                  ),
+            ),
           );
           if (!Number.isInteger(nextSkinId) || nextSkinId < 0) {
             throw new BubbleRuntimeAdapterError(
@@ -965,32 +1001,54 @@ function createSurface(
       const actorCenterY = Number.isFinite(actor.y)
         ? Number(actor.y)
         : (bounds.bottom + bounds.top) / 2;
-      // Convert the speaker center after fencing into the canonical SVG coordinates.
+      // Convert the speaker and its bounds after fencing into SVG coordinates.
       const tailTarget =
         tailDirection === null
           ? undefined
-          : {
-              x:
-                baseBubbleWidth / 2 +
-                bodyCenterOffset.x +
-                actorCenterX -
-                centerX,
-              y:
-                baseBubbleHeight / 2 +
-                bodyCenterOffset.y +
-                centerY -
-                actorCenterY,
-            };
-      const viewportExtraX =
+          : kind === "say"
+            ? speakerTailTarget(
+                actor,
+                bounds,
+                {
+                  x: baseBubbleWidth / 2 + bodyCenterOffset.x - centerX,
+                  y: baseBubbleHeight / 2 + bodyCenterOffset.y + centerY,
+                },
+                currentStyle.distance,
+              )
+            : {
+                x:
+                  baseBubbleWidth / 2 +
+                  bodyCenterOffset.x +
+                  actorCenterX -
+                  centerX,
+                y:
+                  baseBubbleHeight / 2 +
+                  bodyCenterOffset.y +
+                  centerY -
+                  actorCenterY,
+              };
+      const viewportExtraX = Math.max(
+        tailTarget === undefined
+          ? 0
+          : Math.abs(tailTarget.x - baseBubbleWidth / 2) -
+              baseBubbleWidth / 2 +
+              8,
         Math.abs(bodyOffset[0]) +
-        baseBubbleWidth * Math.abs(scaleMultiplier - 1) +
-        Math.max(0, currentStyle.tailLength - defaultBubbleTailLength) +
-        8;
-      const viewportExtraY =
+          baseBubbleWidth * Math.abs(scaleMultiplier - 1) +
+          Math.max(0, currentStyle.tailLength - defaultBubbleTailLength) +
+          8,
+      );
+      const viewportExtraY = Math.max(
+        tailTarget === undefined
+          ? 0
+          : Math.abs(tailTarget.y - baseBubbleHeight / 2) -
+              baseBubbleHeight / 2 +
+              8,
         Math.abs(bodyOffset[1]) +
-        baseBubbleHeight * Math.abs(scaleMultiplier - 1) +
-        Math.max(0, currentStyle.tailLength - defaultBubbleTailLength) +
-        8;
+          baseBubbleHeight * Math.abs(scaleMultiplier - 1) +
+          Math.max(0, currentStyle.tailLength - defaultBubbleTailLength) +
+          8,
+      );
       const nextBodySkinSignature = JSON.stringify({
         baseBubbleHeight,
         baseBubbleWidth,

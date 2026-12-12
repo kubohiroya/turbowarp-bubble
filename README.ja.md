@@ -427,6 +427,8 @@ wait and close this bubble using close policy [advance]
 
 Bubbleには2つの組み込みBubble styleがあります。`say`はspeech本体とspeech tail、`think`はthought本体とround trailを持ち、本体とtail/trailは個別指定ではなく1つのvisual styleとして選びます。対応する短いブロックが各styleを自動選択するため、style定義ブロックもstyle入力も不要です。どちらも予約text profile `default`を使い、14px Helvetica、line height 16px、最大行幅170px、最小文字領域幅50px、padding 10px、corner radius 16px、白い本体、Scratch標準の文字色・border色で描画します。SVGの4px strokeを先に描き、その内側半分を白いfillで覆うことで、TurboWarp標準と同じ細い見かけの輪郭にします。Actor右側を優先し、右に収まらず左に収まる場合だけ反転します。Actor boundsへの追従、Stage上端・左右端のfence、数値block入力の整形、330文字上限、空文字でのcloseも標準`say`／`think`に揃えます。
 
+基本の`say`も、最も近い輪郭点からスプライト中心と上端の中点へ向ける直線のしっぽを使い、既定で12の間隔を確保します。本体を左右に配置する際はしっぽ用の間隔も確保します。以下の比較画像は修正前の配置・しっぽを記録したものです。
+
 ##### TurboWarp標準との比較
 
 次の画像は、同じTurboWarp Editor projectで英語UIを使い、`Cat` spriteを`x=-80`、`y=0`、サイズ`80%`、Stageを白背景、入力を`Hello!`／`Hmm...`に揃えて撮影した実画面です。左列はTurboWarp標準の見た目ブロック、右列は対応する組み込み`say`／`think` styleを使うBubbleの基本ブロックです。定義ブロックもsetterも使っていません。
@@ -467,9 +469,9 @@ Actor相対の正規方向名は次の16個です。別名は大文字小文字�
 
 ![Actor相対のdistance、tail length、offset、scaleを比較する図](docs/assets/actor-transform-guide.svg)
 
-Actor相対の`distance`は、ActorのStage座標AABB（rendererの`getBoundsForBubble()`が返す上下左右）を基準に本体の初期位置を決める間隔で、既定値は`12`です。`tail length`は輪郭上の付け根の中点から先端までの長さで、既定値は`18`です。先端がActor中心を通り越す場合は、その中心までに制限します。
+Actor相対の`distance`は、ActorのStage座標AABB（rendererの`getBoundsForBubble()`が返す上下左右）とセリフのしっぽ先端との間隔で、既定値は`12`です。輪郭の線幅を考慮して、先端がスプライトへ重ならないようにします。`tail length`は本体の初期配置に使う基準長で、既定値は`18`です。セリフでは最終位置から先端を計算するため、実際の長さは基準長と異なる場合があります。
 
-`offset x/y/scale`の既定値は`[0, 0, 100]`です。xは右、yは上が正です。scaleはBubble外形だけでなく、SVG Textの文字（フォントサイズ）、表情画像、次へアイコン、内部余白へ一体で適用します。scaleとx/y offsetを適用した本体をStage内へクランプした後、輪郭上のしっぽの付け根の両端の中点から、Actorのスプライト座標中心（`x`・`y`）へ向けてしっぽを生成します。本体の移動によって話者と異なる方向を向くことはありません。Actor中心が本体に覆われる場合はしっぽを表示しません。これら3設定は背景相対placementでは無視します。
+`offset x/y/scale`の既定値は`[0, 0, 100]`です。xは右、yは上が正です。scaleはBubble外形だけでなく、SVG Textの文字（フォントサイズ）、表情画像、次へアイコン、内部余白へ一体で適用します。scaleとx/y offsetを適用した本体をStage内へクランプした後、輪郭上でActorの表示範囲に最も近い点から、スプライト座標中心（`x`・`y`）と上端との中点へセリフのしっぽを向けます。等距離の始点候補がある場合は、その中点に近い候補を選びます。本体とActorが重なる場合や間隔を確保できない場合はしっぽを省きます。考えごとのtrailは従来の中心向き・基準長を維持します。これら3設定は背景相対placementでは無視します。
 
 #### 立ち絵・まばたき・口パク
 

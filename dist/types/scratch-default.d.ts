@@ -1,3 +1,4 @@
+import type { BubbleTailTarget } from "./speaker-tail.js";
 export declare const scratchBubbleTextLimit = 330;
 export declare const scratchBubbleMaximumLineWidth = 170;
 export declare const scratchBubbleMinimumTextWidth = 50;
@@ -27,6 +28,7 @@ export interface ScratchBubbleMetrics {
     readonly width: number;
 }
 export interface ScratchBubblePositionInput {
+    readonly gap?: number;
     readonly bounds: Readonly<{
         bottom: number;
         left: number;
@@ -63,5 +65,6 @@ export declare function renderScratchBubbleSvg(input: Readonly<{
     kind: ScratchBubbleKind;
     layout: ScratchBubbleTextLayout;
     pointsLeft: boolean;
+    tailTarget?: BubbleTailTarget;
     title?: string;
 }>): string;

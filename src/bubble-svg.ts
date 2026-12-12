@@ -1,5 +1,6 @@
 import jsclipper from "jsclipper";
 import type { BubbleOffset, BubbleOffsetInput } from "./actor-transform.js";
+import { speakerTailGeometry, type BubbleTailTarget } from "./speaker-tail.js";
 
 const svgDefaultTailLength = 18;
 const svgDefaultOffset: BubbleOffset = Object.freeze({
@@ -221,8 +222,8 @@ export interface RenderBubbleSvgInput {
   readonly height?: number;
   /** Scratch direction: 0 is up, 90 is right. */
   readonly tailDirection?: number | null;
-  /** Speaker center in this SVG's coordinate system, after body placement. */
-  readonly tailTarget?: Readonly<{ x: number; y: number }>;
+  /** Speaker aim point and optional bounds in this SVG's coordinate system. */
+  readonly tailTarget?: BubbleTailTarget;
   readonly tailLength?: number;
   readonly offset?: BubbleOffsetInput;
   readonly fillColor?: string;
@@ -284,7 +285,7 @@ function normalizeDirection(value: number | null | undefined): number | null {
   return ((direction % 360) + 360) % 360;
 }
 
-function roundedRectanglePoints(
+export function roundedRectanglePoints(
   width: number,
   height: number,
   radius = 18,
@@ -429,9 +430,26 @@ function directionRay(direction: number): Point {
 function tailGeometryToTarget(
   body: readonly Point[],
   center: Point,
-  target: Point,
+  target: BubbleTailTarget,
   length: number,
 ): ReturnType<typeof tailGeometryForPolygon> | undefined {
+  if (target.bounds) {
+    const geometry = speakerTailGeometry(body, target);
+    if (!geometry) return undefined;
+    const border = [
+      ...body.slice(0, geometry.edgeIndex + 1),
+      geometry.borderPoint,
+      ...body.slice(geometry.edgeIndex + 1),
+    ];
+    return {
+      borderPoint: geometry.borderPoint,
+      tip: geometry.tip,
+      base: [
+        walkPath(border, geometry.edgeIndex + 1, -1, 9),
+        walkPath(border, geometry.edgeIndex + 1, 1, 9),
+      ],
+    };
+  }
   const vector = subtract(target, center);
   const targetDistance = Math.hypot(vector.x, vector.y);
   if (targetDistance < 1e-9) return undefined;
@@ -529,14 +547,14 @@ function bodyPath(
   return `<path d="${polygonPath(points)}" fill="${fill}" stroke="${border}" stroke-width="3" stroke-linejoin="round" ${extra}/>`;
 }
 
-function unionBodyAndTail(
+export function unionBodyAndTail(
   body: readonly Point[],
   bodyCenter: Point,
   tip: Point,
   fill: string,
   border: string,
   extra = "",
-  target?: Point,
+  target?: BubbleTailTarget,
   tailLength = svgDefaultTailLength,
 ): string {
   const tipVector = subtract(tip, bodyCenter);
@@ -685,7 +703,7 @@ function thoughtTrail(
   fill: string,
   border: string,
   dreaming: boolean,
-  target?: Point,
+  target?: BubbleTailTarget,
   tailLength = svgDefaultTailLength,
 ): string {
   const tipVector = subtract(tip, bodyCenter);
@@ -830,7 +848,7 @@ function renderBody(
   border: string,
   tailLength: number,
   offset: BubbleOffset,
-  target?: Point,
+  target?: BubbleTailTarget,
 ): string {
   const rounded = roundedRectanglePoints(width, height);
   const transformWithoutTail = (body: readonly Point[]): readonly Point[] => {
