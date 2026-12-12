@@ -229,8 +229,8 @@ left / left-up-left / up-left / up-up-left
 <li><code>tail length</code>（既定<code>18</code>）は通常位置におけるBubble borderからtail先端までの基準長です。</li>
 <li><code>offset x/y/scale</code>（既定<code>[0, 0, 100]</code>）は、xが右正、yが上正、scaleが百分率です。<code>[10, -10, 120]</code>なら、本体を右10・下10へ補正し、120%にします。</li>
 </ul>
-<p>scaleは外形だけでなく、SVG Textの文字、表情ベース・目パチ・口パク、次へアイコン、内部余白へ一体で適用されるため、表示上のフォントサイズも同じ比率で変わります。scaleだけを変更すると、本体中心を拡大半径分だけActorから離してActor側の間隔を維持します。x/y offsetはその後に加算し、tail先端を固定したまま本体borderとのunionを再生成するため、offset後のtail実長は基準値から変化します。</p>
-<p>Stage端では、拡大後のBubble全体を画面内へ収めるクランプが優先されるため、指定距離を保てない場合があります。背景相対の<code>HEADER_LIKE</code>／<code>CENTER</code>／<code>FOOTER_LIKE</code>では、これらのActor相対設定を使用しません。</p>
+<p>scaleは外形だけでなく、SVG Textの文字、表情ベース・目パチ・口パク、次へアイコン、内部余白へ一体で適用されるため、表示上のフォントサイズも同じ比率で変わります。scaleだけを変更すると、本体中心を拡大半径分だけActorから離してActor側の間隔を維持します。x/y offsetはその後に加算します。セリフのしっぽは、最終位置の本体輪郭のうちActor boundsに最も近い点から、スプライト中心と上端との中点へ向けて生成します。先端はActor boundsの手前でdistanceと線幅分の隙間を確保するため、実際の長さは基準値から変化します。基本のsayにも同じ計算を適用します。</p>
+<p>Stage端では本体を画面内へクランプした後にしっぽを計算します。本体とActorが重なる場合や隙間を確保できない場合はしっぽを省きます。背景相対の<code>HEADER_LIKE</code>／<code>CENTER</code>／<code>FOOTER_LIKE</code>では、これらのActor相対設定を使用しません。</p>
 <h3>幅・自動改行・禁則処理</h3>
 <p><img src="../assets/width-linebreak-guide.svg" alt="maxWidthの違いによる自動改行と、日本語禁則処理の例"></p>
 <p>図の改行結果はproductionの<code>wrapText</code>を直接実行して生成しています。<code>@cto.af/linebreak</code>がUnicode UAX #14の改行候補を返し、<code>Intl.Segmenter</code>の書記素境界で絞り込んだ後、実測幅の上限に収まる最後の候補を選びます。句読点、閉じ括弧、小書き仮名、長音、結合emojiの途中で不自然に分割しません。</p>

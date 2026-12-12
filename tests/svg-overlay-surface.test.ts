@@ -162,11 +162,48 @@ function speechTailTip(harness: ReturnType<typeof createHarness>) {
 }
 
 describe("custom Bubble stage bounds", () => {
+  it("recomputes the aim and clearance when a fenced speaker moves or changes costume bounds", async () => {
+    const harness = createHarness();
+    const composition = createTurboWarpBubbleComposition(harness.runtime, {
+      document: harness.window.document as unknown as Document,
+      svgOverlayTextCapability: harness.textCapability,
+    });
+    let bounds = { left: 150, right: 210, bottom: -70, top: -10 };
+    const target = {
+      ...actor("speaker", 160, -40),
+      getBoundsForBubble: () => bounds,
+    };
+    composition.defineStyle({
+      name: "speech",
+      textStyle: "body",
+      visualStyle: "NORMAL",
+    });
+    const handle = await composition.show({
+      actor: target,
+      actorKey: "speaker",
+      kind: "say",
+      styleName: "speech",
+      text: "A".repeat(35),
+    });
+    const initialTip = speechTailTip(harness).tip;
+    target.x = 130;
+    bounds = { left: 100, right: 190, bottom: -80, top: 0 };
+    harness.emit("NativeSizeChanged");
+    const next = speechTailTip(harness);
+    expect(next.tip).not.toEqual(initialTip);
+    expect(
+      Math.hypot(
+        Math.max(bounds.left - next.tip.x, 0, next.tip.x - bounds.right),
+        Math.max(bounds.bottom - next.tip.y, 0, next.tip.y - bounds.top),
+      ),
+    ).toBeCloseTo(14, 3);
+    await handle.close();
+  });
   for (const [x, placement] of [
     [160, "up-right"],
     [-160, "up-left"],
   ] as const) {
-    it(`aims the tail base midpoint at the sprite center when ${placement} is fenced`, async () => {
+    it(`aims the tail at the upper sprite midpoint with clearance when ${placement} is fenced`, async () => {
       const harness = createHarness([2000, 360]);
       const composition = createTurboWarpBubbleComposition(harness.runtime, {
         document: harness.window.document as unknown as Document,
@@ -203,7 +240,7 @@ describe("custom Bubble stage bounds", () => {
         const dx = tip.x - base.x;
         const dy = tip.y - base.y;
         const tx = target.x - base.x;
-        const ty = target.y - base.y;
+        const ty = (target.y + target.getBoundsForBubble().top) / 2 - base.y;
         expect(Math.abs(dx * ty - dy * tx) / Math.hypot(dx, dy)).toBeLessThan(
           0.01,
         );
@@ -388,10 +425,10 @@ describe("SVG overlay backend", () => {
     expect(sayBody?.getAttribute("data-bubble-kind")).toBe("say");
     expect(sayBody?.getAttribute("data-bubble-body-width")).toBe("74");
     expect(sayBody?.getAttribute("data-bubble-body-height")).toBe("52");
-    expect(sayBody?.getAttribute("transform")).toBe("translate(260 148)");
-    expect(sayBody?.querySelector("g")?.getAttribute("transform")).toContain(
-      "scale(-1 1)",
-    );
+    expect(sayBody?.getAttribute("transform")).toBe("translate(290 148)");
+    expect(
+      sayBody?.querySelector("path")?.getAttribute("data-tail-base-on-border"),
+    ).toBe("true");
     expect(sayBody?.querySelector("circle")).toBeNull();
     expect(sayBody?.querySelector("path")?.getAttribute("paint-order")).toBe(
       "stroke fill",
@@ -447,7 +484,7 @@ describe("SVG overlay backend", () => {
     const body = harness.window.document.querySelector(
       '[data-bubble-layer="body"]',
     );
-    expect(body?.getAttribute("transform")).toBe("translate(346 148)");
+    expect(body?.getAttribute("transform")).toBe("translate(316 148)");
     expect(body?.querySelector("g")?.getAttribute("transform")).not.toContain(
       "scale(-1 1)",
     );

@@ -390,7 +390,7 @@ describe("TurboWarp composition adapter", () => {
     await handle.close();
   });
 
-  it("aims the scratch-render tail base midpoint at the sprite center after fencing", async () => {
+  it("aims the scratch-render tail at the upper sprite midpoint with clearance after fencing", async () => {
     const harness = createRuntime();
     let stageWidth = 2000;
     harness.renderer.getNativeSize = () => [stageWidth, 360];
@@ -449,11 +449,16 @@ describe("TurboWarp composition adapter", () => {
       const dx = end.x - base.x;
       const dy = end.y - base.y;
       const tx = target.x - base.x;
-      const ty = target.y - base.y;
-      expect(Math.abs(dx * ty - dy * tx) / Math.hypot(dx, dy)).toBeLessThan(
-        0.01,
-      );
+      const ty = (target.y + target.getBoundsForBubble().top) / 2 - base.y;
+      expect(Math.abs(dx * ty - dy * tx) / Math.hypot(dx, dy)).toBeLessThan(1);
       expect(dx * tx + dy * ty).toBeGreaterThan(0);
+      const bounds = target.getBoundsForBubble();
+      expect(
+        Math.hypot(
+          Math.max(bounds.left - end.x, 0, end.x - bounds.right),
+          Math.max(bounds.bottom - end.y, 0, end.y - bounds.top),
+        ),
+      ).toBeCloseTo(14, 3);
     }
     await handle.close();
   });
@@ -1116,12 +1121,28 @@ describe("Bubble extension", () => {
 
     const say = harness.createdSvgSkins.at(-1)!;
     expect(say).toContain('data-bubble-kind="say"');
-    expect(say).toContain('width="74" height="52"');
+    const viewBox = say
+      .match(/viewBox="([^"]+)"/u)![1]!
+      .split(" ")
+      .map(Number);
+    const vertices = [...say.matchAll(/[ML] ([-\d.]+) ([-\d.]+)/gu)].map(
+      ([, x, y]) => ({ x: Number(x), y: Number(y) }),
+    );
+    for (const point of vertices) {
+      expect(point.x).toBeGreaterThanOrEqual(viewBox[0]!);
+      expect(point.x).toBeLessThanOrEqual(viewBox[0]! + viewBox[2]!);
+      expect(point.y).toBeGreaterThanOrEqual(viewBox[1]!);
+      expect(point.y).toBeLessThanOrEqual(viewBox[1]! + viewBox[3]!);
+    }
+    const tip = vertices.reduce((a, b) => (a.x < b.x ? a : b));
+    const position = harness.positions.get(harness.created[0]!)!;
+    const tipX = position[0] + tip.x - 74 / 2;
+    expect(tipX - target.getBoundsForBubble!().right).toBeCloseTo(14, 3);
     expect(say).toContain(">1.23</text>");
     expect(say).not.toContain("<circle");
-    expect(say).toContain("scale(-1 1)");
+    expect(say).toContain('data-tail-base-on-border="true"');
     expect(say.match(/paint-order="stroke fill"/gu)).toHaveLength(1);
-    expect(harness.positions.get(harness.created[0]!)).toEqual([87, -34]);
+    expect(harness.positions.get(harness.created[0]!)).toEqual([117, -34]);
     expect(harness.visibility.get(harness.created[1]!)).toBe(false);
 
     await extension.think({ MESSAGE: "Hi" }, { target });
@@ -1182,7 +1203,7 @@ describe("Bubble extension", () => {
     const say = harness.createdSvgSkins.at(-1)!;
     expect(say).toContain('data-bubble-kind="say"');
     expect(say).not.toContain("scale(-1 1)");
-    expect(harness.positions.get(harness.created[0]!)).toEqual([143, 6]);
+    expect(harness.positions.get(harness.created[0]!)).toEqual([113, 6]);
   });
 
   it("renders the selected SVG body behind actor-relative content", async () => {

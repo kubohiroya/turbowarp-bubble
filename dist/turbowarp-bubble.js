@@ -6368,7 +6368,7 @@ var require_jsclipper = /* @__PURE__ */ __commonJSMin(((exports, module) => {
   })();
 }));
 //#endregion
-//#region src/bubble-svg.ts
+//#region src/speaker-tail.ts
 var import_jsclipper_adapter = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module) => {
   var ClipperLib = require_jsclipper();
   var DEFAULT_SCALE = Math.pow(10, 5);
@@ -6626,6 +6626,142 @@ var import_jsclipper_adapter = /* @__PURE__ */ __toESM((/* @__PURE__ */ __common
     ClipperLib
   };
 })))(), 1);
+/** Translate Stage coordinates into the body's SVG coordinate system. */
+function speakerTailTarget(actor, bounds, svgOrigin, clearance) {
+  const x = Number.isFinite(actor.x) ? Number(actor.x) : (bounds.left + bounds.right) / 2;
+  const y = Number.isFinite(actor.y) ? Number(actor.y) : (bounds.bottom + bounds.top) / 2;
+  return {
+    x: svgOrigin.x + x,
+    y: svgOrigin.y - (y + bounds.top) / 2,
+    bounds: {
+      left: svgOrigin.x + bounds.left,
+      right: svgOrigin.x + bounds.right,
+      top: svgOrigin.y - bounds.top,
+      bottom: svgOrigin.y - bounds.bottom
+    },
+    clearance
+  };
+}
+var squaredDistance = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+function project(point, a, b) {
+  const length = squaredDistance(a, b);
+  const ratio = length === 0 ? 0 : Math.max(0, Math.min(1, ((point.x - a.x) * (b.x - a.x) + (point.y - a.y) * (b.y - a.y)) / length));
+  return {
+    x: a.x + (b.x - a.x) * ratio,
+    y: a.y + (b.y - a.y) * ratio
+  };
+}
+function insidePolygon(point, body) {
+  let inside = false;
+  for (let i = 0, j = body.length - 1; i < body.length; j = i++) {
+    const a = body[i], b = body[j];
+    if (a.y > point.y !== b.y > point.y && point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+/** Select the nearest border point, then stop the straight tail before the actor. */
+function speakerTailGeometry(body, target) {
+  const bounds = target.bounds;
+  if (!bounds) return void 0;
+  if (![
+    target.x,
+    target.y,
+    bounds.left,
+    bounds.right,
+    bounds.top,
+    bounds.bottom,
+    target.clearance ?? 12
+  ].every(Number.isFinite) || bounds.left > bounds.right || bounds.top > bounds.bottom || (target.clearance ?? 12) < 0) throw new TypeError("Speaker tail target requires finite coordinates, ordered bounds and nonnegative clearance.");
+  if (body.length < 3 || insidePolygon(target, body)) return void 0;
+  const clampToActor = (p) => ({
+    x: Math.max(bounds.left, Math.min(bounds.right, p.x)),
+    y: Math.max(bounds.top, Math.min(bounds.bottom, p.y))
+  });
+  const corners = [
+    {
+      x: bounds.left,
+      y: bounds.top
+    },
+    {
+      x: bounds.right,
+      y: bounds.top
+    },
+    {
+      x: bounds.right,
+      y: bounds.bottom
+    },
+    {
+      x: bounds.left,
+      y: bounds.bottom
+    }
+  ];
+  let selected;
+  for (let i = 0; i < body.length; i++) {
+    const a = body[i], b = body[(i + 1) % body.length];
+    const candidates = [
+      a,
+      b,
+      ...corners.map((p) => project(p, a, b)),
+      project(target, a, b)
+    ];
+    for (const x of [bounds.left, bounds.right]) {
+      const t = (x - a.x) / (b.x - a.x);
+      if (t >= 0 && t <= 1) candidates.push({
+        x,
+        y: a.y + t * (b.y - a.y)
+      });
+    }
+    for (const y of [bounds.top, bounds.bottom]) {
+      const t = (y - a.y) / (b.y - a.y);
+      if (t >= 0 && t <= 1) candidates.push({
+        x: a.x + t * (b.x - a.x),
+        y
+      });
+    }
+    for (const point of candidates) {
+      const distance = squaredDistance(point, clampToActor(point));
+      if (distance < 1e-12) return void 0;
+      const aimDistance = squaredDistance(point, target);
+      if (!selected || distance < selected.distance - 1e-9 || Math.abs(distance - selected.distance) < 1e-9 && aimDistance < selected.aimDistance) selected = {
+        edgeIndex: i,
+        point,
+        distance,
+        aimDistance
+      };
+    }
+  }
+  if (!selected) return void 0;
+  const start = selected.point;
+  const length = Math.hypot(target.x - start.x, target.y - start.y);
+  if (length < 1e-9) return void 0;
+  const direction = {
+    x: (target.x - start.x) / length,
+    y: (target.y - start.y) / length
+  };
+  const clearance = (target.clearance ?? 12) + 2;
+  if (Math.sqrt(selected.distance) <= clearance) return void 0;
+  let outside = 0, inside = length;
+  if (Math.sqrt(squaredDistance(target, clampToActor(target))) > clearance) return void 0;
+  for (let iteration = 0; iteration < 48; iteration++) {
+    const t = (outside + inside) / 2;
+    const p = {
+      x: start.x + direction.x * t,
+      y: start.y + direction.y * t
+    };
+    if (Math.sqrt(squaredDistance(p, clampToActor(p))) > clearance) outside = t;
+    else inside = t;
+  }
+  return {
+    edgeIndex: selected.edgeIndex,
+    borderPoint: start,
+    tip: {
+      x: start.x + direction.x * outside,
+      y: start.y + direction.y * outside
+    }
+  };
+}
+//#endregion
+//#region src/bubble-svg.ts
 var svgDefaultTailLength = 18;
 var svgDefaultOffset = Object.freeze({
   x: 0,
@@ -6902,6 +7038,20 @@ function directionRay(direction) {
   };
 }
 function tailGeometryToTarget(body, center, target, length) {
+  if (target.bounds) {
+    const geometry = speakerTailGeometry(body, target);
+    if (!geometry) return void 0;
+    const border = [
+      ...body.slice(0, geometry.edgeIndex + 1),
+      geometry.borderPoint,
+      ...body.slice(geometry.edgeIndex + 1)
+    ];
+    return {
+      borderPoint: geometry.borderPoint,
+      tip: geometry.tip,
+      base: [walkPath(border, geometry.edgeIndex + 1, -1, 9), walkPath(border, geometry.edgeIndex + 1, 1, 9)]
+    };
+  }
   const vector = subtract(target, center);
   const targetDistance = Math.hypot(vector.x, vector.y);
   if (targetDistance < 1e-9) return void 0;
@@ -9585,13 +9735,18 @@ function scratchBubbleMetrics(layout) {
   });
 }
 function positionScratchBubble(input) {
+  const bounds = {
+    ...input.bounds,
+    left: input.bounds.left - (input.gap ?? 0),
+    right: input.bounds.right + (input.gap ?? 0)
+  };
   const stageLeft = -input.stageWidth / 2;
   const stageRight = input.stageWidth / 2;
   const stageTop = input.stageHeight / 2;
   let pointsLeft = input.pointsLeft;
-  if (!pointsLeft && input.width + input.bounds.right > stageRight && input.bounds.left - input.width > stageLeft) pointsLeft = true;
-  else if (pointsLeft && input.bounds.left - input.width < stageLeft && input.width + input.bounds.right < stageRight) pointsLeft = false;
-  const left = pointsLeft ? Math.min(stageRight - input.width, Math.max(stageLeft, input.bounds.left - input.width)) : Math.max(stageLeft, Math.min(stageRight - input.width, input.bounds.right));
+  if (!pointsLeft && input.width + bounds.right > stageRight && bounds.left - input.width > stageLeft) pointsLeft = true;
+  else if (pointsLeft && bounds.left - input.width < stageLeft && input.width + bounds.right < stageRight) pointsLeft = false;
+  const left = pointsLeft ? Math.min(stageRight - input.width, Math.max(stageLeft, bounds.left - input.width)) : Math.max(stageLeft, Math.min(stageRight - input.width, bounds.right));
   const top = Math.min(stageTop, input.bounds.bottom + input.height);
   return Object.freeze({
     centerX: left + input.width / 2,
@@ -9628,8 +9783,12 @@ function scratchThinkBody(metrics) {
 }
 function renderScratchBubbleSvg(input) {
   const metrics = scratchBubbleMetrics(input.layout);
-  const body = input.kind === "say" ? scratchSayBody(metrics) : scratchThinkBody(metrics);
-  const bodyTransform = input.pointsLeft ? `translate(2 2)` : `translate(${metrics.width} 0) scale(-1 1) translate(2 2)`;
+  const targeted = input.kind === "say" && input.tailTarget !== void 0;
+  const body = targeted ? unionBodyAndTail(roundedRectanglePoints(metrics.width, metrics.bodyHeight, Math.min(16, metrics.paddedWidth / 2, metrics.paddedHeight / 2), 2), {
+    x: metrics.width / 2,
+    y: metrics.bodyHeight / 2
+  }, input.tailTarget, "white", "rgba(0, 0, 0, 0.15)", "paint-order=\"stroke fill\"", input.tailTarget).replace("stroke-width=\"3\"", `stroke-width="4"`) : input.kind === "say" ? scratchSayBody(metrics) : scratchThinkBody(metrics);
+  const bodyTransform = targeted ? "translate(0 0)" : input.pointsLeft ? `translate(2 2)` : `translate(${metrics.width} 0) scale(-1 1) translate(2 2)`;
   const firstBaseline = 24.6;
   const text = input.layout.lines.map((line, index) => `<text x="12" y="${firstBaseline + 16 * index}" fill="#575E75" font-family="Helvetica, sans-serif" font-size="14" xml:space="preserve">${escapeXml$1(line.text)}</text>`).join("");
   const title = escapeXml$1(input.title ?? `${input.kind} bubble`);
@@ -12790,6 +12949,7 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
       const metrics = scratchBubbleMetrics(scratchTextLayout);
       const nextPosition = positionScratchBubble({
         bounds: targetBounds$1(actor),
+        gap: kind === "say" ? currentStyle.distance + currentStyle.tailLength : 0,
         height: metrics.height,
         pointsLeft: scratchPointsLeft,
         stageHeight: native.height,
@@ -12798,16 +12958,22 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
       });
       scratchPointsLeft = nextPosition.pointsLeft;
       center = [nextPosition.centerX, nextPosition.centerY];
+      const tailTarget = kind === "say" ? speakerTailTarget(actor, targetBounds$1(actor), {
+        x: -nextPosition.left,
+        y: nextPosition.top
+      }, currentStyle.distance) : void 0;
       const nextBodySignature = JSON.stringify({
         kind,
         layout: scratchTextLayout,
-        pointsLeft: scratchPointsLeft
+        pointsLeft: scratchPointsLeft,
+        tailTarget
       });
       if (nextBodySignature !== bodySignature) {
         replaceBodyFromCanonicalSvg(bodyGroup, renderScratchBubbleSvg({
           kind,
           layout: scratchTextLayout,
           pointsLeft: scratchPointsLeft,
+          ...tailTarget === void 0 ? {} : { tailTarget },
           title: `${currentStyle.name} ${kind} Bubble`
         }), document);
         bodySignature = nextBodySignature;
@@ -12902,7 +13068,10 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
     const bounds = targetBounds$1(actor);
     const actorCenterX = Number.isFinite(actor.x) ? Number(actor.x) : (bounds.left + bounds.right) / 2;
     const actorCenterY = Number.isFinite(actor.y) ? Number(actor.y) : (bounds.bottom + bounds.top) / 2;
-    const tailTarget = tailDirection === null ? void 0 : {
+    const tailTarget = tailDirection === null ? void 0 : kind === "say" ? speakerTailTarget(actor, bounds, {
+      x: baseBubbleWidth / 2 + bodyCenterOffset.x - centerX,
+      y: baseBubbleHeight / 2 + bodyCenterOffset.y + centerY
+    }, currentStyle.distance) : {
       x: baseBubbleWidth / 2 + bodyCenterOffset.x + actorCenterX - centerX,
       y: baseBubbleHeight / 2 + bodyCenterOffset.y + centerY - actorCenterY
     };
@@ -13456,6 +13625,7 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
         const metrics = scratchBubbleMetrics(scratchTextLayout);
         const nextPosition = positionScratchBubble({
           bounds: targetBounds(actor),
+          gap: kind === "say" ? currentStyle.distance + currentStyle.tailLength : 0,
           height: metrics.height,
           pointsLeft: scratchPointsLeft,
           stageHeight,
@@ -13463,18 +13633,24 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
           width: metrics.width
         });
         scratchPointsLeft = nextPosition.pointsLeft;
+        const tailTarget = kind === "say" ? speakerTailTarget(actor, targetBounds(actor), {
+          x: -nextPosition.left,
+          y: nextPosition.top
+        }, currentStyle.distance) : void 0;
         const nextBodySkinSignature = JSON.stringify({
           kind,
           layout: scratchTextLayout,
-          pointsLeft: scratchPointsLeft
+          pointsLeft: scratchPointsLeft,
+          tailTarget
         });
         if (nextBodySkinSignature !== cachedBodySkinSignature) {
-          const nextSkinId = renderer.createSVGSkin(renderScratchBubbleSvg({
+          const nextSkinId = renderer.createSVGSkin(expandSvgViewport(renderScratchBubbleSvg({
             kind,
             layout: scratchTextLayout,
             pointsLeft: scratchPointsLeft,
+            ...tailTarget === void 0 ? {} : { tailTarget },
             title: `${currentStyle.name} ${kind} Bubble`
-          }));
+          }), metrics.width, metrics.height, tailTarget === void 0 ? 0 : Math.max(0, Math.abs(tailTarget.x - metrics.width / 2) - metrics.width / 2 + 4), tailTarget === void 0 ? 0 : Math.max(0, Math.abs(tailTarget.y - metrics.height / 2) - metrics.height / 2 + 4)));
           if (!Number.isInteger(nextSkinId) || nextSkinId < 0) throw new BubbleRuntimeAdapterError("BUBBLE-RUNTIME-001", "TurboWarp did not create the Scratch-compatible Bubble SVG skin.");
           try {
             renderer.updateDrawableSkinId(body.drawableID, nextSkinId);
@@ -13597,12 +13773,15 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
       const bounds = targetBounds(actor);
       const actorCenterX = Number.isFinite(actor.x) ? Number(actor.x) : (bounds.left + bounds.right) / 2;
       const actorCenterY = Number.isFinite(actor.y) ? Number(actor.y) : (bounds.bottom + bounds.top) / 2;
-      const tailTarget = tailDirection === null ? void 0 : {
+      const tailTarget = tailDirection === null ? void 0 : kind === "say" ? speakerTailTarget(actor, bounds, {
+        x: baseBubbleWidth / 2 + bodyCenterOffset.x - centerX,
+        y: baseBubbleHeight / 2 + bodyCenterOffset.y + centerY
+      }, currentStyle.distance) : {
         x: baseBubbleWidth / 2 + bodyCenterOffset.x + actorCenterX - centerX,
         y: baseBubbleHeight / 2 + bodyCenterOffset.y + centerY - actorCenterY
       };
-      const viewportExtraX = Math.abs(bodyOffset[0]) + baseBubbleWidth * Math.abs(scaleMultiplier - 1) + Math.max(0, currentStyle.tailLength - 18) + 8;
-      const viewportExtraY = Math.abs(bodyOffset[1]) + baseBubbleHeight * Math.abs(scaleMultiplier - 1) + Math.max(0, currentStyle.tailLength - 18) + 8;
+      const viewportExtraX = Math.max(tailTarget === void 0 ? 0 : Math.abs(tailTarget.x - baseBubbleWidth / 2) - baseBubbleWidth / 2 + 8, Math.abs(bodyOffset[0]) + baseBubbleWidth * Math.abs(scaleMultiplier - 1) + Math.max(0, currentStyle.tailLength - 18) + 8);
+      const viewportExtraY = Math.max(tailTarget === void 0 ? 0 : Math.abs(tailTarget.y - baseBubbleHeight / 2) - baseBubbleHeight / 2 + 8, Math.abs(bodyOffset[1]) + baseBubbleHeight * Math.abs(scaleMultiplier - 1) + Math.max(0, currentStyle.tailLength - 18) + 8);
       const nextBodySkinSignature = JSON.stringify({
         baseBubbleHeight,
         baseBubbleWidth,

@@ -136,9 +136,9 @@ These placements do not depend on actor coordinates, bounds, or visibility. Use 
 - `tail length` (default `18`) is the nominal distance from the Bubble border to the tail tip at the normal position.
 - `offset x/y/scale` (default `[0, 0, 100]`) uses positive x to the right, positive y upward, and scale as a percentage. `[10, -10, 120]` moves the body 10 right and 10 down, then scales it to 120%.
 
-Scale applies to the body, SVG Text, portrait base, blink/lip-sync layers, continue indicator, and internal padding as one unit, so the displayed font size scales by the same factor. When scale alone changes, the body center moves away from the actor by the increase in radius, preserving the actor-side gap. The x/y offset is added afterward. The tail tip remains fixed and the union with the body border is regenerated, so an offset can change the effective tail length.
+Scale applies to the body, SVG Text, portrait base, blink/lip-sync layers, continue indicator, and internal padding as one unit, so the displayed font size scales by the same factor. When scale alone changes, the body center moves away from the actor by the increase in radius, preserving the actor-side gap. The x/y offset is added afterward. The speech tail starts at the final outline point closest to the Actor bounds and aims halfway between the sprite center and top. Its tip stops before the bounds with the requested distance plus stroke clearance, so the effective length can differ from the nominal value. Basic say uses the same calculation.
 
-Near a Stage edge, keeping the scaled Bubble on-screen takes priority and can reduce the requested distance. Actor-relative distance, tail, offset, and scale settings do not apply to `HEADER_LIKE`, `CENTER`, or `FOOTER_LIKE`.
+Near a Stage edge, the body is fenced first and the speech tail is recalculated. If the body overlaps the Actor or the gap cannot fit, the tail is omitted. Actor-relative distance, tail, offset, and scale settings do not apply to `HEADER_LIKE`, `CENTER`, or `FOOTER_LIKE`.
 
 ### Width, automatic wrapping, and Japanese line-breaking rules
 
