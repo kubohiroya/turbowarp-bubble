@@ -545,12 +545,12 @@ describe("SVG overlay backend", () => {
       root
         ?.querySelector('[data-bubble-layer="body"]')
         ?.getAttribute("data-bubble-body-width"),
-    ).toBe("208");
+    ).toBe("196");
     expect(
       root
         ?.querySelector('[data-bubble-layer="body"]')
         ?.getAttribute("data-bubble-body-height"),
-    ).toBe("154");
+    ).toBe("126");
     expect(root?.querySelector("script, foreignObject")).toBeNull();
     expect(root?.querySelector("[onclick], [onload]")).toBeNull();
 

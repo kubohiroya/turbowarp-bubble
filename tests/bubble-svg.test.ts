@@ -373,6 +373,25 @@ describe("bubbleBodySizeForContent", () => {
     },
   );
 
+  it.each(["THINKING", "DREAMING"] as const)(
+    "keeps multiline %s padding compact without scaling its content",
+    (style) => {
+      for (const [contentWidth, contentHeight] of [
+        [280, 64],
+        [312, 72],
+        [220, 80],
+      ] as const) {
+        const size = bubbleBodySizeForContent({
+          contentWidth,
+          contentHeight,
+          styles: [style],
+        });
+        expect(size.width).toBeLessThanOrEqual(contentWidth + 110);
+        expect(size.height).toBeLessThanOrEqual(contentHeight + 110);
+      }
+    },
+  );
+
   it("fits every style of a shape transition", () => {
     const content = { contentWidth: 150, contentHeight: 20 };
     const normal = bubbleBodySizeForContent({ ...content, styles: ["NORMAL"] });

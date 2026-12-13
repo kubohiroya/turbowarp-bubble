@@ -7158,11 +7158,11 @@ function cloudValleyPoints(width, height) {
   const boxHeight = height - 48;
   const centerX = width / 2;
   const centerY = height / 2;
-  const nominalChord = Math.min(40, Math.max(22, 20 + Math.min(boxWidth, boxHeight) * .12 + Math.max(boxWidth, boxHeight) * .03));
+  const nominalChord = Math.min(32, Math.max(22, 20 + Math.min(boxWidth, boxHeight) * .12 + Math.max(boxWidth, boxHeight) * .03));
   const puffHeight = nominalChord * .34;
   const radiusX = Math.max(1, boxWidth / 2 - puffHeight);
   const radiusY = Math.max(1, boxHeight / 2 - puffHeight);
-  const exponent = 3;
+  const exponent = 12;
   const base = (angle) => {
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
@@ -7195,7 +7195,12 @@ function cloudValleyPoints(width, height) {
     const from = cumulative[low] ?? 0;
     const to = cumulative[high] ?? from;
     const ratio = to > from ? (length - from) / (to - from) : 0;
-    return base(-Math.PI / 2 + (low + ratio) * Math.PI * 2 / samples);
+    const a = base(-Math.PI / 2 + low * Math.PI * 2 / samples);
+    const b = base(-Math.PI / 2 + high * Math.PI * 2 / samples);
+    return {
+      x: a.x + (b.x - a.x) * ratio,
+      y: a.y + (b.y - a.y) * ratio
+    };
   };
   let travelled = 0;
   return weights.map((weight) => {
@@ -14285,7 +14290,7 @@ var builtInBubbleStyles = Object.freeze([Object.freeze({
   textStyle: "default"
 })]);
 var EXTENSION_DOCS_URI = "https://kubohiroya.github.io/turbowarp-bubble/";
-var EXTENSION_VERSION = "0.23.1";
+var EXTENSION_VERSION = "0.23.2";
 var BLOCK_ICON_URI = extensionConfig$1.blockIconURI;
 function extensionError(message) {
   const error = /* @__PURE__ */ new Error(`[Bubble] ${message}`);

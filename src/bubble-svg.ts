@@ -609,7 +609,7 @@ function cloudValleyPoints(width: number, height: number): Point[] {
   // Puff size grows slowly with the body so a larger body mostly adds room
   // for content instead of just making every puff bigger.
   const nominalChord = Math.min(
-    40,
+    32,
     Math.max(
       22,
       20 +
@@ -621,7 +621,8 @@ function cloudValleyPoints(width: number, height: number): Point[] {
   const radiusX = Math.max(1, boxWidth / 2 - puffHeight);
   const radiusY = Math.max(1, boxHeight / 2 - puffHeight);
   // A squarish superellipse leaves more room for text than a plain ellipse.
-  const exponent = 3;
+  // Flatter sides follow rectangular text without inflating the top and bottom.
+  const exponent = 12;
   const base = (angle: number): Point => {
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
@@ -665,7 +666,10 @@ function cloudValleyPoints(width: number, height: number): Point[] {
     const from = cumulative[low] ?? 0;
     const to = cumulative[high] ?? from;
     const ratio = to > from ? (length - from) / (to - from) : 0;
-    return base(-Math.PI / 2 + ((low + ratio) * Math.PI * 2) / samples);
+    // Interpolate distance along the sampled curve, not its nonlinear angle.
+    const a = base(-Math.PI / 2 + (low * Math.PI * 2) / samples);
+    const b = base(-Math.PI / 2 + (high * Math.PI * 2) / samples);
+    return { x: a.x + (b.x - a.x) * ratio, y: a.y + (b.y - a.y) * ratio };
   };
   let travelled = 0;
   return weights.map((weight) => {
