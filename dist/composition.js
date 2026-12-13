@@ -3085,11 +3085,11 @@ var Se = Object.freeze([
 	.92
 ]);
 function Ce(e, t) {
-	let n = e - 48, r = t - 48, i = e / 2, a = t / 2, o = Math.min(40, Math.max(22, 20 + Math.min(n, r) * .12 + Math.max(n, r) * .03)), s = o * .34, c = Math.max(1, n / 2 - s), l = Math.max(1, r / 2 - s), u = (e) => {
+	let n = e - 48, r = t - 48, i = e / 2, a = t / 2, o = Math.min(32, Math.max(22, 20 + Math.min(n, r) * .12 + Math.max(n, r) * .03)), s = o * .34, c = Math.max(1, n / 2 - s), l = Math.max(1, r / 2 - s), u = (e) => {
 		let t = Math.cos(e), n = Math.sin(e);
 		return {
-			x: i + c * Math.sign(t) * Math.abs(t) ** (2 / 3),
-			y: a + l * Math.sign(n) * Math.abs(n) ** (2 / 3)
+			x: i + c * Math.sign(t) * Math.abs(t) ** (2 / 12),
+			y: a + l * Math.sign(n) * Math.abs(n) ** (2 / 12)
 		};
 	}, d = [0], f = u(-Math.PI / 2);
 	for (let e = 1; e <= 720; e += 1) {
@@ -3102,8 +3102,11 @@ function Ce(e, t) {
 			let r = t + n >> 1;
 			(d[r] ?? 0) <= e ? t = r : n = r;
 		}
-		let r = d[t] ?? 0, i = d[n] ?? r, a = i > r ? (e - r) / (i - r) : 0;
-		return u(-Math.PI / 2 + (t + a) * Math.PI * 2 / 720);
+		let r = d[t] ?? 0, i = d[n] ?? r, a = i > r ? (e - r) / (i - r) : 0, o = u(-Math.PI / 2 + t * Math.PI * 2 / 720), s = u(-Math.PI / 2 + n * Math.PI * 2 / 720);
+		return {
+			x: o.x + (s.x - o.x) * a,
+			y: o.y + (s.y - o.y) * a
+		};
 	}, y = 0;
 	return g.map((e) => {
 		let t = v(y / _ * p);
