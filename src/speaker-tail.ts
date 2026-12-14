@@ -32,8 +32,12 @@ export function speakerTailTarget(
     ? Number(actor.y)
     : (bounds.bottom + bounds.top) / 2;
   return {
-    x: svgOrigin.x + x,
-    y: svgOrigin.y - (y + bounds.top) / 2,
+    // Scratch can return only the top eight pixels of the costume. Keep the
+    // ray endpoint inside that strip even when the sprite origin is far below.
+    x: svgOrigin.x + Math.max(bounds.left, Math.min(bounds.right, x)),
+    y:
+      svgOrigin.y -
+      Math.max(bounds.bottom, Math.min(bounds.top, (y + bounds.top) / 2)),
     bounds: {
       left: svgOrigin.x + bounds.left,
       right: svgOrigin.x + bounds.right,

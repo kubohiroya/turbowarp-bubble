@@ -619,7 +619,8 @@ function createSurface(
     let cachedBodySkinSignature = "";
     let cachedPortraitMaskSignature = "";
     let currentStyle = style;
-    let reservedTextSize: DrawableSize | undefined;
+    let reservedTextSize: (DrawableSize & { lineCount: number }) | undefined;
+    let textLineCount = 1;
     const layoutPositions = new Map<number, [number, number]>();
     const layoutScales = new Map<number, [number, number]>();
     let motionTranslation: [number, number] = [0, 0];
@@ -891,13 +892,13 @@ function createSurface(
             scaleMultiplier,
           )
         : { width: 0, height: 0, scalePercent: 0 };
-      // Reserve the footer before showing the indicator, independent of the active frame.
+      // Reserve a fixed slot beside the text, even while the indicator is hidden.
       const indicatorSlot = currentStyle.continueIndicator
         ? indicatorBoxSize * scaleMultiplier
         : 0;
       const indicatorGap = indicatorSlot > 0 ? contentGap * scaleMultiplier : 0;
-      const textColumnWidth = Math.max(textSize.width, indicatorSlot);
-      const textColumnHeight = textSize.height + indicatorGap + indicatorSlot;
+      const textColumnWidth = textSize.width + indicatorGap + indicatorSlot;
+      const textColumnHeight = Math.max(textSize.height, indicatorSlot);
       const totalWidth =
         portraitSize.width +
         (hasPortrait ? contentGap * scaleMultiplier : 0) +
@@ -1130,8 +1131,8 @@ function createSurface(
         (portraitOnRight || !hasPortrait
           ? left
           : left + portraitSize.width + contentGap * scaleMultiplier) +
-        textColumnWidth / 2;
-      const textY = centerY + (textColumnHeight - textSize.height) / 2;
+        textSize.width / 2;
+      const textY = centerY;
       for (const target of [portraitBase, portraitBlink, portraitLipSync]) {
         if (target) {
           renderer.updateDrawablePosition(target.drawableID, [
@@ -1185,9 +1186,11 @@ function createSurface(
         ]);
       }
       renderer.updateDrawablePosition(text.drawableID, [textX, textY]);
+      const lineCount = reservedTextSize?.lineCount ?? textLineCount;
       const indicatorPosition: [number, number] = [
-        textX + (textColumnWidth - indicatorSize.width) / 2,
-        centerY - (textColumnHeight - indicatorSlot) / 2,
+        textX + textSize.width / 2 + indicatorGap + indicatorSlot / 2,
+        // Scratch exposes the whole skin size, not individual line baselines.
+        centerY - (textSize.height - textSize.height / lineCount) / 2,
       ];
       if (continueIndicator)
         renderer.updateDrawablePosition(
@@ -1233,10 +1236,7 @@ function createSurface(
         ]);
       remember(continueIndicator, indicatorPosition);
       if (continueIndicatorNext) {
-        remember(continueIndicatorNext, [
-          textX + (textColumnWidth - nextIndicatorSize.width) / 2,
-          indicatorPosition[1],
-        ]);
+        remember(continueIndicatorNext, indicatorPosition);
         layoutScales.set(continueIndicatorNext.drawableID, [
           nextIndicatorSize.scalePercent,
           nextIndicatorSize.scalePercent,
@@ -1296,12 +1296,15 @@ function createSurface(
         }
         position();
       },
+      setTextLineCount(count: number): void {
+        textLineCount = count;
+      },
       captureTextLayout(): void {
         if (disposed) return;
-        reservedTextSize = readSize(renderer, text, {
-          width: 180,
-          height: 48,
-        });
+        reservedTextSize = {
+          ...readSize(renderer, text, { width: 180, height: 48 }),
+          lineCount: textLineCount,
+        };
         position();
       },
       clearTextLayout(): void {
@@ -1759,7 +1762,8 @@ export function createTurboWarpBubbleComposition(
               1,
               (stageWidth - stageSafeMargin * 2) / scale -
                 bubblePadding * 2 -
-                portraitWidth,
+                portraitWidth -
+                (style.continueIndicator ? indicatorBoxSize + contentGap : 0),
             );
           },
         }),

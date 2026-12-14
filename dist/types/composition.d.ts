@@ -150,6 +150,8 @@ export interface BubbleSurface {
     dispose(): void | Promise<void>;
     /** Optional host-native motion implementation. */
     animate?(motion: BubbleMotionInput): void | Promise<void>;
+    /** Supplies wrapped lines to renderers that only receive a rasterized text size. */
+    setTextLineCount?(count: number): void;
     /** Captures the currently rendered text size for RESERVED reveal layout. */
     captureTextLayout?(): void;
     clearTextLayout?(): void;

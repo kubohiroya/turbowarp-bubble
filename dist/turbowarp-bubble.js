@@ -6631,8 +6631,8 @@ function speakerTailTarget(actor, bounds, svgOrigin, clearance) {
   const x = Number.isFinite(actor.x) ? Number(actor.x) : (bounds.left + bounds.right) / 2;
   const y = Number.isFinite(actor.y) ? Number(actor.y) : (bounds.bottom + bounds.top) / 2;
   return {
-    x: svgOrigin.x + x,
-    y: svgOrigin.y - (y + bounds.top) / 2,
+    x: svgOrigin.x + Math.max(bounds.left, Math.min(bounds.right, x)),
+    y: svgOrigin.y - Math.max(bounds.bottom, Math.min(bounds.top, (y + bounds.top) / 2)),
     bounds: {
       left: svgOrigin.x + bounds.left,
       right: svgOrigin.x + bounds.right,
@@ -10446,6 +10446,17 @@ function createBubbleComposition(options) {
           maxWidth: Math.min(style.maxWidth ?? Number.POSITIVE_INFINITY, viewportWidth)
         };
       };
+      const applyPlainText = (rawText, style) => {
+        if (!surface) return;
+        const text = formatBubbleText(rawText, style, textCapability);
+        surface.setTextLineCount?.(text.split("\n").length);
+        textCapability.setText({
+          styleName: style.textStyle,
+          target: surface.targets.text,
+          text
+        });
+        textOwned = true;
+      };
       const applySurfaceContent = async (content, nextStyle = activeStyle) => {
         nextStyle = textLayoutStyle(content, nextStyle);
         if (usesRichPath()) {
@@ -10463,25 +10474,13 @@ function createBubbleComposition(options) {
           await surface.renderScratchText(layout);
           return;
         }
-        if (!surface) return;
-        textCapability.setText({
-          styleName: nextStyle.textStyle,
-          target: surface.targets.text,
-          text: formatBubbleText(rawText, nextStyle, textCapability)
-        });
-        textOwned = true;
+        applyPlainText(rawText, nextStyle);
       };
       const applyReservedLayout = (content, nextStyle = activeStyle) => {
         if (!surface) return;
         nextStyle = textLayoutStyle(content, nextStyle);
-        if (!usesRichPath()) {
-          textCapability.setText({
-            styleName: nextStyle.textStyle,
-            target: surface.targets.text,
-            text: formatBubbleText(bubbleContentPlainText(content), nextStyle, textCapability)
-          });
-          textOwned = true;
-        } else applyRichText(content, nextStyle, surface.targets.text);
+        if (!usesRichPath()) applyPlainText(bubbleContentPlainText(content), nextStyle);
+        else applyRichText(content, nextStyle, surface.targets.text);
         surface.captureTextLayout?.();
       };
       if (reveal?.layout === "RESERVED") applyReservedLayout(input.content);
@@ -12277,6 +12276,23 @@ var overlayTextTargetMarker = Symbol("BubbleSvgOverlayTextTarget");
 var overlayImageTargetMarker = Symbol("BubbleSvgOverlayImageTarget");
 var overlaySurfaceSequence = 0;
 Object.freeze(["scratch-render", "svg-overlay"]);
+function measureTextBlock(layout) {
+  const { width, height, lines, lineHeight } = layout;
+  const last = lines.at(-1);
+  let lastLineOffset = Math.max(0, lines.length - 1) * lineHeight / 2;
+  if (last && typeof last !== "string") {
+    if ("fragments" in last) {
+      const fragment = last.fragments.at(-1);
+      const base = fragment?.type === "ruby" ? fragment.base : fragment;
+      if (base) lastLineOffset = base.baseline - layout.fontSize / 2;
+    } else if (last.baseline !== void 0) lastLineOffset = last.baseline - layout.fontSize / 2;
+  }
+  return {
+    width,
+    height,
+    lastLineOffset
+  };
+}
 function isRecord$1(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -12405,7 +12421,8 @@ function normalizeRenderedText(value) {
 function createTextTarget(document, group) {
   let size = {
     width: 180,
-    height: 48
+    height: 48,
+    lastLineOffset: 0
   };
   let alignment = "center";
   let layoutProvider;
@@ -12463,10 +12480,7 @@ function createTextTarget(document, group) {
     }
     children.push(text);
     group.replaceChildren(...children);
-    size = {
-      width: layout.width,
-      height: layout.height
-    };
+    size = measureTextBlock(layout);
     alignment = layout.alignment;
   };
   const applyLayout = (layoutInput) => {
@@ -12488,10 +12502,7 @@ function createTextTarget(document, group) {
     });
     children.push(text);
     group.replaceChildren(...children);
-    size = {
-      width: layout.width,
-      height: layout.height
-    };
+    size = measureTextBlock(layout);
     alignment = layout.alignment;
   };
   const applyRendered = (rendered) => {
@@ -12516,7 +12527,8 @@ function createTextTarget(document, group) {
       group.replaceChildren();
       size = {
         width: 180,
-        height: 48
+        height: 48,
+        lastLineOffset: 0
       };
       layoutProvider = void 0;
       capturedLayoutProvider = void 0;
@@ -12540,10 +12552,7 @@ function createTextTarget(document, group) {
     refresh() {
       if (capturedLayoutProvider !== void 0) {
         const { layout: capturedLayout } = normalizeRenderedText(capturedLayoutProvider());
-        capturedSize = {
-          width: capturedLayout.width,
-          height: capturedLayout.height
-        };
+        capturedSize = measureTextBlock(capturedLayout);
       }
       if (layoutProvider !== void 0) applyRendered(layoutProvider());
     },
@@ -13007,12 +13016,12 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
       height: 0
     };
     for (const target of [portraitBlink, portraitLipSync]) if (hasPortrait) fitImage(target, portraitBoxSize$1 * portraitZoomMultiplier, scaleMultiplier);
-    const indicatorSize = fitImage(continueIndicator, indicatorBoxSize$1, scaleMultiplier);
-    const nextIndicatorSize = fitImage(continueIndicatorNext, indicatorBoxSize$1, scaleMultiplier);
+    fitImage(continueIndicator, indicatorBoxSize$1, scaleMultiplier);
+    fitImage(continueIndicatorNext, indicatorBoxSize$1, scaleMultiplier);
     const indicatorSlot = currentStyle.continueIndicator ? indicatorBoxSize$1 * scaleMultiplier : 0;
     const indicatorGap = indicatorSlot > 0 ? contentGap$1 * scaleMultiplier : 0;
-    const textColumnWidth = Math.max(textSize.width, indicatorSlot);
-    const textColumnHeight = textSize.height + indicatorGap + indicatorSlot;
+    const textColumnWidth = textSize.width + indicatorGap + indicatorSlot;
+    const textColumnHeight = Math.max(textSize.height, indicatorSlot);
     const totalWidth = portraitSize.width + (hasPortrait ? contentGap$1 * scaleMultiplier : 0) + textColumnWidth;
     const contentHeight = Math.max(portraitSize.height, textColumnHeight);
     const { width: baseBubbleWidth, height: baseBubbleHeight } = bubbleBodySizeForContent({
@@ -13130,8 +13139,8 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
     if (portraitPlacement.startsWith("top-")) portraitY = centerY + contentHeight / 2 - portraitSize.height / 2;
     else if (portraitPlacement.startsWith("bottom-")) portraitY = centerY - contentHeight / 2 + portraitSize.height / 2;
     portraitY += portraitOffsetY;
-    const textX = (portraitOnRight || !hasPortrait ? left : left + portraitSize.width + contentGap$1 * scaleMultiplier) + textColumnWidth / 2;
-    const textY = centerY + (textColumnHeight - textSize.height) / 2;
+    const textX = (portraitOnRight || !hasPortrait ? left : left + portraitSize.width + contentGap$1 * scaleMultiplier) + textSize.width / 2;
+    const textY = centerY;
     const toDomTransform = (x, y) => `translate(${native.width / 2 + x} ${native.height / 2 - y})`;
     for (const target of [
       portraitBase,
@@ -13140,10 +13149,9 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
     ]) target.group.setAttribute("transform", toDomTransform(portraitX, portraitY));
     const visibleTextX = textX + text.getReservedHorizontalOffset() * scaleMultiplier;
     textGroup.setAttribute("transform", `${toDomTransform(visibleTextX, textY)} scale(${scaleMultiplier})`);
-    const indicatorX = textX + (textColumnWidth - indicatorSize.width) / 2;
-    const indicatorY = centerY - (textColumnHeight - indicatorSlot) / 2;
-    continueIndicator.group.setAttribute("transform", toDomTransform(indicatorX, indicatorY));
-    continueIndicatorNext.group.setAttribute("transform", toDomTransform(textX + (textColumnWidth - nextIndicatorSize.width) / 2, indicatorY));
+    const indicatorTransform = toDomTransform(textX + textSize.width / 2 + indicatorGap + indicatorSlot / 2, centerY - nativeTextSize.lastLineOffset * scaleMultiplier);
+    continueIndicator.group.setAttribute("transform", indicatorTransform);
+    continueIndicatorNext.group.setAttribute("transform", indicatorTransform);
     const radius = Math.min(currentStyle.portrait?.cornerRadius ?? 0, portraitSize.width / 2, portraitSize.height / 2);
     clipRect.setAttribute("x", String(-portraitSize.width / 2));
     clipRect.setAttribute("y", String(-portraitSize.height / 2));
@@ -13593,6 +13601,7 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
     let cachedPortraitMaskSignature = "";
     let currentStyle = style;
     let reservedTextSize;
+    let textLineCount = 1;
     const layoutPositions = /* @__PURE__ */ new Map();
     const layoutScales = /* @__PURE__ */ new Map();
     let motionTranslation = [0, 0];
@@ -13710,8 +13719,8 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
       };
       const indicatorSlot = currentStyle.continueIndicator ? indicatorBoxSize * scaleMultiplier : 0;
       const indicatorGap = indicatorSlot > 0 ? contentGap * scaleMultiplier : 0;
-      const textColumnWidth = Math.max(textSize.width, indicatorSlot);
-      const textColumnHeight = textSize.height + indicatorGap + indicatorSlot;
+      const textColumnWidth = textSize.width + indicatorGap + indicatorSlot;
+      const textColumnHeight = Math.max(textSize.height, indicatorSlot);
       const totalWidth = portraitSize.width + (hasPortrait ? contentGap * scaleMultiplier : 0) + textColumnWidth;
       const contentHeight = Math.max(portraitSize.height, textColumnHeight);
       const { width: baseBubbleWidth, height: baseBubbleHeight } = bubbleBodySizeForContent({
@@ -13837,8 +13846,8 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
       if (portraitPlacement.startsWith("top-")) portraitY = centerY + contentHeight / 2 - portraitSize.height / 2;
       else if (portraitPlacement.startsWith("bottom-")) portraitY = centerY - contentHeight / 2 + portraitSize.height / 2;
       portraitY += portraitOffsetY;
-      const textX = (portraitOnRight || !hasPortrait ? left : left + portraitSize.width + contentGap * scaleMultiplier) + textColumnWidth / 2;
-      const textY = centerY + (textColumnHeight - textSize.height) / 2;
+      const textX = (portraitOnRight || !hasPortrait ? left : left + portraitSize.width + contentGap * scaleMultiplier) + textSize.width / 2;
+      const textY = centerY;
       for (const target of [
         portraitBase,
         portraitBlink,
@@ -13873,7 +13882,8 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
         renderer.updateDrawablePosition(portraitMask.drawableID, [portraitX, portraitY]);
       }
       renderer.updateDrawablePosition(text.drawableID, [textX, textY]);
-      const indicatorPosition = [textX + (textColumnWidth - indicatorSize.width) / 2, centerY - (textColumnHeight - indicatorSlot) / 2];
+      const lineCount = reservedTextSize?.lineCount ?? textLineCount;
+      const indicatorPosition = [textX + textSize.width / 2 + indicatorGap + indicatorSlot / 2, centerY - (textSize.height - textSize.height / lineCount) / 2];
       if (continueIndicator) renderer.updateDrawablePosition(continueIndicator.drawableID, indicatorPosition);
       const remember = (target, positionValue) => {
         if (!target) return;
@@ -13900,7 +13910,7 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
       if (continueIndicator) layoutScales.set(continueIndicator.drawableID, [indicatorSize.scalePercent, indicatorSize.scalePercent]);
       remember(continueIndicator, indicatorPosition);
       if (continueIndicatorNext) {
-        remember(continueIndicatorNext, [textX + (textColumnWidth - nextIndicatorSize.width) / 2, indicatorPosition[1]]);
+        remember(continueIndicatorNext, indicatorPosition);
         layoutScales.set(continueIndicatorNext.drawableID, [nextIndicatorSize.scalePercent, nextIndicatorSize.scalePercent]);
       }
       applyMotionTransforms();
@@ -13943,12 +13953,18 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
         } else if (!wasActorRelative && isActorRelative) actor.onTargetVisualChange = visualChangeHook;
         position();
       },
+      setTextLineCount(count) {
+        textLineCount = count;
+      },
       captureTextLayout() {
         if (disposed) return;
-        reservedTextSize = readSize(renderer, text, {
-          width: 180,
-          height: 48
-        });
+        reservedTextSize = {
+          ...readSize(renderer, text, {
+            width: 180,
+            height: 48
+          }),
+          lineCount: textLineCount
+        };
         position();
       },
       clearTextLayout() {
@@ -14227,7 +14243,7 @@ function createTurboWarpBubbleComposition(runtimeInput, options = {}) {
       const stageWidth = readStageSize(renderer).width;
       const scale = style.placement.basis === "actor" ? style.offset.scalePercent / 100 : 1;
       const portraitWidth = style.portrait === void 0 ? 0 : portraitBoxSize * (style.portrait.offset.zoomPercent / 100) + contentGap;
-      return Math.max(1, (stageWidth - 32) / scale - 48 - portraitWidth);
+      return Math.max(1, (stageWidth - 32) / scale - 48 - portraitWidth - (style.continueIndicator ? 26 : 0));
     } },
     createSurface({ actor, actorKey, kind, style }) {
       if (!isRecord(actor) || typeof actor.id !== "string") throw new BubbleRuntimeAdapterError("BUBBLE-RUNTIME-001", "Bubble actor target is invalid.");
@@ -14290,7 +14306,7 @@ var builtInBubbleStyles = Object.freeze([Object.freeze({
   textStyle: "default"
 })]);
 var EXTENSION_DOCS_URI = "https://kubohiroya.github.io/turbowarp-bubble/";
-var EXTENSION_VERSION = "0.23.4";
+var EXTENSION_VERSION = "0.23.5";
 var BLOCK_ICON_URI = extensionConfig$1.blockIconURI;
 function extensionError(message) {
   const error = /* @__PURE__ */ new Error(`[Bubble] ${message}`);

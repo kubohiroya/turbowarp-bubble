@@ -298,8 +298,12 @@ describe("custom Bubble stage bounds", () => {
 });
 
 describe("SVG overlay backend", () => {
-  it.each(["字", "一行目の文字。\n右端まで表示します。"])(
-    "reserves a footer for the continue indicator with text %j",
+  it.each([
+    "字",
+    "一行目の文字。\n右端まで表示します。",
+    "最初の行の方が長い。\n短い。",
+  ])(
+    "aligns the continue indicator to the right of the last line of %j",
     async (content) => {
       const harness = createHarness();
       const composition = createTurboWarpBubbleComposition(harness.runtime, {
@@ -356,29 +360,31 @@ describe("SVG overlay backend", () => {
           '[data-bubble-layer="continue-indicator"]',
         )!;
         const textTransform = text.getAttribute("transform");
-        const translateY = (layer: typeof text) =>
-          Number(
-            layer
-              .getAttribute("transform")!
-              .match(/translate\([^ ]+ ([^)]+)\)/u)![1],
-          );
-        const textBottom =
-          translateY(text) +
-          harness.textCapability.layoutText({
-            nativeSize: { width: 480, height: 360 },
-            text: content,
-            styleName: "body",
-          }).height /
-            2;
+        const position = (layer: typeof text) =>
+          layer
+            .getAttribute("transform")!
+            .match(/translate\(([^ ]+) ([^)]+)\)/u)!
+            .slice(1)
+            .map(Number);
+        const [textX, textY] = position(text);
+        const layout = harness.textCapability.layoutText({
+          nativeSize: { width: 480, height: 360 },
+          text: content,
+          styleName: "body",
+        });
         const image = indicator.querySelector("image")!;
         const assertSeparated = () => {
-          const indicatorTop =
-            translateY(indicator) + Number(image.getAttribute("y"));
-          expect(indicatorTop - textBottom).toBeGreaterThanOrEqual(8);
+          const [x, y] = position(indicator);
+          expect(
+            x! + Number(image.getAttribute("x")) - (textX! + layout.width / 2),
+          ).toBeGreaterThanOrEqual(8);
+          expect(y).toBeCloseTo(
+            textY! + ((layout.lines.length - 1) * layout.lineHeight) / 2,
+          );
           expect(text.getAttribute("transform")).toBe(textTransform);
         };
         const markedHeight = bodyHeight();
-        expect(markedHeight).toBeGreaterThan(plainHeight);
+        expect(markedHeight).toBe(plainHeight);
         expect(indicator.getAttribute("visibility")).toBe("hidden");
         expect(
           [...text.querySelectorAll("tspan")]
@@ -1366,6 +1372,9 @@ it("crossfades both SVG indicator layers without moving the text", async () => {
     expect(Number(first.getAttribute("opacity"))).toBeCloseTo(0.5, 1);
     expect(Number(next.getAttribute("opacity"))).toBeCloseTo(0.5, 1);
     expect(next.getAttribute("visibility")).toBe("visible");
+    expect(next.getAttribute("transform")).toBe(
+      first.getAttribute("transform"),
+    );
     expect(text.getAttribute("transform")).toBe(position);
     await vi.advanceTimersByTimeAsync(500);
     expect(first.getAttribute("opacity")).toBe("0");
