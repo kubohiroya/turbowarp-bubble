@@ -10846,7 +10846,7 @@ function createBubbleComposition(options) {
   });
 }
 //#endregion
-//#region node_modules/.pnpm/@kubohiroya+turbowarp-svg-text@0.17.1/node_modules/@kubohiroya/turbowarp-svg-text/dist/composition.js
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-svg-text@0.17.3/node_modules/@kubohiroya/turbowarp-svg-text/dist/composition.js
 var block_definitions_default = {
   extensionName: "SVG Text",
   blocks: [{
@@ -11424,7 +11424,7 @@ function measureTextWidth(text, fontSize) {
   let units = 0;
   for (const character of text) {
     if (/\p{Mark}/u.test(character)) continue;
-    if (/\s/u.test(character)) {
+    if (character !== "　" && /\s/u.test(character)) {
       units += .35;
       continue;
     }

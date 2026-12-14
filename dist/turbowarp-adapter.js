@@ -474,7 +474,7 @@ function V(e, t) {
 	let n = 0;
 	for (let t of e) {
 		if (/\p{Mark}/u.test(t)) continue;
-		if (/\s/u.test(t)) {
+		if (t !== "　" && /\s/u.test(t)) {
 			n += .35;
 			continue;
 		}
