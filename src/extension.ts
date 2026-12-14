@@ -128,7 +128,7 @@ const builtInBubbleStyles: readonly BubbleStyleInput[] = Object.freeze([
 ]);
 export const EXTENSION_DOCS_URI =
   "https://kubohiroya.github.io/turbowarp-bubble/";
-export const EXTENSION_VERSION = "0.23.2";
+export const EXTENSION_VERSION = "0.23.3";
 export const BLOCK_ICON_URI = extensionConfig.blockIconURI;
 
 function extensionError(message: string): Error {
