@@ -335,26 +335,26 @@ var O = /* @__PURE__ */ o(((e, t) => {
 			var t = 1, n;
 			return (n = e >>> 16) != 0 && (e = n, t += 16), (n = e >> 8) != 0 && (e = n, t += 8), (n = e >> 4) != 0 && (e = n, t += 4), (n = e >> 2) != 0 && (e = n, t += 2), (n = e >> 1) != 0 && (e = n, t += 1), t;
 		}
-		function k() {
+		function te() {
 			return this.t <= 0 ? 0 : this.DB * (this.t - 1) + O(this[this.t - 1] ^ this.s & this.DM);
 		}
-		function A(e, t) {
+		function k(e, t) {
 			var n;
 			for (n = this.t - 1; n >= 0; --n) t[n + e] = this[n];
 			for (n = e - 1; n >= 0; --n) t[n] = 0;
 			t.t = this.t + e, t.s = this.s;
 		}
-		function j(e, t) {
+		function A(e, t) {
 			for (var n = e; n < this.t; ++n) t[n - e] = this[n];
 			t.t = Math.max(this.t - e, 0), t.s = this.s;
 		}
-		function M(e, t) {
+		function j(e, t) {
 			var n = e % this.DB, r = this.DB - n, i = (1 << r) - 1, a = Math.floor(e / this.DB), o = this.s << n & this.DM, s;
 			for (s = this.t - 1; s >= 0; --s) t[s + a + 1] = this[s] >> r | o, o = (this[s] & i) << n;
 			for (s = a - 1; s >= 0; --s) t[s] = 0;
 			t[a] = o, t.t = this.t + a + 1, t.s = this.s, t.clamp();
 		}
-		function N(e, t) {
+		function M(e, t) {
 			t.s = this.s;
 			var n = Math.floor(e / this.DB);
 			if (n >= this.t) {
@@ -366,7 +366,7 @@ var O = /* @__PURE__ */ o(((e, t) => {
 			for (var o = n + 1; o < this.t; ++o) t[o - n - 1] |= (this[o] & a) << i, t[o - n] = this[o] >> r;
 			r > 0 && (t[this.t - n - 1] |= (this.s & a) << i), t.t = this.t - n, t.clamp();
 		}
-		function P(e, t) {
+		function N(e, t) {
 			for (var n = 0, r = 0, i = Math.min(e.t, this.t); n < i;) r += this[n] - e[n], t[n++] = r & this.DM, r >>= this.DB;
 			if (e.t < this.t) {
 				for (r -= e.s; n < this.t;) r += this[n], t[n++] = r & this.DM, r >>= this.DB;
@@ -377,13 +377,13 @@ var O = /* @__PURE__ */ o(((e, t) => {
 			}
 			t.s = r < 0 ? -1 : 0, r < -1 ? t[n++] = this.DV + r : r > 0 && (t[n++] = r), t.t = n, t.clamp();
 		}
-		function te(e, t) {
+		function ne(e, t) {
 			var n = this.abs(), r = e.abs(), i = n.t;
 			for (t.t = i + r.t; --i >= 0;) t[i] = 0;
 			for (i = 0; i < r.t; ++i) t[i + n.t] = n.am(0, r[i], t, i, 0, n.t);
 			t.s = 0, t.clamp(), this.s != e.s && c.ZERO.subTo(t, t);
 		}
-		function ne(e) {
+		function re(e) {
 			for (var t = this.abs(), n = e.t = 2 * t.t; --n >= 0;) e[n] = 0;
 			for (n = 0; n < t.t - 1; ++n) {
 				var r = t.am(n, t[n], e, 2 * n, 0, 1);
@@ -391,7 +391,7 @@ var O = /* @__PURE__ */ o(((e, t) => {
 			}
 			e.t > 0 && (e[e.t - 1] += t.am(n, t[n], e, 2 * n, 0, 1)), e.s = 0, e.clamp();
 		}
-		function re(e, t, n) {
+		function P(e, t, n) {
 			var r = e.abs();
 			if (!(r.t <= 0)) {
 				var i = this.abs();
@@ -487,7 +487,7 @@ var O = /* @__PURE__ */ o(((e, t) => {
 			var n = e < 256 || t.isEven() ? new I(t) : new L(t);
 			return this.exp(e, n);
 		}
-		c.prototype.copyTo = b, c.prototype.fromInt = x, c.prototype.fromString = C, c.prototype.clamp = w, c.prototype.dlShiftTo = A, c.prototype.drShiftTo = j, c.prototype.lShiftTo = M, c.prototype.rShiftTo = N, c.prototype.subTo = P, c.prototype.multiplyTo = te, c.prototype.squareTo = ne, c.prototype.divRemTo = re, c.prototype.invDigit = le, c.prototype.isEven = he, c.prototype.exp = ge, c.prototype.toString = T, c.prototype.negate = E, c.prototype.abs = D, c.prototype.compareTo = ee, c.prototype.bitLength = k, c.prototype.mod = F, c.prototype.modPowInt = _e, c.ZERO = S(0), c.ONE = S(1);
+		c.prototype.copyTo = b, c.prototype.fromInt = x, c.prototype.fromString = C, c.prototype.clamp = w, c.prototype.dlShiftTo = k, c.prototype.drShiftTo = A, c.prototype.lShiftTo = j, c.prototype.rShiftTo = M, c.prototype.subTo = N, c.prototype.multiplyTo = ne, c.prototype.squareTo = re, c.prototype.divRemTo = P, c.prototype.invDigit = le, c.prototype.isEven = he, c.prototype.exp = ge, c.prototype.toString = T, c.prototype.negate = E, c.prototype.abs = D, c.prototype.compareTo = ee, c.prototype.bitLength = te, c.prototype.mod = F, c.prototype.modPowInt = _e, c.ZERO = S(0), c.ONE = S(1);
 		function ve() {
 			var e = l();
 			return this.copyTo(e), e;
@@ -2528,7 +2528,7 @@ var O = /* @__PURE__ */ o(((e, t) => {
 			return n;
 		};
 	})();
-})), k = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
+})), te = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 	var n = O(), r = 10 ** 5;
 	function i(e) {
 		return e.map(function(e) {
@@ -2714,15 +2714,15 @@ var O = /* @__PURE__ */ o(((e, t) => {
 		Polygon: _,
 		ClipperLib: n
 	};
-})))(), 1), A = (e, t) => (e.x - t.x) ** 2 + (e.y - t.y) ** 2;
-function j(e, t, n) {
-	let r = A(t, n), i = r === 0 ? 0 : Math.max(0, Math.min(1, ((e.x - t.x) * (n.x - t.x) + (e.y - t.y) * (n.y - t.y)) / r));
+})))(), 1), k = (e, t) => (e.x - t.x) ** 2 + (e.y - t.y) ** 2;
+function A(e, t, n) {
+	let r = k(t, n), i = r === 0 ? 0 : Math.max(0, Math.min(1, ((e.x - t.x) * (n.x - t.x) + (e.y - t.y) * (n.y - t.y)) / r));
 	return {
 		x: t.x + (n.x - t.x) * i,
 		y: t.y + (n.y - t.y) * i
 	};
 }
-function M(e, t) {
+function j(e, t) {
 	let n = !1;
 	for (let r = 0, i = t.length - 1; r < t.length; i = r++) {
 		let a = t[r], o = t[i];
@@ -2730,7 +2730,7 @@ function M(e, t) {
 	}
 	return n;
 }
-function N(e, t) {
+function M(e, t) {
 	let n = t.bounds;
 	if (!n) return;
 	if (![
@@ -2742,7 +2742,7 @@ function N(e, t) {
 		n.bottom,
 		t.clearance ?? 12
 	].every(Number.isFinite) || n.left > n.right || n.top > n.bottom || (t.clearance ?? 12) < 0) throw TypeError("Speaker tail target requires finite coordinates, ordered bounds and nonnegative clearance.");
-	if (e.length < 3 || M(t, e)) return;
+	if (e.length < 3 || j(t, e)) return;
 	let r = (e) => ({
 		x: Math.max(n.left, Math.min(n.right, e.x)),
 		y: Math.max(n.top, Math.min(n.bottom, e.y))
@@ -2768,8 +2768,8 @@ function N(e, t) {
 		let s = e[o], c = e[(o + 1) % e.length], l = [
 			s,
 			c,
-			...i.map((e) => j(e, s, c)),
-			j(t, s, c)
+			...i.map((e) => A(e, s, c)),
+			A(t, s, c)
 		];
 		for (let e of [n.left, n.right]) {
 			let t = (e - s.x) / (c.x - s.x);
@@ -2786,9 +2786,9 @@ function N(e, t) {
 			});
 		}
 		for (let e of l) {
-			let n = A(e, r(e));
+			let n = k(e, r(e));
 			if (n < 1e-12) return;
-			let i = A(e, t);
+			let i = k(e, t);
 			(!a || n < a.distance - 1e-9 || Math.abs(n - a.distance) < 1e-9 && i < a.aimDistance) && (a = {
 				edgeIndex: o,
 				point: e,
@@ -2806,13 +2806,13 @@ function N(e, t) {
 	}, l = (t.clearance ?? 12) + 2;
 	if (Math.sqrt(a.distance) <= l) return;
 	let u = 0, d = s;
-	if (!(Math.sqrt(A(t, r(t))) > l)) {
+	if (!(Math.sqrt(k(t, r(t))) > l)) {
 		for (let e = 0; e < 48; e++) {
 			let e = (u + d) / 2, t = {
 				x: o.x + c.x * e,
 				y: o.y + c.y * e
 			};
-			Math.sqrt(A(t, r(t))) > l ? u = e : d = e;
+			Math.sqrt(k(t, r(t))) > l ? u = e : d = e;
 		}
 		return {
 			edgeIndex: a.edgeIndex,
@@ -2826,16 +2826,16 @@ function N(e, t) {
 }
 //#endregion
 //#region src/bubble-svg.ts
-var P = 18, te = Object.freeze({
+var N = 18, ne = Object.freeze({
 	x: 0,
 	y: 0,
 	scalePercent: 100
 });
-function ne(e) {
+function re(e) {
 	if (typeof e != "number" || !Number.isFinite(e) || e <= 0) throw TypeError("Bubble tail length must be greater than zero.");
 	return e;
 }
-function re(e) {
+function P(e) {
 	if (e.length !== 2 && e.length !== 3) throw TypeError("Bubble offset must be [x, y] or [x, y, scale].");
 	let [t, n, r = 100] = e;
 	if (![
@@ -2987,7 +2987,7 @@ function me(e) {
 }
 function he(e, t, n, r) {
 	if (n.bounds) {
-		let t = N(e, n);
+		let t = M(e, n);
 		if (!t) return;
 		let r = [
 			...e.slice(0, t.edgeIndex + 1),
@@ -3053,7 +3053,7 @@ function ye(e) {
 function be(e, t, n, r = "") {
 	return `<path d="${ve(e)}" fill="${t}" stroke="${n}" stroke-width="3" stroke-linejoin="round" ${r}/>`;
 }
-function xe(e, t, n, r, i, a = "", o, s = P) {
+function xe(e, t, n, r, i, a = "", o, s = N) {
 	let c = ue(n, t), l = Math.hypot(c.x, c.y);
 	if (o === void 0 && !(l > 0)) throw TypeError("Bubble body center and tail tip must differ.");
 	let u = o === void 0 ? pe(e, t, {
@@ -3061,7 +3061,7 @@ function xe(e, t, n, r, i, a = "", o, s = P) {
 		y: c.y / l
 	}, 0, n) : he(e, t, o, s);
 	if (u === void 0) return be(e, r, i, a);
-	let d = (e) => e.map(({ x: e, y: t }) => [e, t]), f = k.default.union([d(e)], [[d([
+	let d = (e) => e.map(({ x: e, y: t }) => [e, t]), f = te.default.union([d(e)], [[d([
 		u.base[0],
 		u.tip,
 		u.base[1]
@@ -3122,7 +3122,7 @@ function we(e, t, n, r) {
 	});
 	return `<path d="M ${i(o.x)} ${i(o.y)} ${s.join(" ")} Z" fill="${n}" stroke="${r}" stroke-width="3" stroke-linejoin="round"/>`;
 }
-function Te(e, t, n, r, i, a, o, s = P) {
+function Te(e, t, n, r, i, a, o, s = N) {
 	let c = ue(n, t), l = Math.hypot(c.x, c.y), u = o === void 0 ? pe(e, t, {
 		x: c.x / l,
 		y: c.y / l
@@ -3202,7 +3202,7 @@ function Oe(e, t, n) {
 function ke(e) {
 	let t = ae(e.style), n = Math.max(se(e.width, 220), t.width), r = Math.max(se(e.height, 112), t.height), i = ce(e.tailDirection);
 	if (i === null) throw TypeError("Bubble body center offset requires a tail direction.");
-	let a = ne(e.tailLength ?? P), o = re(e.offset), s = {
+	let a = re(e.tailLength ?? N), o = P(e.offset), s = {
 		x: n / 2,
 		y: r / 2
 	}, c = _e(Oe(e.style, n, r), n, r, i, a, o);
@@ -3251,7 +3251,7 @@ function je(e) {
 	if (!Array.isArray(e.lines) || e.lines.some((e) => typeof e != "string")) throw TypeError("lines must be an array of strings.");
 	let t = se(e.width, 220), n = se(e.height, 112), r = se(e.fontSize, 15), i = ce(e.tailDirection), a = e.tailTarget;
 	if (a !== void 0 && (!Number.isFinite(a.x) || !Number.isFinite(a.y))) throw TypeError("tailTarget coordinates must be finite.");
-	let o = ne(e.tailLength ?? P), s = e.offset === void 0 ? te : re(e.offset), c = e.shapeTransition;
+	let o = re(e.tailLength ?? N), s = e.offset === void 0 ? ne : P(e.offset), c = e.shapeTransition;
 	if (c !== void 0 && (!F.includes(c.from) || !F.includes(c.to) || !Number.isFinite(c.progress) || c.progress < 0 || c.progress > 1)) throw TypeError("Bubble shape transition is invalid.");
 	let l = ae(e.style, ...c === void 0 ? [] : [c.from, c.to]), u = Math.max(t, l.width), d = Math.max(n, l.height), f = e.fillColor ?? "#fff4cc", p = e.borderColor ?? "#6f5b45", m = e.textColor ?? "#25283a", h = e.fontFamily ?? "Noto Sans JP, sans-serif", g = r * 1.35, _ = d / 2 - (e.lines.length - 1) * g / 2 + r * .35, v = i === null ? 1 : s.scalePercent / 100, y = i === null ? {
 		x: u / 2,
@@ -3441,18 +3441,18 @@ var Ye = /*#__PURE__*/ Ke(qe, 9, 1), Xe = /*#__PURE__*/ Ke(Je, 5, 1), Ze = funct
 				d += 14;
 				for (var T = new R(w), E = new R(19), D = 0; D < C; ++D) E[Re[D]] = V(e, d + D * 3, 7);
 				d += C * 3;
-				for (var ee = Ze(E), O = (1 << ee) - 1, k = Ke(E, ee, 1), D = 0; D < w;) {
-					var A = k[V(e, d, O)];
-					d += A & 15;
-					var y = A >> 4;
+				for (var ee = Ze(E), O = (1 << ee) - 1, te = Ke(E, ee, 1), D = 0; D < w;) {
+					var k = te[V(e, d, O)];
+					d += k & 15;
+					var y = k >> 4;
 					if (y < 16) T[D++] = y;
 					else {
-						var j = 0, M = 0;
-						for (y == 16 ? (M = 3 + V(e, d, 3), d += 2, j = T[D - 1]) : y == 17 ? (M = 3 + V(e, d, 7), d += 3) : y == 18 && (M = 11 + V(e, d, 127), d += 7); M--;) T[D++] = j;
+						var A = 0, j = 0;
+						for (y == 16 ? (j = 3 + V(e, d, 3), d += 2, A = T[D - 1]) : y == 17 ? (j = 3 + V(e, d, 7), d += 3) : y == 18 && (j = 11 + V(e, d, 127), d += 7); j--;) T[D++] = A;
 					}
 				}
-				var N = T.subarray(0, S), P = T.subarray(S);
-				h = Ze(N), g = Ze(P), p = Ke(N, h, 1), m = Ke(P, g, 1);
+				var M = T.subarray(0, S), N = T.subarray(S);
+				h = Ze(M), g = Ze(N), p = Ke(M, h, 1), m = Ke(N, g, 1);
 			} else H(1);
 			if (d > _) {
 				c && H(0);
@@ -3460,15 +3460,15 @@ var Ye = /*#__PURE__*/ Ke(qe, 9, 1), Xe = /*#__PURE__*/ Ke(Je, 5, 1), Ze = funct
 			}
 		}
 		s && l(f + 131072);
-		for (var te = (1 << h) - 1, ne = (1 << g) - 1, re = d;; re = d) {
-			var j = p[Qe(e, d) & te], F = j >> 4;
-			if (d += j & 15, d > _) {
+		for (var ne = (1 << h) - 1, re = (1 << g) - 1, P = d;; P = d) {
+			var A = p[Qe(e, d) & ne], F = A >> 4;
+			if (d += A & 15, d > _) {
 				c && H(0);
 				break;
 			}
-			if (j || H(2), F < 256) n[f++] = F;
+			if (A || H(2), F < 256) n[f++] = F;
 			else if (F == 256) {
-				re = d, p = null;
+				P = d, p = null;
 				break;
 			} else {
 				var I = F - 254;
@@ -3476,12 +3476,12 @@ var Ye = /*#__PURE__*/ Ke(qe, 9, 1), Xe = /*#__PURE__*/ Ke(Je, 5, 1), Ze = funct
 					var D = F - 257, ie = Ie[D];
 					I = V(e, d, (1 << ie) - 1) + Ve[D], d += ie;
 				}
-				var ae = m[Qe(e, d) & ne], oe = ae >> 4;
+				var ae = m[Qe(e, d) & re], oe = ae >> 4;
 				ae || H(3), d += ae & 15;
-				var P = We[oe];
+				var N = We[oe];
 				if (oe > 3) {
 					var ie = Le[oe];
-					P += Qe(e, d) & (1 << ie) - 1, d += ie;
+					N += Qe(e, d) & (1 << ie) - 1, d += ie;
 				}
 				if (d > _) {
 					c && H(0);
@@ -3489,14 +3489,14 @@ var Ye = /*#__PURE__*/ Ke(qe, 9, 1), Xe = /*#__PURE__*/ Ke(Je, 5, 1), Ze = funct
 				}
 				s && l(f + 131072);
 				var se = f + I;
-				if (f < P) {
-					var ce = a - P, le = Math.min(P, se);
+				if (f < N) {
+					var ce = a - N, le = Math.min(N, se);
 					for (ce + f < 0 && H(3); f < le; ++f) n[f] = r[ce + f];
 				}
-				for (; f < se; ++f) n[f] = n[f - P];
+				for (; f < se; ++f) n[f] = n[f - N];
 			}
 		}
-		t.l = p, t.p = re, t.b = f, t.f = u, p && (u = 1, t.m = h, t.d = m, t.n = g);
+		t.l = p, t.p = P, t.b = f, t.f = u, p && (u = 1, t.m = h, t.d = m, t.n = g);
 	} while (!u);
 	return f != n.length && o ? et(n, 0, f) : n.subarray(0, f);
 }, rt = /*#__PURE__*/ new R(0), it = function(e) {
@@ -5014,7 +5014,15 @@ function aa(e) {
 					...n,
 					maxWidth: Math.min(n.maxWidth ?? Infinity, i)
 				};
-			}, l = async (e, n = u) => {
+			}, l = (e, t) => {
+				if (!v) return;
+				let n = ta(e, t, r);
+				v.setTextLineCount?.(n.split("\n").length), r.setText({
+					styleName: t.textStyle,
+					target: v.targets.text,
+					text: n
+				}), y = !0;
+			}, _ = async (e, n = u) => {
 				if (n = c(e, n), a()) {
 					if (!v) return;
 					if (n.layoutProfile === "scratch-default" && v.renderScratchText) throw new Q("BUBBLE-COMPOSITION-007", "Bubble ruby content requires a rich text capability; the scratch-default surface renders plain text only.");
@@ -5030,45 +5038,37 @@ function aa(e) {
 					await v.renderScratchText(e);
 					return;
 				}
-				v && (r.setText({
-					styleName: n.textStyle,
-					target: v.targets.text,
-					text: ta(i, n, r)
-				}), y = !0);
-			}, _ = (e, n = u) => {
-				v && (n = c(e, n), a() ? t(e, n, v.targets.text) : (r.setText({
-					styleName: n.textStyle,
-					target: v.targets.text,
-					text: ta(Lr(e), n, r)
-				}), y = !0), v.captureTextLayout?.());
+				l(i, n);
+			}, O = (e, n = u) => {
+				v && (n = c(e, n), a() ? t(e, n, v.targets.text) : l(Lr(e), n), v.captureTextLayout?.());
 			};
-			w?.layout === "RESERVED" && _(s.content), await l(w ? Zr(T, E) : s.content), await h(u, p, v), g(u, p, v);
-			let O = "idle", k = !1, A = Promise.resolve(), j = async () => {
+			w?.layout === "RESERVED" && O(s.content), await _(w ? Zr(T, E) : s.content), await h(u, p, v), g(u, p, v);
+			let te = "idle", k = !1, A = Promise.resolve(), j = async () => {
 				if (!v) return;
 				let e = w ? Zr(T, E) : d;
-				await l(e), await v.show();
+				await _(e), await v.show();
 			}, M = () => {
 				ee += 1, D !== void 0 && i.clearTimeout(D), D = void 0;
-			}, N = async () => !w || E >= T.length ? !1 : (E += 1, await j(), await m(w.sound ?? u.audio?.reveal), E >= T.length && M(), !0), P = () => {
+			}, N = async () => !w || E >= T.length ? !1 : (E += 1, await j(), await m(w.sound ?? u.audio?.reveal), E >= T.length && M(), !0), ne = () => {
 				if (!w || w.intervalSeconds <= 0 || E >= T.length) return;
 				let e = ee;
 				D = i.setTimeout(() => {
-					D = void 0, !(k || e !== ee) && (A = A.then(() => N()).then(() => P()));
+					D = void 0, !(k || e !== ee) && (A = A.then(() => N()).then(() => ne()));
 				}, w.intervalSeconds * 1e3);
-			}, te = async (e) => {
-				e !== O && (e === "talking" ? (await C?.stop(), await v?.setLayerVisible("continueIndicator", !1), await v?.setLayerVisible("portraitLipSync", S !== void 0), await S?.start({ primed: !0 })) : e === "awaiting-continue" ? (await S?.stop({ reset: !0 }), await v?.setLayerVisible("portraitLipSync", !1), await v?.setLayerVisible("continueIndicator", C !== void 0), await C?.start({ primed: !0 })) : (await Promise.all([S?.stop({ reset: !0 }), C?.stop()]), await Promise.all([v?.setLayerVisible("portraitLipSync", !1), v?.setLayerVisible("continueIndicator", !1)])), O = e);
+			}, re = async (e) => {
+				e !== te && (e === "talking" ? (await C?.stop(), await v?.setLayerVisible("continueIndicator", !1), await v?.setLayerVisible("portraitLipSync", S !== void 0), await S?.start({ primed: !0 })) : e === "awaiting-continue" ? (await S?.stop({ reset: !0 }), await v?.setLayerVisible("portraitLipSync", !1), await v?.setLayerVisible("continueIndicator", C !== void 0), await C?.start({ primed: !0 })) : (await Promise.all([S?.stop({ reset: !0 }), C?.stop()]), await Promise.all([v?.setLayerVisible("portraitLipSync", !1), v?.setLayerVisible("continueIndicator", !1)])), te = e);
 			};
 			await Promise.all([
 				v.setLayerVisible("portraitBase", u.portrait !== void 0),
 				v.setLayerVisible("portraitBlink", u.portrait?.blink !== void 0),
 				v.setLayerVisible("portraitLipSync", !1),
 				v.setLayerVisible("continueIndicator", !1)
-			]), await v.show(), b = !0, await m(u.audio?.voice), w !== void 0 && await m(w.sound ?? u.audio?.reveal), await x?.start({ primed: !0 }), await te(s.animationMode);
-			let ne = Object.freeze({
+			]), await v.show(), b = !0, await m(u.audio?.voice), w !== void 0 && await m(w.sound ?? u.audio?.reveal), await x?.start({ primed: !0 }), await re(s.animationMode);
+			let P = Object.freeze({
 				actorKey: s.actorKey,
 				kind: s.kind,
 				get animationMode() {
-					return O;
+					return te;
 				},
 				setText(e) {
 					if (k) return Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`));
@@ -5079,7 +5079,7 @@ function aa(e) {
 						return Promise.reject(new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble text is invalid."));
 					}
 					return A = A.then(async () => {
-						v && (M(), d = t, w ? (T = ea(t, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && _(t), await j(), P()) : await j());
+						v && (M(), d = t, w ? (T = ea(t, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && O(t), await j(), ne()) : await j());
 					}), A;
 				},
 				updateStyle(e) {
@@ -5104,24 +5104,24 @@ function aa(e) {
 							x?.stop(),
 							S?.stop(),
 							C?.stop()
-						]), await h(t, e, v), await v.updateStyle(t), u = t, w = t.reveal, T = w ? ea(d, w, t.textStyle, r) : Object.freeze([d]), E = w ? Math.min(1, T.length) : 1, M(), w?.layout === "RESERVED" && _(d, t), await l(d, t), g(t, e, v), await Promise.all([
+						]), await h(t, e, v), await v.updateStyle(t), u = t, w = t.reveal, T = w ? ea(d, w, t.textStyle, r) : Object.freeze([d]), E = w ? Math.min(1, T.length) : 1, M(), w?.layout === "RESERVED" && O(d, t), await _(d, t), g(t, e, v), await Promise.all([
 							v.setLayerVisible("portraitBase", t.portrait !== void 0),
 							v.setLayerVisible("portraitBlink", t.portrait?.blink !== void 0),
 							v.setLayerVisible("portraitLipSync", !1),
 							v.setLayerVisible("continueIndicator", !1)
 						]);
-						let i = O;
-						O = "idle", await x?.start({ primed: !0 }), await te(i), await j(), P(), await m(u.audio?.voice);
+						let i = te;
+						te = "idle", await x?.start({ primed: !0 }), await re(i), await j(), ne(), await m(u.audio?.voice);
 					}), A;
 				},
 				setAnimationMode(e) {
-					return k ? Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`)) : ki.has(e) ? (A = A.then(() => te(e)), A) : Promise.reject(new Q("BUBBLE-COMPOSITION-001", "Bubble animation mode is invalid."));
+					return k ? Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`)) : ki.has(e) ? (A = A.then(() => re(e)), A) : Promise.reject(new Q("BUBBLE-COMPOSITION-001", "Bubble animation mode is invalid."));
 				},
 				revealNext() {
 					if (k) return Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`));
 					let e = !1;
 					return A = A.then(async () => {
-						e = await N(), e && P();
+						e = await N(), e && ne();
 					}), A.then(() => e);
 				},
 				revealAll() {
@@ -5136,7 +5136,7 @@ function aa(e) {
 						if (M(), e.unit !== void 0 && (w = Ur({
 							...w ?? {},
 							unit: e.unit
-						}), T = ea(d, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && v && _(d)), w) for (; await N(););
+						}), T = ea(d, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && v && O(d)), w) for (; await N(););
 						let n = e.condition;
 						if (n === void 0 && t === 0) {
 							await m(u.audio?.finish);
@@ -5182,7 +5182,7 @@ function aa(e) {
 								...e,
 								visualStyle: t.visualStyle
 							});
-							u.layoutProfile === "scratch-default" && (await v?.updateStyle(e), await l(d, e), await v?.show()), await v?.animate?.(t), u = n, await v?.updateStyle(u);
+							u.layoutProfile === "scratch-default" && (await v?.updateStyle(e), await _(d, e), await v?.show()), await v?.animate?.(t), u = n, await v?.updateStyle(u);
 							return;
 						}
 						await v?.animate?.(t);
@@ -5215,10 +5215,10 @@ function aa(e) {
 					} catch (t) {
 						e.push(t);
 					}
-					o.get(s.actorKey) === ne && o.delete(s.actorKey), na(e, `Failed to close bubble: ${s.actorKey}`);
+					o.get(s.actorKey) === P && o.delete(s.actorKey), na(e, `Failed to close bubble: ${s.actorKey}`);
 				}
 			});
-			return o.set(s.actorKey, ne), P(), u.showAnimation !== void 0 && await ne.animate(u.showAnimation), ne;
+			return o.set(s.actorKey, P), ne(), u.showAnimation !== void 0 && await P.animate(u.showAnimation), P;
 		} catch (e) {
 			o.delete(s.actorKey);
 			let t = [], n = await Promise.allSettled([

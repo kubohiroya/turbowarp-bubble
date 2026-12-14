@@ -34,6 +34,19 @@ describe("speaker tail", () => {
     ).toMatchObject({ x: 5, y: -10 });
   });
 
+  it("keeps a visible tail when the renderer reports only the top strip of a tall sprite", () => {
+    const target = speakerTailTarget(
+      { x: 30, y: -75 },
+      { left: 40, right: 70, top: 40, bottom: 33 },
+      { x: 0, y: 140 },
+      12,
+    );
+    expect(target).toMatchObject({ x: 40, y: 107 });
+    const tail = speakerTailGeometry(body, target)!;
+    expect(tail.borderPoint).toEqual({ x: 40, y: 60 });
+    expect(tail.tip.y).toBeCloseTo(86);
+  });
+
   it("starts at the closest border point, rather than the ray from the body center", () => {
     const target = {
       x: 160,

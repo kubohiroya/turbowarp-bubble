@@ -203,6 +203,29 @@ interface DrawableSize {
   readonly width: number;
 }
 
+interface TextSize extends DrawableSize {
+  readonly lastLineOffset: number;
+}
+
+function measureTextBlock(
+  layout: BubbleSvgOverlayTextLayout | BubbleSvgOverlayRichTextLayout,
+): TextSize {
+  const { width, height, lines, lineHeight } = layout;
+  // A ruby reading can increase the height of an individual line.
+  const last = lines.at(-1);
+  let lastLineOffset = (Math.max(0, lines.length - 1) * lineHeight) / 2;
+  if (last && typeof last !== "string") {
+    if ("fragments" in last) {
+      const fragment = last.fragments.at(-1);
+      const base = fragment?.type === "ruby" ? fragment.base : fragment;
+      if (base) lastLineOffset = base.baseline - layout.fontSize / 2;
+    } else if (last.baseline !== undefined) {
+      lastLineOffset = last.baseline - layout.fontSize / 2;
+    }
+  }
+  return { width, height, lastLineOffset };
+}
+
 interface BubbleSvgOverlayTextTarget {
   readonly [overlayTextTargetMarker]: true;
   readonly group: SVGGElement;
@@ -210,8 +233,8 @@ interface BubbleSvgOverlayTextTarget {
   clear(): void;
   clearCapturedLayout(): void;
   getReservedHorizontalOffset(): number;
-  getCapturedSize(): DrawableSize | undefined;
-  getSize(): DrawableSize;
+  getCapturedSize(): TextSize | undefined;
+  getSize(): TextSize;
   refresh(): void;
   render(
     layout: BubbleSvgOverlayTextLayout,
@@ -500,11 +523,11 @@ function createTextTarget(
   document: Document,
   group: SVGGElement,
 ): BubbleSvgOverlayTextTarget {
-  let size: DrawableSize = { width: 180, height: 48 };
+  let size: TextSize = { width: 180, height: 48, lastLineOffset: 0 };
   let alignment: BubbleSvgOverlayTextLayout["alignment"] = "center";
   let layoutProvider: (() => BubbleSvgOverlayRenderedText) | undefined;
   let capturedLayoutProvider: (() => BubbleSvgOverlayRenderedText) | undefined;
-  let capturedSize: DrawableSize | undefined;
+  let capturedSize: TextSize | undefined;
 
   const createBackground = (
     layout: Omit<BubbleSvgOverlayTextLayout, "lines">,
@@ -592,7 +615,7 @@ function createTextTarget(
     }
     children.push(text);
     group.replaceChildren(...children);
-    size = { width: layout.width, height: layout.height };
+    size = measureTextBlock(layout);
     alignment = layout.alignment;
   };
 
@@ -634,7 +657,7 @@ function createTextTarget(
     });
     children.push(text);
     group.replaceChildren(...children);
-    size = { width: layout.width, height: layout.height };
+    size = measureTextBlock(layout);
     alignment = layout.alignment;
   };
 
@@ -662,7 +685,7 @@ function createTextTarget(
     },
     clear(): void {
       group.replaceChildren();
-      size = { width: 180, height: 48 };
+      size = { width: 180, height: 48, lastLineOffset: 0 };
       layoutProvider = undefined;
       capturedLayoutProvider = undefined;
       capturedSize = undefined;
@@ -677,10 +700,10 @@ function createTextTarget(
       const halfWidthDifference = (capturedSize.width - size.width) / 2;
       return alignment === "left" ? -halfWidthDifference : halfWidthDifference;
     },
-    getCapturedSize(): DrawableSize | undefined {
+    getCapturedSize(): TextSize | undefined {
       return capturedSize;
     },
-    getSize(): DrawableSize {
+    getSize(): TextSize {
       return size;
     },
     refresh(): void {
@@ -688,10 +711,7 @@ function createTextTarget(
         const { layout: capturedLayout } = normalizeRenderedText(
           capturedLayoutProvider(),
         );
-        capturedSize = {
-          width: capturedLayout.width,
-          height: capturedLayout.height,
-        };
+        capturedSize = measureTextBlock(capturedLayout);
       }
       if (layoutProvider !== undefined) applyRendered(layoutProvider());
     },
@@ -1391,23 +1411,15 @@ export function createSvgOverlaySurface(
           scaleMultiplier,
         );
     }
-    const indicatorSize = fitImage(
-      continueIndicator,
-      indicatorBoxSize,
-      scaleMultiplier,
-    );
-    const nextIndicatorSize = fitImage(
-      continueIndicatorNext,
-      indicatorBoxSize,
-      scaleMultiplier,
-    );
-    // Reserve the footer before showing the indicator, independent of the active frame.
+    fitImage(continueIndicator, indicatorBoxSize, scaleMultiplier);
+    fitImage(continueIndicatorNext, indicatorBoxSize, scaleMultiplier);
+    // Reserve a fixed slot beside the text, even while the indicator is hidden.
     const indicatorSlot = currentStyle.continueIndicator
       ? indicatorBoxSize * scaleMultiplier
       : 0;
     const indicatorGap = indicatorSlot > 0 ? contentGap * scaleMultiplier : 0;
-    const textColumnWidth = Math.max(textSize.width, indicatorSlot);
-    const textColumnHeight = textSize.height + indicatorGap + indicatorSlot;
+    const textColumnWidth = textSize.width + indicatorGap + indicatorSlot;
+    const textColumnHeight = Math.max(textSize.height, indicatorSlot);
     const totalWidth =
       portraitSize.width +
       (hasPortrait ? contentGap * scaleMultiplier : 0) +
@@ -1610,8 +1622,8 @@ export function createSvgOverlaySurface(
       (portraitOnRight || !hasPortrait
         ? left
         : left + portraitSize.width + contentGap * scaleMultiplier) +
-      textColumnWidth / 2;
-    const textY = centerY + (textColumnHeight - textSize.height) / 2;
+      textSize.width / 2;
+    const textY = centerY;
     const toDomTransform = (x: number, y: number): string =>
       `translate(${native.width / 2 + x} ${native.height / 2 - y})`;
     for (const target of [portraitBase, portraitBlink, portraitLipSync]) {
@@ -1626,19 +1638,13 @@ export function createSvgOverlaySurface(
       "transform",
       `${toDomTransform(visibleTextX, textY)} scale(${scaleMultiplier})`,
     );
-    const indicatorX = textX + (textColumnWidth - indicatorSize.width) / 2;
-    const indicatorY = centerY - (textColumnHeight - indicatorSlot) / 2;
-    continueIndicator.group.setAttribute(
-      "transform",
-      toDomTransform(indicatorX, indicatorY),
-    );
-    continueIndicatorNext.group.setAttribute(
-      "transform",
-      toDomTransform(
-        textX + (textColumnWidth - nextIndicatorSize.width) / 2,
-        indicatorY,
-      ),
-    );
+    const indicatorX =
+      textX + textSize.width / 2 + indicatorGap + indicatorSlot / 2;
+    const indicatorY =
+      centerY - nativeTextSize.lastLineOffset * scaleMultiplier;
+    const indicatorTransform = toDomTransform(indicatorX, indicatorY);
+    continueIndicator.group.setAttribute("transform", indicatorTransform);
+    continueIndicatorNext.group.setAttribute("transform", indicatorTransform);
 
     const radius = Math.min(
       currentStyle.portrait?.cornerRadius ?? 0,

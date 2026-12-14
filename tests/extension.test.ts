@@ -311,7 +311,7 @@ afterEach(() => {
 });
 
 describe("TurboWarp composition adapter", () => {
-  it("places the scratch-render continue indicator below multiline speech", async () => {
+  it("places the scratch-render continue indicator to the right of the last line", async () => {
     const harness = createRuntime();
     const scheduler = new TestScheduler();
     const composition = createScratchRenderComposition(harness.runtime, {
@@ -341,11 +341,12 @@ describe("TurboWarp composition adapter", () => {
         ([, skinId]) => skinId === 15,
       )![0];
       const textPosition = harness.positions.get(textId)!;
-      const textBottom = textPosition[1] - 24;
       const assertSeparated = () => {
         const [indicatorX, indicatorY] = harness.positions.get(indicatorId)!;
-        expect(textBottom - (indicatorY + 9)).toBeGreaterThanOrEqual(8);
-        expect(indicatorX + 9).toBeCloseTo(textPosition[0] + 90);
+        expect(indicatorY).toBeCloseTo(textPosition[1] - 12);
+        expect(indicatorX - 9 - (textPosition[0] + 90)).toBeGreaterThanOrEqual(
+          8,
+        );
         expect(harness.positions.get(textId)).toEqual(textPosition);
       };
       expect(harness.setText.mock.calls.at(-1)![0]).toMatchObject({

@@ -334,6 +334,8 @@ export interface BubbleSurface {
   dispose(): void | Promise<void>;
   /** Optional host-native motion implementation. */
   animate?(motion: BubbleMotionInput): void | Promise<void>;
+  /** Supplies wrapped lines to renderers that only receive a rasterized text size. */
+  setTextLineCount?(count: number): void;
   /** Captures the currently rendered text size for RESERVED reveal layout. */
   captureTextLayout?(): void;
   clearTextLayout?(): void;
@@ -1708,6 +1710,17 @@ export function createBubbleComposition(
           ),
         };
       };
+      const applyPlainText = (rawText: string, style: BubbleStyle): void => {
+        if (!surface) return;
+        const text = formatBubbleText(rawText, style, textCapability);
+        surface.setTextLineCount?.(text.split("\n").length);
+        textCapability.setText({
+          styleName: style.textStyle,
+          target: surface.targets.text,
+          text,
+        });
+        textOwned = true;
+      };
       const applySurfaceContent = async (
         content: BubbleContent,
         nextStyle: BubbleStyle = activeStyle,
@@ -1743,13 +1756,7 @@ export function createBubbleComposition(
           await surface.renderScratchText(layout);
           return;
         }
-        if (!surface) return;
-        textCapability.setText({
-          styleName: nextStyle.textStyle,
-          target: surface.targets.text,
-          text: formatBubbleText(rawText, nextStyle, textCapability),
-        });
-        textOwned = true;
+        applyPlainText(rawText, nextStyle);
       };
       const applyReservedLayout = (
         content: BubbleContent,
@@ -1758,16 +1765,7 @@ export function createBubbleComposition(
         if (!surface) return;
         nextStyle = textLayoutStyle(content, nextStyle);
         if (!usesRichPath()) {
-          textCapability.setText({
-            styleName: nextStyle.textStyle,
-            target: surface.targets.text,
-            text: formatBubbleText(
-              bubbleContentPlainText(content),
-              nextStyle,
-              textCapability,
-            ),
-          });
-          textOwned = true;
+          applyPlainText(bubbleContentPlainText(content), nextStyle);
         } else {
           applyRichText(content, nextStyle, surface.targets.text);
         }
