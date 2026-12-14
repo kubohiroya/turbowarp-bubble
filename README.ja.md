@@ -375,39 +375,40 @@ Bubbleは呼び出し元のsprite、clone、またはStageごとに表示を所�
 
 #### 提供ブロック
 
-| ブロック                                                                                                       | 動作                                                      |
-| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `define bubble style [STYLE] using text style [TEXT_STYLE]`                                                    | Bubble styleを定義または置換する                          |
-| `define bubble close policy [POLICY] trigger [TRIGGER] condition [CONDITION] timeout [TIMEOUT] seconds`        | 名前付きの終了条件を定義または置換する                    |
-| `set bubble placement [PLACEMENT] for bubble style [STYLE]`                                                    | Actor相対方向・角度、または背景相対領域を設定する         |
-| `set portrait base [ASSET] for bubble style [STYLE]`                                                           | portraitベースを設定する。空値でportrait全体を解除する    |
-| `set portrait [PLACEMENT] offset x [X] y [Y] zoom [ZOOM] % corner radius [RADIUS] px for bubble style [STYLE]` | portraitの配置、局所変形、角丸を設定する                  |
-| `set bubble distance [DISTANCE] for bubble style [STYLE]`                                                      | Actor boundsからtail先端までの距離を設定する              |
-| `set bubble visual style [VISUAL_STYLE] for bubble style [STYLE]`                                              | 不可分なSVG本体＋tail/trailの組を10種類から設定する       |
-| `set bubble tail length [LENGTH] for bubble style [STYLE]`                                                     | 本体borderからtail先端までの基準長を設定する              |
-| `set bubble offset x [X] y [Y] scale [SCALE] % for bubble style [STYLE]`                                       | 本体offsetとBubble全体のscaleを設定する                   |
-| `set blink frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                   | 目パチframeと間隔を設定する                               |
-| `set lip-sync frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                | 口パクframeと間隔を設定する                               |
-| `set continue frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                | `awaiting-continue`中のanimationを設定する                |
-| `set bubble reveal unit [UNIT] every [SECONDS] seconds layout [LAYOUT] for bubble style [STYLE]`               | CHARACTER／WORD／LINE／BLOCKの逐次表示を設定する          |
-| `set bubble word delimiters [DELIMITERS] show [SHOW] for bubble style [STYLE]`                                 | WORDの区切り文字集合と表示可否を設定する                  |
-| `set bubble reveal sound [ASSET] for bubble style [STYLE]`                                                     | 表示単位ごとの効果音を設定する                            |
-| `set bubble voice [ASSET] for bubble style [STYLE]`                                                            | 表示開始時のフルボイスを設定する                          |
-| `finish [UNIT] with condition [CONDITION] or timeout after [TIMEOUT] seconds`                                  | 未表示単位を進めて条件成立またはtimeoutを待つ             |
-| `set bubble show animation [MOTION] for [SECONDS] seconds for bubble style [STYLE]`                            | 表示開始animationを設定する                               |
-| `set bubble hide animation [MOTION] for [SECONDS] seconds for bubble style [STYLE]`                            | 表示終了animationを設定する                               |
-| `animate this bubble [MOTION]`                                                                                 | Bubble全体のanimationを再生する                           |
-| `shake this bubble direction [DIRECTION] count [COUNT] ease [EASE]`                                            | Bubble surface全体を揺らす                                |
-| `explode this bubble relative scale [SCALE] count [COUNT] ease [EASE]`                                         | Bubble全体へ相対scaleのcycleを適用する                    |
-| `animate bubble shape to [VISUAL_STYLE] speed [SPEED] for [SECONDS] seconds`                                   | Bubble外形を遷移させる                                    |
-| `say [MESSAGE]`                                                                                                | 組み込み`say` styleのspeech本体＋tailを表示する           |
-| `think [MESSAGE]`                                                                                              | 組み込み`think` styleのthought本体＋round trailを表示する |
-| `show [MESSAGE] with bubble style [STYLE]`                                                                     | 選択styleが持つ本体＋tail/trailの組を表示する             |
-| `set this bubble animation mode [MODE]`                                                                        | `talking`／`awaiting-continue`／`idle`を選択する          |
-| `wait with this bubble until condition [CONDITION] or timeout after [TIMEOUT] seconds`                         | Runtime Expressionの条件成立または任意timeoutまで待つ     |
-| `wait and close this bubble using close policy [POLICY]`                                                       | policyをsnapshotし、成立を待ってBubbleを閉じる            |
-| `close this bubble`                                                                                            | 呼び出し元のBubbleと所有resourceを解放する                |
-| `Bubble version`                                                                                               | 実装versionを返す                                         |
+| ブロック                                                                                                       | 動作                                                                           |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `define bubble style [STYLE] using text style [TEXT_STYLE]`                                                    | Bubble styleを定義または置換する                                               |
+| `define bubble close policy [POLICY] trigger [TRIGGER] condition [CONDITION] timeout [TIMEOUT] seconds`        | 名前付きの終了条件を定義または置換する                                         |
+| `set bubble placement [PLACEMENT] for bubble style [STYLE]`                                                    | Actor相対方向・角度、または背景相対領域を設定する                              |
+| `set portrait base [ASSET] for bubble style [STYLE]`                                                           | portraitベースを設定する。空値でportrait全体を解除する                         |
+| `set portrait [PLACEMENT] offset x [X] y [Y] zoom [ZOOM] % corner radius [RADIUS] px for bubble style [STYLE]` | portraitの配置、局所変形、角丸を設定する                                       |
+| `set bubble distance [DISTANCE] for bubble style [STYLE]`                                                      | Actor boundsからtail先端までの距離を設定する                                   |
+| `set bubble visual style [VISUAL_STYLE] for bubble style [STYLE]`                                              | 不可分なSVG本体＋tail/trailの組を10種類から設定する                            |
+| `set bubble tail length [LENGTH] for bubble style [STYLE]`                                                     | 本体borderからtail先端までの基準長を設定する                                   |
+| `set bubble offset x [X] y [Y] scale [SCALE] % for bubble style [STYLE]`                                       | 本体offsetとBubble全体のscaleを設定する                                        |
+| `set blink frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                   | 目パチframeと間隔を設定する                                                    |
+| `set lip-sync frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                | 口パクframeと間隔を設定する                                                    |
+| `set continue frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                | `awaiting-continue`中のanimationを設定する                                     |
+| `set continue animation [MODE] period [SECONDS] seconds for bubble style [STYLE]`                              | 続きマークのフレームの切り替え方式（クロスフェード／ブリンク）と周期を設定する |
+| `set bubble reveal unit [UNIT] every [SECONDS] seconds layout [LAYOUT] for bubble style [STYLE]`               | CHARACTER／WORD／LINE／BLOCKの逐次表示を設定する                               |
+| `set bubble word delimiters [DELIMITERS] show [SHOW] for bubble style [STYLE]`                                 | WORDの区切り文字集合と表示可否を設定する                                       |
+| `set bubble reveal sound [ASSET] for bubble style [STYLE]`                                                     | 表示単位ごとの効果音を設定する                                                 |
+| `set bubble voice [ASSET] for bubble style [STYLE]`                                                            | 表示開始時のフルボイスを設定する                                               |
+| `finish [UNIT] with condition [CONDITION] or timeout after [TIMEOUT] seconds`                                  | 未表示単位を進めて条件成立またはtimeoutを待つ                                  |
+| `set bubble show animation [MOTION] for [SECONDS] seconds for bubble style [STYLE]`                            | 表示開始animationを設定する                                                    |
+| `set bubble hide animation [MOTION] for [SECONDS] seconds for bubble style [STYLE]`                            | 表示終了animationを設定する                                                    |
+| `animate this bubble [MOTION]`                                                                                 | Bubble全体のanimationを再生する                                                |
+| `shake this bubble direction [DIRECTION] count [COUNT] ease [EASE]`                                            | Bubble surface全体を揺らす                                                     |
+| `explode this bubble relative scale [SCALE] count [COUNT] ease [EASE]`                                         | Bubble全体へ相対scaleのcycleを適用する                                         |
+| `animate bubble shape to [VISUAL_STYLE] speed [SPEED] for [SECONDS] seconds`                                   | Bubble外形を遷移させる                                                         |
+| `say [MESSAGE]`                                                                                                | 組み込み`say` styleのspeech本体＋tailを表示する                                |
+| `think [MESSAGE]`                                                                                              | 組み込み`think` styleのthought本体＋round trailを表示する                      |
+| `show [MESSAGE] with bubble style [STYLE]`                                                                     | 選択styleが持つ本体＋tail/trailの組を表示する                                  |
+| `set this bubble animation mode [MODE]`                                                                        | `talking`／`awaiting-continue`／`idle`を選択する                               |
+| `wait with this bubble until condition [CONDITION] or timeout after [TIMEOUT] seconds`                         | Runtime Expressionの条件成立または任意timeoutまで待つ                          |
+| `wait and close this bubble using close policy [POLICY]`                                                       | policyをsnapshotし、成立を待ってBubbleを閉じる                                 |
+| `close this bubble`                                                                                            | 呼び出し元のBubbleと所有resourceを解放する                                     |
+| `Bubble version`                                                                                               | 実装versionを返す                                                              |
 
 Bubble close policyは制御フローの設定であり、見た目を表すBubble styleではありません。`condition`は時間制限なしで条件を待ち、`timeout`は正の秒数後に閉じ、`condition-or-timeout`は先に成立した方で閉じます。conditionは空にできず、有効なtimeoutは0より大きい値にします。
 

@@ -412,6 +412,10 @@ animate bubble shape to [WAVY] speed [1] for [0.5] seconds
 <td><code>awaiting-continue</code>中の「次へ」アニメーションを設定する</td>
 </tr>
 <tr>
+<td><code>set continue animation [MODE] period [SECONDS] seconds for bubble style [STYLE]</code></td>
+<td>続きマークのフレームの切り替え方式（クロスフェード／ブリンク）と周期を設定する</td>
+</tr>
+<tr>
 <td><code>set bubble reveal unit [UNIT] every [SECONDS] seconds layout [LAYOUT] for bubble style [STYLE]</code></td>
 <td>CHARACTER／WORD／LINE／BLOCKの逐次表示を設定する</td>
 </tr>
@@ -719,6 +723,14 @@ pnpm docs:check
         <a href="#block-setContinueFrames"
           ><code
             >set continue frames [ASSETS] every [SECONDS] seconds for bubble
+            style [STYLE]</code
+          ></a
+        >
+      </li>
+      <li>
+        <a href="#block-setContinueAnimation"
+          ><code
+            >set continue animation [MODE] period [SECONDS] seconds for bubble
             style [STYLE]</code
           ></a
         >
@@ -1472,6 +1484,59 @@ pnpm docs:check
             <th scope="row"><code>SECONDS</code></th>
             <td>NUMBER</td>
             <td><code>0.2</code></td>
+            <td></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>STYLE</code></th>
+            <td>STRING</td>
+            <td><code>dialogue</code></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+  <article id="block-setContinueAnimation" class="block-reference-entry">
+    <h3>
+      <code
+        >set continue animation [MODE] period [SECONDS] seconds for bubble style
+        [STYLE]</code
+      >
+    </h3>
+    <p>
+      Sets the full loop duration and crossfade or blink mode. Configure
+      continue frames first. Defaults to a two-second crossfade loop.
+    </p>
+    <p>
+      Block type: COMMAND. Opcode: <code>setContinueAnimation</code>.
+      <a href="#block-setContinueAnimation">Permanent link</a>
+    </p>
+    <div class="block-reference-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Argument</th>
+            <th>Type</th>
+            <th>Default value</th>
+            <th>Menu choices</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>MODE</code></th>
+            <td>STRING</td>
+            <td><code>crossfade</code></td>
+            <td>
+              <ul>
+                <li><code>crossfade</code></li>
+                <li><code>blink</code></li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><code>SECONDS</code></th>
+            <td>NUMBER</td>
+            <td><code>2</code></td>
             <td></td>
           </tr>
           <tr>
