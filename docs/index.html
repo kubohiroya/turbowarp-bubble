@@ -412,6 +412,10 @@ animate bubble shape to [WAVY] speed [1] for [0.5] seconds
 <td>Set the animation shown during <code>awaiting-continue</code></td>
 </tr>
 <tr>
+<td><code>set continue animation [MODE] period [SECONDS] seconds for bubble style [STYLE]</code></td>
+<td>Select crossfade or blink and the loop period for the continue frames</td>
+</tr>
+<tr>
 <td><code>set bubble reveal unit [UNIT] every [SECONDS] seconds layout [LAYOUT] for bubble style [STYLE]</code></td>
 <td>Configure CHARACTER/WORD/LINE/BLOCK sequential reveal</td>
 </tr>
@@ -568,6 +572,17 @@ animate bubble shape to [WAVY] speed [1] for [0.5] seconds
 pnpm docs:check
 </code></pre>
 <p><code>docs:check</code> verifies SVG viewBoxes, production-renderer and <code>wrapText</code> markers, every visual style, the GIF dimensions/frame count/loop setting, references to all images and 16 blocks in both language manuals, and that the generated GitHub Pages HTML is current.</p>
+<h3>Continue indicator period and transition</h3>
+<p><code>periodSeconds</code> in <code>continueIndicator</code> is the number of seconds for one full loop through all frames. With two frames, ▼ and ▽, the default <code>2</code> means &quot;▼ → ▽ → ▼&quot; in two seconds. <code>mode</code> is <code>crossfade</code> (default) or <code>blink</code>. Crossfade overlays the two images and changes their opacity continuously.</p>
+<pre><code class="language-js">continueIndicator: {
+  frames: [&quot;Next1&quot;, &quot;Next2&quot;],
+  periodSeconds: 2,
+  mode: &quot;crossfade&quot;,
+}
+</code></pre>
+<p>If both <code>periodSeconds</code> and the legacy <code>frameIntervalSeconds</code> are omitted, the period is two seconds. <code>frameIntervalSeconds</code> is still available and means the display time of one frame. When both are given, <code>periodSeconds</code> takes precedence. A period or interval must be a finite number greater than zero.</p>
+<p>In blocks, first set the images with <code>set continue frames</code>, then choose &quot;Crossfade&quot; or &quot;Blink&quot; and the period with <code>set continue animation</code>. The image block&#39;s default interval is one second (a two-frame loop takes two seconds), and the animation block&#39;s default period is two seconds. Running <code>set continue animation</code> before <code>set continue frames</code> raises an error.</p>
+<p>The SVG overlay and Scratch Render support crossfade. A custom <code>BubbleSurface</code> can support it by implementing <code>targets.continueIndicatorNext</code> and <code>setContinueIndicatorMix(progress)</code>. A custom surface without them falls back to blinking at the specified period. Timers and images are released when the bubble stops or closes.</p>
   </main>
   <footer class="site-footer">Source code is available under MPL-2.0.</footer>
 <style id="block-reference-style">
@@ -708,6 +723,14 @@ pnpm docs:check
         <a href="#block-setContinueFrames"
           ><code
             >set continue frames [ASSETS] every [SECONDS] seconds for bubble
+            style [STYLE]</code
+          ></a
+        >
+      </li>
+      <li>
+        <a href="#block-setContinueAnimation"
+          ><code
+            >set continue animation [MODE] period [SECONDS] seconds for bubble
             style [STYLE]</code
           ></a
         >
@@ -1461,6 +1484,59 @@ pnpm docs:check
             <th scope="row"><code>SECONDS</code></th>
             <td>NUMBER</td>
             <td><code>0.2</code></td>
+            <td></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>STYLE</code></th>
+            <td>STRING</td>
+            <td><code>dialogue</code></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+  <article id="block-setContinueAnimation" class="block-reference-entry">
+    <h3>
+      <code
+        >set continue animation [MODE] period [SECONDS] seconds for bubble style
+        [STYLE]</code
+      >
+    </h3>
+    <p>
+      Sets the full loop duration and crossfade or blink mode. Configure
+      continue frames first. Defaults to a two-second crossfade loop.
+    </p>
+    <p>
+      Block type: COMMAND. Opcode: <code>setContinueAnimation</code>.
+      <a href="#block-setContinueAnimation">Permanent link</a>
+    </p>
+    <div class="block-reference-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Argument</th>
+            <th>Type</th>
+            <th>Default value</th>
+            <th>Menu choices</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>MODE</code></th>
+            <td>STRING</td>
+            <td><code>crossfade</code></td>
+            <td>
+              <ul>
+                <li><code>crossfade</code></li>
+                <li><code>blink</code></li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><code>SECONDS</code></th>
+            <td>NUMBER</td>
+            <td><code>2</code></td>
             <td></td>
           </tr>
           <tr>

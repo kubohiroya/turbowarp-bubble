@@ -375,39 +375,40 @@ Bubble owns a display for each calling sprite, clone, or Stage. With the default
 
 #### Available blocks
 
-| Block                                                                                                          | Behavior                                                             |
-| -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `define bubble style [STYLE] using text style [TEXT_STYLE]`                                                    | Defines or replaces a Bubble style                                   |
-| `define bubble close policy [POLICY] trigger [TRIGGER] condition [CONDITION] timeout [TIMEOUT] seconds`        | Defines or replaces a named closing condition                        |
-| `set bubble placement [PLACEMENT] for bubble style [STYLE]`                                                    | Sets an Actor-relative direction/angle or background-relative region |
-| `set portrait base [ASSET] for bubble style [STYLE]`                                                           | Sets the portrait base; an empty value removes the entire portrait   |
-| `set portrait [PLACEMENT] offset x [X] y [Y] zoom [ZOOM] % corner radius [RADIUS] px for bubble style [STYLE]` | Sets portrait placement, local transform, and rounded corners        |
-| `set bubble distance [DISTANCE] for bubble style [STYLE]`                                                      | Sets the distance from Actor bounds to the tail tip                  |
-| `set bubble visual style [VISUAL_STYLE] for bubble style [STYLE]`                                              | Selects one of ten inseparable SVG body + tail/trail pairs           |
-| `set bubble tail length [LENGTH] for bubble style [STYLE]`                                                     | Sets the nominal length from the body border to the tail tip         |
-| `set bubble offset x [X] y [Y] scale [SCALE] % for bubble style [STYLE]`                                       | Sets the body offset and whole-Bubble scale                          |
-| `set blink frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                   | Sets blink frames and interval                                       |
-| `set lip-sync frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                | Sets lip-sync frames and interval                                    |
-| `set continue frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                | Sets the animation shown in `awaiting-continue`                      |
-| `set bubble reveal unit [UNIT] every [SECONDS] seconds layout [LAYOUT] for bubble style [STYLE]`               | Configures CHARACTER/WORD/LINE/BLOCK progressive reveal              |
-| `set bubble word delimiters [DELIMITERS] show [SHOW] for bubble style [STYLE]`                                 | Configures WORD delimiters and their visibility                      |
-| `set bubble reveal sound [ASSET] for bubble style [STYLE]`                                                     | Sets the per-unit reveal sound                                       |
-| `set bubble voice [ASSET] for bubble style [STYLE]`                                                            | Sets full voice played when display starts                           |
-| `finish [UNIT] with condition [CONDITION] or timeout after [TIMEOUT] seconds`                                  | Reveals remaining units and waits for a condition or timeout         |
-| `set bubble show animation [MOTION] for [SECONDS] seconds for bubble style [STYLE]`                            | Configures the show animation                                        |
-| `set bubble hide animation [MOTION] for [SECONDS] seconds for bubble style [STYLE]`                            | Configures the hide animation                                        |
-| `animate this bubble [MOTION]`                                                                                 | Plays a whole-Bubble animation                                       |
-| `shake this bubble direction [DIRECTION] count [COUNT] ease [EASE]`                                            | Shakes the complete Bubble surface                                   |
-| `explode this bubble relative scale [SCALE] count [COUNT] ease [EASE]`                                         | Applies relative-scale cycles to the Bubble                          |
-| `animate bubble shape to [VISUAL_STYLE] speed [SPEED] for [SECONDS] seconds`                                   | Transitions the Bubble outline                                       |
-| `say [MESSAGE]`                                                                                                | Uses built-in style `say`: speech body and speech tail               |
-| `think [MESSAGE]`                                                                                              | Uses built-in style `think`: thought body and round trail            |
-| `show [MESSAGE] with bubble style [STYLE]`                                                                     | Shows the body and tail/trail pair owned by the selected style       |
-| `set this bubble animation mode [MODE]`                                                                        | Selects `talking`, `awaiting-continue`, or `idle`                    |
-| `wait with this bubble until condition [CONDITION] or timeout after [TIMEOUT] seconds`                         | Waits for a Runtime Expression condition or optional timeout         |
-| `wait and close this bubble using close policy [POLICY]`                                                       | Snapshots a policy, waits for it, and closes the Bubble              |
-| `close this bubble`                                                                                            | Releases this target's Bubble and owned resources                    |
-| `Bubble version`                                                                                               | Returns the implementation version                                   |
+| Block                                                                                                          | Behavior                                                               |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `define bubble style [STYLE] using text style [TEXT_STYLE]`                                                    | Defines or replaces a Bubble style                                     |
+| `define bubble close policy [POLICY] trigger [TRIGGER] condition [CONDITION] timeout [TIMEOUT] seconds`        | Defines or replaces a named closing condition                          |
+| `set bubble placement [PLACEMENT] for bubble style [STYLE]`                                                    | Sets an Actor-relative direction/angle or background-relative region   |
+| `set portrait base [ASSET] for bubble style [STYLE]`                                                           | Sets the portrait base; an empty value removes the entire portrait     |
+| `set portrait [PLACEMENT] offset x [X] y [Y] zoom [ZOOM] % corner radius [RADIUS] px for bubble style [STYLE]` | Sets portrait placement, local transform, and rounded corners          |
+| `set bubble distance [DISTANCE] for bubble style [STYLE]`                                                      | Sets the distance from Actor bounds to the tail tip                    |
+| `set bubble visual style [VISUAL_STYLE] for bubble style [STYLE]`                                              | Selects one of ten inseparable SVG body + tail/trail pairs             |
+| `set bubble tail length [LENGTH] for bubble style [STYLE]`                                                     | Sets the nominal length from the body border to the tail tip           |
+| `set bubble offset x [X] y [Y] scale [SCALE] % for bubble style [STYLE]`                                       | Sets the body offset and whole-Bubble scale                            |
+| `set blink frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                   | Sets blink frames and interval                                         |
+| `set lip-sync frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                | Sets lip-sync frames and interval                                      |
+| `set continue frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                | Sets the animation shown in `awaiting-continue`                        |
+| `set continue animation [MODE] period [SECONDS] seconds for bubble style [STYLE]`                              | Selects crossfade or blink and the loop period for the continue frames |
+| `set bubble reveal unit [UNIT] every [SECONDS] seconds layout [LAYOUT] for bubble style [STYLE]`               | Configures CHARACTER/WORD/LINE/BLOCK progressive reveal                |
+| `set bubble word delimiters [DELIMITERS] show [SHOW] for bubble style [STYLE]`                                 | Configures WORD delimiters and their visibility                        |
+| `set bubble reveal sound [ASSET] for bubble style [STYLE]`                                                     | Sets the per-unit reveal sound                                         |
+| `set bubble voice [ASSET] for bubble style [STYLE]`                                                            | Sets full voice played when display starts                             |
+| `finish [UNIT] with condition [CONDITION] or timeout after [TIMEOUT] seconds`                                  | Reveals remaining units and waits for a condition or timeout           |
+| `set bubble show animation [MOTION] for [SECONDS] seconds for bubble style [STYLE]`                            | Configures the show animation                                          |
+| `set bubble hide animation [MOTION] for [SECONDS] seconds for bubble style [STYLE]`                            | Configures the hide animation                                          |
+| `animate this bubble [MOTION]`                                                                                 | Plays a whole-Bubble animation                                         |
+| `shake this bubble direction [DIRECTION] count [COUNT] ease [EASE]`                                            | Shakes the complete Bubble surface                                     |
+| `explode this bubble relative scale [SCALE] count [COUNT] ease [EASE]`                                         | Applies relative-scale cycles to the Bubble                            |
+| `animate bubble shape to [VISUAL_STYLE] speed [SPEED] for [SECONDS] seconds`                                   | Transitions the Bubble outline                                         |
+| `say [MESSAGE]`                                                                                                | Uses built-in style `say`: speech body and speech tail                 |
+| `think [MESSAGE]`                                                                                              | Uses built-in style `think`: thought body and round trail              |
+| `show [MESSAGE] with bubble style [STYLE]`                                                                     | Shows the body and tail/trail pair owned by the selected style         |
+| `set this bubble animation mode [MODE]`                                                                        | Selects `talking`, `awaiting-continue`, or `idle`                      |
+| `wait with this bubble until condition [CONDITION] or timeout after [TIMEOUT] seconds`                         | Waits for a Runtime Expression condition or optional timeout           |
+| `wait and close this bubble using close policy [POLICY]`                                                       | Snapshots a policy, waits for it, and closes the Bubble                |
+| `close this bubble`                                                                                            | Releases this target's Bubble and owned resources                      |
+| `Bubble version`                                                                                               | Returns the implementation version                                     |
 
 A Bubble close policy is control-flow configuration, not a visual Bubble style. `condition` waits without a time limit, `timeout` closes after a positive number of seconds, and `condition-or-timeout` closes when either trigger happens first. A condition must be non-empty, and an enabled timeout must be greater than zero.
 
@@ -763,3 +764,21 @@ pnpm check
 The optional GUI capability is enabled only by the startup flags `blockEditorDialogs=1&blockEditorFixedInputs=1` (default OFF). See the [block reference and editing rules](docs/index.html#fixed-input-editing). Canonical property Schemas live in `schemas/block-editor-fixed-inputs.schema.json`; unchanged raw values and reporter inputs are retained. The common editor is a development/type dependency resolved to npm version `@kubohiroya/turbowarp-extension-data-editor@0.5.0` in the lockfile; no common runtime import is added to the extension or composition API.
 
 Run `BLOCK_EDITOR_GUI_ROOT=/absolute/path/to/scratch-gui pnpm test:fixed-inputs:native` after building for the explicit native Blockly/VM transaction checks. This command requires the real GUI vendor dependencies and fails rather than skips if they are unavailable. It is separate from `pnpm test` and from published Pages verification.
+
+### Continue indicator period and transition
+
+`periodSeconds` in `continueIndicator` is the number of seconds for one full loop through all frames. With two frames, ▼ and ▽, the default `2` means "▼ → ▽ → ▼" in two seconds. `mode` is `crossfade` (default) or `blink`. Crossfade overlays the two images and changes their opacity continuously.
+
+```js
+continueIndicator: {
+  frames: ["Next1", "Next2"],
+  periodSeconds: 2,
+  mode: "crossfade",
+}
+```
+
+If both `periodSeconds` and the legacy `frameIntervalSeconds` are omitted, the period is two seconds. `frameIntervalSeconds` is still available and means the display time of one frame. When both are given, `periodSeconds` takes precedence. A period or interval must be a finite number greater than zero.
+
+In blocks, first set the images with `set continue frames`, then choose "Crossfade" or "Blink" and the period with `set continue animation`. The image block's default interval is one second (a two-frame loop takes two seconds), and the animation block's default period is two seconds. Running `set continue animation` before `set continue frames` raises an error.
+
+The SVG overlay and Scratch Render support crossfade. A custom `BubbleSurface` can support it by implementing `targets.continueIndicatorNext` and `setContinueIndicatorMix(progress)`. A custom surface without them falls back to blinking at the specified period. Timers and images are released when the bubble stops or closes.

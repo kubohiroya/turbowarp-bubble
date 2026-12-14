@@ -302,6 +302,7 @@ When a clone stops or is deleted, its timers, overlay DOM, and image leases are 
 | `set blink frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                   | Set blink overlays and interval                                         |
 | `set lip-sync frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                | Set lip-sync overlays and interval                                      |
 | `set continue frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]`                                | Set the animation shown during `awaiting-continue`                      |
+| `set continue animation [MODE] period [SECONDS] seconds for bubble style [STYLE]`                              | Select crossfade or blink and the loop period for the continue frames   |
 | `set bubble reveal unit [UNIT] every [SECONDS] seconds layout [LAYOUT] for bubble style [STYLE]`               | Configure CHARACTER/WORD/LINE/BLOCK sequential reveal                   |
 | `set bubble word delimiters [DELIMITERS] show [SHOW] for bubble style [STYLE]`                                 | Configure WORD delimiters and visibility                                |
 | `set bubble reveal sound [ASSET] for bubble style [STYLE]`                                                     | Set the per-unit reveal sound                                           |
@@ -367,3 +368,21 @@ pnpm docs:check
 ```
 
 `docs:check` verifies SVG viewBoxes, production-renderer and `wrapText` markers, every visual style, the GIF dimensions/frame count/loop setting, references to all images and 16 blocks in both language manuals, and that the generated GitHub Pages HTML is current.
+
+### Continue indicator period and transition
+
+`periodSeconds` in `continueIndicator` is the number of seconds for one full loop through all frames. With two frames, ▼ and ▽, the default `2` means "▼ → ▽ → ▼" in two seconds. `mode` is `crossfade` (default) or `blink`. Crossfade overlays the two images and changes their opacity continuously.
+
+```js
+continueIndicator: {
+  frames: ["Next1", "Next2"],
+  periodSeconds: 2,
+  mode: "crossfade",
+}
+```
+
+If both `periodSeconds` and the legacy `frameIntervalSeconds` are omitted, the period is two seconds. `frameIntervalSeconds` is still available and means the display time of one frame. When both are given, `periodSeconds` takes precedence. A period or interval must be a finite number greater than zero.
+
+In blocks, first set the images with `set continue frames`, then choose "Crossfade" or "Blink" and the period with `set continue animation`. The image block's default interval is one second (a two-frame loop takes two seconds), and the animation block's default period is two seconds. Running `set continue animation` before `set continue frames` raises an error.
+
+The SVG overlay and Scratch Render support crossfade. A custom `BubbleSurface` can support it by implementing `targets.continueIndicatorNext` and `setContinueIndicatorMix(progress)`. A custom surface without them falls back to blinking at the specified period. Timers and images are released when the bubble stops or closes.
