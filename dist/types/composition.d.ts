@@ -76,6 +76,10 @@ export interface BubbleStyleInput {
     readonly tailLength?: number;
     readonly offset?: BubbleOffsetInput;
     readonly visualStyle?: BubbleVisualStyle;
+    /** Body fill colour; the default is the light yellow of the canonical bubble. */
+    readonly fillColor?: string;
+    /** Body outline colour. */
+    readonly borderColor?: string;
     readonly portrait?: BubblePortraitInput;
     readonly continueIndicator?: BubbleContinueIndicatorInput;
     readonly reveal?: BubbleRevealInput;
@@ -108,6 +112,8 @@ export interface BubbleStyle {
     readonly tailLength: number;
     readonly offset: BubbleOffset;
     readonly visualStyle: BubbleVisualStyle;
+    readonly fillColor?: string;
+    readonly borderColor?: string;
     readonly portrait?: BubblePortrait;
     readonly continueIndicator?: BubbleContinueIndicator;
     readonly reveal?: NormalizedBubbleReveal;

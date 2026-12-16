@@ -161,6 +161,64 @@ function speechTailTip(harness: ReturnType<typeof createHarness>) {
   };
 }
 
+describe("Bubble style colours", () => {
+  it("paints each speaker's body with the fill and border of its style", async () => {
+    const harness = createHarness();
+    const composition = createTurboWarpBubbleComposition(harness.runtime, {
+      document: harness.window.document as unknown as Document,
+      svgOverlayTextCapability: harness.textCapability,
+    });
+    composition.defineStyle({
+      name: "blue",
+      textStyle: "body",
+      visualStyle: "NORMAL",
+      fillColor: "#dbeeff",
+      borderColor: "#3f6d9e",
+    });
+    composition.defineStyle({
+      name: "plain",
+      textStyle: "body",
+      visualStyle: "NORMAL",
+    });
+    const blue = await composition.show({
+      actor: actor("blue", -100, -40),
+      actorKey: "blue",
+      kind: "say",
+      styleName: "blue",
+      text: "Hello",
+    });
+    const plain = await composition.show({
+      actor: actor("plain", 100, -40),
+      actorKey: "plain",
+      kind: "say",
+      styleName: "plain",
+      text: "Hi",
+    });
+    const fills = [
+      ...harness.window.document.querySelectorAll(
+        '[data-bubble-layer="body"] path',
+      ),
+    ].map((path) => [path.getAttribute("fill"), path.getAttribute("stroke")]);
+    expect(fills).toContainEqual(["#dbeeff", "#3f6d9e"]);
+    expect(fills).toContainEqual(["#fff4cc", "#6f5b45"]);
+    await blue.close();
+    await plain.close();
+  });
+
+  it("rejects colours that could escape the SVG attribute", () => {
+    const harness = createHarness();
+    const composition = createTurboWarpBubbleComposition(harness.runtime, {
+      document: harness.window.document as unknown as Document,
+      svgOverlayTextCapability: harness.textCapability,
+    });
+    for (const fillColor of ['red" onload="x', "url(#x)", ""]) {
+      expect(() =>
+        composition.defineStyle({ name: "bad", textStyle: "body", fillColor }),
+      ).toThrow(/fillColor must be a CSS colour/);
+    }
+  });
+});
+
 describe("custom Bubble stage bounds", () => {
   it("recomputes the aim and clearance when a fenced speaker moves or changes costume bounds", async () => {
     const harness = createHarness();

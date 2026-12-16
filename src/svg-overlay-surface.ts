@@ -1550,6 +1550,8 @@ export function createSvgOverlaySurface(
       tailTarget,
       tailLength: currentStyle.tailLength,
       visualStyle: currentStyle.visualStyle,
+      fillColor: currentStyle.fillColor,
+      borderColor: currentStyle.borderColor,
     });
     if (nextBodySignature !== bodySignature) {
       replaceBodyFromCanonicalSvg(
@@ -1564,6 +1566,12 @@ export function createSvgOverlaySurface(
           tailLength: currentStyle.tailLength,
           offset: bodyOffset,
           title: `${currentStyle.name} Bubble body`,
+          ...(currentStyle.fillColor === undefined
+            ? {}
+            : { fillColor: currentStyle.fillColor }),
+          ...(currentStyle.borderColor === undefined
+            ? {}
+            : { borderColor: currentStyle.borderColor }),
           ...(shapeTransition === undefined ? {} : { shapeTransition }),
         }),
         document,

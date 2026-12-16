@@ -9660,6 +9660,8 @@ var scratchDefaultOptionalStyleKeys = Object.freeze([
   "tailLength",
   "offset",
   "visualStyle",
+  "fillColor",
+  "borderColor",
   "portrait",
   "continueIndicator",
   "reveal",
@@ -9977,6 +9979,11 @@ function normalizeAudio(value) {
   }
   return Object.freeze(result);
 }
+/** Colours are written into SVG attributes, so only plain CSS colour tokens are accepted. */
+function requireBubbleColor(value, label) {
+  if (typeof value !== "string" || !/^(?:#[0-9a-f]{3,8}|[a-z]+|(?:rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/iu.test(value.trim()) || /^url$/iu.test(value.trim())) throw new BubbleCompositionError("BUBBLE-COMPOSITION-001", `${label} must be a CSS colour such as #dbeeff or rgb(219, 238, 255).`);
+  return value.trim();
+}
 function normalizeStyle(value) {
   if (!isRecord$5(value)) throw new BubbleCompositionError("BUBBLE-COMPOSITION-001", "Bubble style must be an object.");
   requireExactKeys$1(value, ["name", "textStyle"], [
@@ -9987,6 +9994,8 @@ function normalizeStyle(value) {
     "tailLength",
     "offset",
     "visualStyle",
+    "fillColor",
+    "borderColor",
     "portrait",
     "continueIndicator",
     "reveal",
@@ -10029,6 +10038,8 @@ function normalizeStyle(value) {
     maxWidth = value.maxWidth;
   }
   const textLocale = value.textLocale === void 0 ? void 0 : requireName$1(value.textLocale, "Bubble style text locale");
+  const fillColor = value.fillColor === void 0 ? void 0 : requireBubbleColor(value.fillColor, "Bubble style fillColor");
+  const borderColor = value.borderColor === void 0 ? void 0 : requireBubbleColor(value.borderColor, "Bubble style borderColor");
   const layoutProfile = bubbleLayoutProfileForStyleInput(value);
   return Object.freeze({
     name: requireName$1(value.name, "Bubble style name"),
@@ -10041,6 +10052,8 @@ function normalizeStyle(value) {
     tailLength,
     offset,
     visualStyle,
+    ...fillColor === void 0 ? {} : { fillColor },
+    ...borderColor === void 0 ? {} : { borderColor },
     ...portrait === void 0 ? {} : { portrait },
     ...continueIndicator === void 0 ? {} : { continueIndicator },
     ...reveal === void 0 ? {} : { reveal },
@@ -13097,7 +13110,9 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
       tailDirection,
       tailTarget,
       tailLength: currentStyle.tailLength,
-      visualStyle: currentStyle.visualStyle
+      visualStyle: currentStyle.visualStyle,
+      fillColor: currentStyle.fillColor,
+      borderColor: currentStyle.borderColor
     });
     if (nextBodySignature !== bodySignature) {
       replaceBodyFromCanonicalSvg(bodyGroup, renderBubbleSvg({
@@ -13110,6 +13125,8 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
         tailLength: currentStyle.tailLength,
         offset: bodyOffset,
         title: `${currentStyle.name} Bubble body`,
+        ...currentStyle.fillColor === void 0 ? {} : { fillColor: currentStyle.fillColor },
+        ...currentStyle.borderColor === void 0 ? {} : { borderColor: currentStyle.borderColor },
         ...shapeTransition === void 0 ? {} : { shapeTransition }
       }), document);
       bodySignature = nextBodySignature;
@@ -13806,6 +13823,8 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
         viewportExtraX,
         viewportExtraY,
         visualStyle: currentStyle.visualStyle,
+        fillColor: currentStyle.fillColor,
+        borderColor: currentStyle.borderColor,
         shapeTransition
       });
       if (nextBodySkinSignature !== cachedBodySkinSignature) {
@@ -13819,6 +13838,8 @@ function createSurface(runtime, actor, actorKey, kind, style, scheduler) {
           tailLength: currentStyle.tailLength,
           offset: bodyOffset,
           title: `${currentStyle.name} Bubble body`,
+          ...currentStyle.fillColor === void 0 ? {} : { fillColor: currentStyle.fillColor },
+          ...currentStyle.borderColor === void 0 ? {} : { borderColor: currentStyle.borderColor },
           ...shapeTransition === void 0 ? {} : { shapeTransition }
         }), baseBubbleWidth, baseBubbleHeight, viewportExtraX, viewportExtraY);
         const nextSkinId = renderer.createSVGSkin(expanded);
@@ -14306,7 +14327,7 @@ var builtInBubbleStyles = Object.freeze([Object.freeze({
   textStyle: "default"
 })]);
 var EXTENSION_DOCS_URI = "https://kubohiroya.github.io/turbowarp-bubble/";
-var EXTENSION_VERSION = "0.24.0";
+var EXTENSION_VERSION = "0.25.0";
 var BLOCK_ICON_URI = extensionConfig$1.blockIconURI;
 function extensionError(message) {
   const error = /* @__PURE__ */ new Error(`[Bubble] ${message}`);

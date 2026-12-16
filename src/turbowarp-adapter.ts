@@ -1060,6 +1060,8 @@ function createSurface(
         viewportExtraX,
         viewportExtraY,
         visualStyle: currentStyle.visualStyle,
+        fillColor: currentStyle.fillColor,
+        borderColor: currentStyle.borderColor,
         shapeTransition,
       });
       if (nextBodySkinSignature !== cachedBodySkinSignature) {
@@ -1073,6 +1075,12 @@ function createSurface(
           tailLength: currentStyle.tailLength,
           offset: bodyOffset,
           title: `${currentStyle.name} Bubble body`,
+          ...(currentStyle.fillColor === undefined
+            ? {}
+            : { fillColor: currentStyle.fillColor }),
+          ...(currentStyle.borderColor === undefined
+            ? {}
+            : { borderColor: currentStyle.borderColor }),
           ...(shapeTransition === undefined ? {} : { shapeTransition }),
         });
         const expanded = expandSvgViewport(

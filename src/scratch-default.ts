@@ -21,6 +21,8 @@ const scratchDefaultOptionalStyleKeys = Object.freeze([
   "tailLength",
   "offset",
   "visualStyle",
+  "fillColor",
+  "borderColor",
   "portrait",
   "continueIndicator",
   "reveal",

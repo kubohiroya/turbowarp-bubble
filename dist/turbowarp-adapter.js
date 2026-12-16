@@ -497,9 +497,9 @@ function H(e) {
 function U(e) {
 	return String(Math.round(e * 1e3) / 1e3);
 }
-var te = l.blocks, ne = l.menus, W = "https://kubohiroya.github.io/turbowarp-svg-text/", re = "default", ie = 100, ae = 50, oe = 1, se = 1, ce = 1e3, le = 10, ue = 100, de = 0, G = 100, fe = d.blockIconURI, pe = class {
+var te = l.blocks, ne = l.menus, re = "https://kubohiroya.github.io/turbowarp-svg-text/", ie = "default", ae = 100, oe = 50, se = 1, ce = 1, le = 1e3, ue = 10, de = 100, fe = 0, W = 100, pe = d.blockIconURI, me = class {
 	constructor(e = Scratch.vm?.runtime, t = {}) {
-		if (this.styles = /* @__PURE__ */ new Map([[re, j]]), this.textActors = /* @__PURE__ */ new Map(), !e) throw Error("SVG Text requires the TurboWarp VM.");
+		if (this.styles = /* @__PURE__ */ new Map([[ie, j]]), this.textActors = /* @__PURE__ */ new Map(), !e) throw Error("SVG Text requires the TurboWarp VM.");
 		this.runtime = e, this.castToString = t.castToString ?? Scratch.Cast.toString, (t.listenForRuntimeEvents ?? !0) && this.runtime.on("STAGE_SIZE_CHANGED", () => {
 			this.restyleTextActors();
 		});
@@ -508,8 +508,8 @@ var te = l.blocks, ne = l.menus, W = "https://kubohiroya.github.io/turbowarp-svg
 		return this.fixedEditorsDispose ??= S(Scratch, this.runtime), {
 			id: d.id,
 			name: Scratch.translate(l.extensionName),
-			docsURI: W,
-			blockIconURI: fe,
+			docsURI: re,
+			blockIconURI: pe,
 			color1: "#9966ff",
 			blocks: te.map((e) => this.toScratchBlock(e)),
 			menus: ne
@@ -548,7 +548,7 @@ var te = l.blocks, ne = l.menus, W = "https://kubohiroya.github.io/turbowarp-svg
 				if (typeof e != "object" || !e || typeof e.styleName != "string") throw TypeError("SVG Text rich layout capability input is invalid.");
 				this.requireLayoutNativeSize(e.nativeSize);
 				let t = this.resolveStyle(e.styleName);
-				return Le(/* @__PURE__ */ new Map([[e.styleName, t.definition]]), e);
+				return Re(/* @__PURE__ */ new Map([[e.styleName, t.definition]]), e);
 			}
 		}), this.layoutCapabilityValue;
 	}
@@ -577,22 +577,22 @@ var te = l.blocks, ne = l.menus, W = "https://kubohiroya.github.io/turbowarp-svg
 		};
 	}
 	normalizeStyleName(e) {
-		return this.castToString(e).trim() || re;
+		return this.castToString(e).trim() || ie;
 	}
 	normalizeFontPercent(e) {
-		if (typeof e == "string" && e.trim() === "") return ie;
-		let t = Number(e);
-		return Number.isFinite(t) ? Math.min(ce, Math.max(se, t)) : ie;
-	}
-	normalizeRubyFontPercent(e) {
 		if (typeof e == "string" && e.trim() === "") return ae;
 		let t = Number(e);
-		return Number.isFinite(t) ? Math.min(ue, Math.max(le, t)) : ae;
+		return Number.isFinite(t) ? Math.min(le, Math.max(ce, t)) : ae;
 	}
-	normalizeRubyGap(e) {
+	normalizeRubyFontPercent(e) {
 		if (typeof e == "string" && e.trim() === "") return oe;
 		let t = Number(e);
-		return Number.isFinite(t) ? Math.min(G, Math.max(de, t)) : oe;
+		return Number.isFinite(t) ? Math.min(de, Math.max(ue, t)) : oe;
+	}
+	normalizeRubyGap(e) {
+		if (typeof e == "string" && e.trim() === "") return se;
+		let t = Number(e);
+		return Number.isFinite(t) ? Math.min(W, Math.max(fe, t)) : se;
 	}
 	normalizeMessage(e) {
 		return this.castToString(e).replace(/\\r\\n|\\n|\\r/gu, "\n");
@@ -643,31 +643,31 @@ var te = l.blocks, ne = l.menus, W = "https://kubohiroya.github.io/turbowarp-svg
 			definition: n,
 			styleName: t
 		} : {
-			definition: this.styles.get(re) ?? j,
-			styleName: re
+			definition: this.styles.get(ie) ?? j,
+			styleName: ie
 		};
 	}
 	restyleTextActors(e) {
 		for (let [t, n] of [...this.textActors]) (e === void 0 || n.styleName === e) && this.applyTextActor(t, n.content, this.resolveStyle(n.styleName));
 	}
-}, me = "default", he = 1e5, ge = 1e3, _e = 1024, ve = 1e4, ye = 1e5, be = 256, xe = 512;
-function K(e) {
+}, he = "default", ge = 1e5, _e = 1e3, ve = 1024, ye = 1e4, be = 1e5, xe = 256, Se = 512;
+function G(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function q(e, t) {
+function K(e, t) {
 	let n = Error(t);
 	return Object.defineProperty(n, "code", { value: e }), n;
 }
-function Se(e, t, n, r) {
+function Ce(e, t, n, r) {
 	let i = /* @__PURE__ */ new Set([...t, ...n]);
-	if (t.some((t) => !Object.prototype.hasOwnProperty.call(e, t)) || Object.keys(e).some((e) => !i.has(e))) throw q("SVG-TEXT-COMPOSITION-001", `${r} has missing or unknown properties.`);
+	if (t.some((t) => !Object.prototype.hasOwnProperty.call(e, t)) || Object.keys(e).some((e) => !i.has(e))) throw K("SVG-TEXT-COMPOSITION-001", `${r} has missing or unknown properties.`);
 }
-function Ce(e, t) {
-	if (typeof e != "string" || e.trim().length === 0) throw q("SVG-TEXT-COMPOSITION-001", `${t} must be a non-empty string.`);
+function we(e, t) {
+	if (typeof e != "string" || e.trim().length === 0) throw K("SVG-TEXT-COMPOSITION-001", `${t} must be a non-empty string.`);
 	return e.trim();
 }
-function we(e) {
-	if (!K(e) || !K(e.renderer)) throw TypeError("SVG Text composition runtime must provide a renderer.");
+function Te(e) {
+	if (!G(e) || !G(e.renderer)) throw TypeError("SVG Text composition runtime must provide a renderer.");
 	let t = e.renderer, n = [
 		"createSVGSkin",
 		"destroySkin",
@@ -677,16 +677,16 @@ function we(e) {
 	if (e.requestRedraw !== void 0 && typeof e.requestRedraw != "function") throw TypeError("SVG Text composition requestRedraw must be a function.");
 	return e;
 }
-function Te(e) {
-	if (!K(e) || typeof e.drawableID != "number" || !Number.isInteger(e.drawableID) || e.drawableID < 0) throw q("SVG-TEXT-COMPOSITION-002", "SVG Text target must provide a non-negative integer drawableID.");
+function Ee(e) {
+	if (!G(e) || typeof e.drawableID != "number" || !Number.isInteger(e.drawableID) || e.drawableID < 0) throw K("SVG-TEXT-COMPOSITION-002", "SVG Text target must provide a non-negative integer drawableID.");
 	return e;
 }
-function Ee(e, t) {
-	if (e !== void 0 && (typeof e != "string" || e.length === 0)) throw q("SVG-TEXT-COMPOSITION-001", `${t} must be a non-empty string when provided.`);
+function De(e, t) {
+	if (e !== void 0 && (typeof e != "string" || e.length === 0)) throw K("SVG-TEXT-COMPOSITION-001", `${t} must be a non-empty string when provided.`);
 }
-function De(e) {
-	if (!K(e)) throw q("SVG-TEXT-COMPOSITION-001", "SVG Text style must be an object.");
-	Se(e, ["name"], [
+function Oe(e) {
+	if (!G(e)) throw K("SVG-TEXT-COMPOSITION-001", "SVG Text style must be an object.");
+	Ce(e, ["name"], [
 		"alignment",
 		"backgroundColor",
 		"font",
@@ -695,17 +695,17 @@ function De(e) {
 		"rubyGap",
 		"textColor"
 	], "SVG Text style");
-	let t = Ce(e.name, "SVG Text style name");
-	if (e.alignment !== void 0 && e.alignment !== "left" && e.alignment !== "center" && e.alignment !== "right") throw q("SVG-TEXT-COMPOSITION-001", "SVG Text alignment is invalid.");
-	if (Ee(e.backgroundColor, "SVG Text backgroundColor"), Ee(e.font, "SVG Text font"), Ee(e.textColor, "SVG Text textColor"), e.fontPercent !== void 0 && (typeof e.fontPercent != "number" || !Number.isFinite(e.fontPercent) || e.fontPercent < 1 || e.fontPercent > 1e3)) throw q("SVG-TEXT-COMPOSITION-001", "SVG Text fontPercent must be a finite number from 1 to 1000.");
-	if (e.rubyFontPercent !== void 0 && (typeof e.rubyFontPercent != "number" || !Number.isFinite(e.rubyFontPercent) || e.rubyFontPercent < 10 || e.rubyFontPercent > 100)) throw q("SVG-TEXT-COMPOSITION-001", "SVG Text rubyFontPercent must be a finite number from 10 to 100.");
-	if (e.rubyGap !== void 0 && (typeof e.rubyGap != "number" || !Number.isFinite(e.rubyGap) || e.rubyGap < 0 || e.rubyGap > 100)) throw q("SVG-TEXT-COMPOSITION-001", "SVG Text rubyGap must be a finite number from 0 to 100.");
+	let t = we(e.name, "SVG Text style name");
+	if (e.alignment !== void 0 && e.alignment !== "left" && e.alignment !== "center" && e.alignment !== "right") throw K("SVG-TEXT-COMPOSITION-001", "SVG Text alignment is invalid.");
+	if (De(e.backgroundColor, "SVG Text backgroundColor"), De(e.font, "SVG Text font"), De(e.textColor, "SVG Text textColor"), e.fontPercent !== void 0 && (typeof e.fontPercent != "number" || !Number.isFinite(e.fontPercent) || e.fontPercent < 1 || e.fontPercent > 1e3)) throw K("SVG-TEXT-COMPOSITION-001", "SVG Text fontPercent must be a finite number from 1 to 1000.");
+	if (e.rubyFontPercent !== void 0 && (typeof e.rubyFontPercent != "number" || !Number.isFinite(e.rubyFontPercent) || e.rubyFontPercent < 10 || e.rubyFontPercent > 100)) throw K("SVG-TEXT-COMPOSITION-001", "SVG Text rubyFontPercent must be a finite number from 10 to 100.");
+	if (e.rubyGap !== void 0 && (typeof e.rubyGap != "number" || !Number.isFinite(e.rubyGap) || e.rubyGap < 0 || e.rubyGap > 100)) throw K("SVG-TEXT-COMPOSITION-001", "SVG Text rubyGap must be a finite number from 0 to 100.");
 	return {
 		...e,
 		name: t
 	};
 }
-function Oe(e) {
+function ke(e) {
 	return Object.freeze({
 		alignment: e.alignment ?? A.alignment,
 		backgroundColor: I(e.backgroundColor ?? "", A.backgroundColor),
@@ -716,119 +716,119 @@ function Oe(e) {
 		textColor: I(e.textColor ?? "", A.textColor)
 	});
 }
-function ke(e) {
-	if (!Array.isArray(e) || e.length !== 2 || e.some((e) => typeof e != "number" || !Number.isFinite(e) || e <= 0)) throw q("SVG-TEXT-COMPOSITION-001", "SVG Text nativeSize must be [width, height] with two positive finite numbers.");
+function Ae(e) {
+	if (!Array.isArray(e) || e.length !== 2 || e.some((e) => typeof e != "number" || !Number.isFinite(e) || e <= 0)) throw K("SVG-TEXT-COMPOSITION-001", "SVG Text nativeSize must be [width, height] with two positive finite numbers.");
 	return e;
 }
-function Ae(e) {
+function je(e) {
 	let t = e.getNativeSize?.();
 	if (!Array.isArray(t) || t.length < 2) return [480, 360];
 	let n = Number(t[0]), r = Number(t[1]);
 	return !Number.isFinite(n) || !Number.isFinite(r) || n <= 0 || r <= 0 ? [480, 360] : [n, r];
 }
-function je(e) {
+function Me(e) {
 	return e.replace(/\\r\\n|\\n|\\r/gu, "\n");
 }
-function Me(e) {
-	return je(e.replace(/\r\n?|\n/gu, "\n"));
-}
 function Ne(e) {
-	return q("SVG-TEXT-COMPOSITION-007", e);
+	return Me(e.replace(/\r\n?|\n/gu, "\n"));
 }
 function Pe(e) {
-	if (!Array.isArray(e)) throw q("SVG-TEXT-COMPOSITION-001", "SVG Text rich content runs must be an array.");
-	if (e.length > _e) throw Ne(`SVG Text rich content exceeds ${_e} runs.`);
+	return K("SVG-TEXT-COMPOSITION-007", e);
+}
+function Fe(e) {
+	if (!Array.isArray(e)) throw K("SVG-TEXT-COMPOSITION-001", "SVG Text rich content runs must be an array.");
+	if (e.length > ve) throw Pe(`SVG Text rich content exceeds ${ve} runs.`);
 	let t = 0, n = 0, r = 1, i = e.map((e, i) => {
-		if (!K(e)) throw q("SVG-TEXT-COMPOSITION-001", `SVG Text rich content run ${i} must be an object.`);
+		if (!G(e)) throw K("SVG-TEXT-COMPOSITION-001", `SVG Text rich content run ${i} must be an object.`);
 		if (e.type === "text") {
-			if (Se(e, ["type", "text"], [], `SVG Text rich content run ${i}`), typeof e.text != "string") throw q("SVG-TEXT-COMPOSITION-001", `SVG Text rich content run ${i} text must be a string.`);
-			let a = Me(e.text);
+			if (Ce(e, ["type", "text"], [], `SVG Text rich content run ${i}`), typeof e.text != "string") throw K("SVG-TEXT-COMPOSITION-001", `SVG Text rich content run ${i} text must be a string.`);
+			let a = Ne(e.text);
 			return t += a.length, r += a.split("\n").length - 1, n += [...a.replace(/\n/gu, "")].length, Object.freeze({
 				text: a,
 				type: "text"
 			});
 		}
 		if (e.type === "ruby") {
-			if (Se(e, [
+			if (Ce(e, [
 				"type",
 				"base",
 				"reading"
-			], [], `SVG Text rich content run ${i}`), typeof e.base != "string" || typeof e.reading != "string") throw q("SVG-TEXT-COMPOSITION-001", `SVG Text rich content run ${i} ruby base and reading must be strings.`);
-			let r = Me(e.base), a = Me(e.reading);
-			if (r.length === 0 || a.length === 0 || r.includes("\n") || a.includes("\n")) throw q("SVG-TEXT-COMPOSITION-001", `SVG Text rich content run ${i} ruby base and reading must be non-empty single-line strings.`);
-			if (r.length > be) throw Ne(`SVG Text ruby base exceeds ${be} characters.`);
-			if (a.length > xe) throw Ne(`SVG Text ruby reading exceeds ${xe} characters.`);
+			], [], `SVG Text rich content run ${i}`), typeof e.base != "string" || typeof e.reading != "string") throw K("SVG-TEXT-COMPOSITION-001", `SVG Text rich content run ${i} ruby base and reading must be strings.`);
+			let r = Ne(e.base), a = Ne(e.reading);
+			if (r.length === 0 || a.length === 0 || r.includes("\n") || a.includes("\n")) throw K("SVG-TEXT-COMPOSITION-001", `SVG Text rich content run ${i} ruby base and reading must be non-empty single-line strings.`);
+			if (r.length > xe) throw Pe(`SVG Text ruby base exceeds ${xe} characters.`);
+			if (a.length > Se) throw Pe(`SVG Text ruby reading exceeds ${Se} characters.`);
 			return t += r.length + a.length, n += 1, Object.freeze({
 				base: r,
 				reading: a,
 				type: "ruby"
 			});
 		}
-		throw q("SVG-TEXT-COMPOSITION-001", `SVG Text rich content run ${i} type is invalid.`);
+		throw K("SVG-TEXT-COMPOSITION-001", `SVG Text rich content run ${i} type is invalid.`);
 	});
-	if (t > he) throw Ne(`SVG Text rich content exceeds ${he} characters.`);
-	if (r > ge) throw Ne(`SVG Text rich content exceeds ${ge} lines.`);
-	if (n > ve) throw Ne(`SVG Text rich content exceeds ${ve} layout fragments.`);
+	if (t > ge) throw Pe(`SVG Text rich content exceeds ${ge} characters.`);
+	if (r > _e) throw Pe(`SVG Text rich content exceeds ${_e} lines.`);
+	if (n > ye) throw Pe(`SVG Text rich content exceeds ${ye} layout fragments.`);
 	return Object.freeze(i);
 }
-function Fe(e) {
+function Ie(e) {
 	if (e !== void 0) {
-		if (typeof e != "number" || !Number.isFinite(e) || e <= 0 || e > ye) throw q("SVG-TEXT-COMPOSITION-001", `SVG Text maxWidth must be a finite number greater than 0 and no greater than ${ye}.`);
+		if (typeof e != "number" || !Number.isFinite(e) || e <= 0 || e > be) throw K("SVG-TEXT-COMPOSITION-001", `SVG Text maxWidth must be a finite number greater than 0 and no greater than ${be}.`);
 		return e;
 	}
 }
-function Ie(e, t) {
-	if (!K(t)) throw q("SVG-TEXT-COMPOSITION-001", "SVG Text layout input is invalid.");
-	Se(t, [
+function Le(e, t) {
+	if (!G(t)) throw K("SVG-TEXT-COMPOSITION-001", "SVG Text layout input is invalid.");
+	Ce(t, [
 		"styleName",
 		"text",
 		"nativeSize"
 	], [], "SVG Text layout input");
-	let n = Ce(t.styleName, "SVG Text styleName"), r = e.get(n);
-	if (!r) throw q("SVG-TEXT-COMPOSITION-003", `SVG Text style is not defined: ${n}`);
-	if (typeof t.text != "string") throw q("SVG-TEXT-COMPOSITION-001", "SVG Text text must be a string.");
-	return M(je(t.text), r, ke(t.nativeSize));
+	let n = we(t.styleName, "SVG Text styleName"), r = e.get(n);
+	if (!r) throw K("SVG-TEXT-COMPOSITION-003", `SVG Text style is not defined: ${n}`);
+	if (typeof t.text != "string") throw K("SVG-TEXT-COMPOSITION-001", "SVG Text text must be a string.");
+	return M(Me(t.text), r, Ae(t.nativeSize));
 }
-function Le(e, t) {
-	if (!K(t)) throw q("SVG-TEXT-COMPOSITION-001", "SVG Text rich layout input is invalid.");
-	Se(t, [
+function Re(e, t) {
+	if (!G(t)) throw K("SVG-TEXT-COMPOSITION-001", "SVG Text rich layout input is invalid.");
+	Ce(t, [
 		"styleName",
 		"runs",
 		"nativeSize"
 	], ["maxWidth"], "SVG Text rich layout input");
-	let n = Ce(t.styleName, "SVG Text styleName"), r = e.get(n);
-	if (!r) throw q("SVG-TEXT-COMPOSITION-003", `SVG Text style is not defined: ${n}`);
-	let i = Pe(t.runs), a = ke(t.nativeSize), o = Fe(t.maxWidth);
+	let n = we(t.styleName, "SVG Text styleName"), r = e.get(n);
+	if (!r) throw K("SVG-TEXT-COMPOSITION-003", `SVG Text style is not defined: ${n}`);
+	let i = Fe(t.runs), a = Ae(t.nativeSize), o = Ie(t.maxWidth);
 	return o === void 0 ? N(i, r, a) : N(i, r, a, o);
 }
-function Re() {
-	let e = /* @__PURE__ */ new Map([[me, j]]);
+function ze() {
+	let e = /* @__PURE__ */ new Map([[he, j]]);
 	return Object.freeze({
 		defineStyle(t) {
-			let n = De(t);
-			e.set(n.name, Oe(n));
+			let n = Oe(t);
+			e.set(n.name, ke(n));
 		},
 		layoutRichText(t) {
-			return Le(e, t);
+			return Re(e, t);
 		},
 		layoutText(t) {
-			return Ie(e, t);
+			return Le(e, t);
 		}
 	});
 }
-function ze(e) {
-	if (!K(e)) throw TypeError("SVG Text composition options must be an object.");
-	let t = we(e.runtime), n = new pe(t, {
+function Be(e) {
+	if (!G(e)) throw TypeError("SVG Text composition options must be an object.");
+	let t = Te(e.runtime), n = new me(t, {
 		castToString: (e) => String(e),
 		listenForRuntimeEvents: !1
-	}), r = /* @__PURE__ */ new Map([[me, j]]), i = /* @__PURE__ */ new Set(), a = !1;
+	}), r = /* @__PURE__ */ new Map([[he, j]]), i = /* @__PURE__ */ new Set(), a = !1;
 	function o() {
-		if (a) throw q("SVG-TEXT-COMPOSITION-004", "SVG Text composition has been released.");
+		if (a) throw K("SVG-TEXT-COMPOSITION-004", "SVG Text composition has been released.");
 	}
 	return Object.freeze({
 		defineStyle(e) {
 			o();
-			let t = De(e);
+			let t = Oe(e);
 			n.defineStyle({
 				ALIGN: t.alignment ?? "",
 				BACKGROUND: t.backgroundColor ?? "",
@@ -838,52 +838,52 @@ function ze(e) {
 				SIZE: t.fontPercent ?? "",
 				STYLE: t.name,
 				TEXT_COLOR: t.textColor ?? ""
-			}), r.set(t.name, Oe(t));
+			}), r.set(t.name, ke(t));
 		},
 		layoutRichText(e) {
-			return o(), Le(r, e);
+			return o(), Re(r, e);
 		},
 		layoutText(e) {
-			return o(), Ie(r, e);
+			return o(), Le(r, e);
 		},
 		measureText(e) {
-			if (o(), !K(e)) throw q("SVG-TEXT-COMPOSITION-001", "SVG Text measure input is invalid.");
-			Se(e, ["styleName", "text"], [], "SVG Text measure input");
-			let t = Ce(e.styleName, "SVG Text styleName");
-			if (!r.has(t)) throw q("SVG-TEXT-COMPOSITION-003", `SVG Text style is not defined: ${t}`);
-			if (typeof e.text != "string") throw q("SVG-TEXT-COMPOSITION-001", "SVG Text text must be a string.");
+			if (o(), !G(e)) throw K("SVG-TEXT-COMPOSITION-001", "SVG Text measure input is invalid.");
+			Ce(e, ["styleName", "text"], [], "SVG Text measure input");
+			let t = we(e.styleName, "SVG Text styleName");
+			if (!r.has(t)) throw K("SVG-TEXT-COMPOSITION-003", `SVG Text style is not defined: ${t}`);
+			if (typeof e.text != "string") throw K("SVG-TEXT-COMPOSITION-001", "SVG Text text must be a string.");
 			return n.measureText(t, e.text);
 		},
 		measureRichText(e) {
-			if (o(), !K(e)) throw q("SVG-TEXT-COMPOSITION-001", "SVG Text rich measure input is invalid.");
-			Se(e, ["styleName", "runs"], ["maxWidth"], "SVG Text rich measure input");
-			let n = Ce(e.styleName, "SVG Text styleName"), i = r.get(n);
-			if (!i) throw q("SVG-TEXT-COMPOSITION-003", `SVG Text style is not defined: ${n}`);
-			let a = Pe(e.runs), s = Fe(e.maxWidth), c = Ae(t.renderer), l = s === void 0 ? N(a, i, c) : N(a, i, c, s);
+			if (o(), !G(e)) throw K("SVG-TEXT-COMPOSITION-001", "SVG Text rich measure input is invalid.");
+			Ce(e, ["styleName", "runs"], ["maxWidth"], "SVG Text rich measure input");
+			let n = we(e.styleName, "SVG Text styleName"), i = r.get(n);
+			if (!i) throw K("SVG-TEXT-COMPOSITION-003", `SVG Text style is not defined: ${n}`);
+			let a = Fe(e.runs), s = Ie(e.maxWidth), c = je(t.renderer), l = s === void 0 ? N(a, i, c) : N(a, i, c, s);
 			return Math.max(0, ...l.lines.map((e) => e.width));
 		},
 		setRichText(e) {
-			if (o(), !K(e)) throw q("SVG-TEXT-COMPOSITION-001", "SVG Text rich actor input is invalid.");
-			Se(e, [
+			if (o(), !G(e)) throw K("SVG-TEXT-COMPOSITION-001", "SVG Text rich actor input is invalid.");
+			Ce(e, [
 				"styleName",
 				"target",
 				"runs"
 			], ["maxWidth"], "SVG Text rich actor input");
-			let t = Te(e.target), a = Ce(e.styleName, "SVG Text styleName");
-			if (!r.has(a)) throw q("SVG-TEXT-COMPOSITION-003", `SVG Text style is not defined: ${a}`);
-			let s = Pe(e.runs), c = Fe(e.maxWidth);
+			let t = Ee(e.target), a = we(e.styleName, "SVG Text styleName");
+			if (!r.has(a)) throw K("SVG-TEXT-COMPOSITION-003", `SVG Text style is not defined: ${a}`);
+			let s = Fe(e.runs), c = Ie(e.maxWidth);
 			n.setCompositionText(a, (e, t) => F(c === void 0 ? N(s, e, t) : N(s, e, t, c)), t), i.add(t);
 		},
 		setText(e) {
-			if (o(), !K(e)) throw q("SVG-TEXT-COMPOSITION-001", "SVG Text actor input is invalid.");
-			Se(e, [
+			if (o(), !G(e)) throw K("SVG-TEXT-COMPOSITION-001", "SVG Text actor input is invalid.");
+			Ce(e, [
 				"styleName",
 				"target",
 				"text"
 			], [], "SVG Text actor input");
-			let t = Te(e.target), a = Ce(e.styleName, "SVG Text styleName");
-			if (!r.has(a)) throw q("SVG-TEXT-COMPOSITION-003", `SVG Text style is not defined: ${a}`);
-			if (typeof e.text != "string") throw q("SVG-TEXT-COMPOSITION-001", "SVG Text text must be a string.");
+			let t = Ee(e.target), a = we(e.styleName, "SVG Text styleName");
+			if (!r.has(a)) throw K("SVG-TEXT-COMPOSITION-003", `SVG Text style is not defined: ${a}`);
+			if (typeof e.text != "string") throw K("SVG-TEXT-COMPOSITION-001", "SVG Text text must be a string.");
 			n.setText({
 				STYLE: a,
 				TEXT: e.text
@@ -891,9 +891,9 @@ function ze(e) {
 		},
 		releaseTarget(e) {
 			o();
-			let t = Te(e);
-			if (!i.delete(t)) throw q("SVG-TEXT-COMPOSITION-005", "SVG Text target is not owned by this composition.");
-			if (!n.releaseTextActor(t)) throw q("SVG-TEXT-COMPOSITION-005", "SVG Text target ownership is inconsistent.");
+			let t = Ee(e);
+			if (!i.delete(t)) throw K("SVG-TEXT-COMPOSITION-005", "SVG Text target is not owned by this composition.");
+			if (!n.releaseTextActor(t)) throw K("SVG-TEXT-COMPOSITION-005", "SVG Text target ownership is inconsistent.");
 		},
 		releaseAll() {
 			if (a) return;
@@ -905,7 +905,7 @@ function ze(e) {
 				e.push(t);
 			}
 			if (i.clear(), r.clear(), e.length > 0) {
-				let t = q("SVG-TEXT-COMPOSITION-006", "SVG Text composition failed to release one or more skins.");
+				let t = K("SVG-TEXT-COMPOSITION-006", "SVG Text composition failed to release one or more skins.");
 				throw Object.defineProperty(t, "errors", { value: Object.freeze([...e]) }), t;
 			}
 		}
@@ -913,7 +913,7 @@ function ze(e) {
 }
 //#endregion
 //#region src/placement.ts
-var Be = [
+var Ve = [
 	"up",
 	"up-up-right",
 	"up-right",
@@ -930,11 +930,11 @@ var Be = [
 	"left-up-left",
 	"up-left",
 	"up-up-left"
-], Ve = [
+], He = [
 	"HEADER_LIKE",
 	"CENTER",
 	"FOOTER_LIKE"
-], He = /* @__PURE__ */ new Map([
+], Ue = /* @__PURE__ */ new Map([
 	["east", "right"],
 	["east-northeast", "right-up-right"],
 	["east-southeast", "right-down-right"],
@@ -951,17 +951,17 @@ var Be = [
 	["west", "left"],
 	["west-northwest", "left-up-left"],
 	["west-southwest", "left-down-left"]
-]), Ue = new Set(Be), We = new Set(Ve), Ge = Math.SQRT2 - 1, Ke = Object.freeze({
+]), We = new Set(Ve), Ge = new Set(He), Ke = Math.SQRT2 - 1, qe = Object.freeze({
 	down: {
 		x: 0,
 		y: -1
 	},
 	"down-down-left": {
-		x: -Ge,
+		x: -Ke,
 		y: -1
 	},
 	"down-down-right": {
-		x: Ge,
+		x: Ke,
 		y: -1
 	},
 	"down-left": {
@@ -978,11 +978,11 @@ var Be = [
 	},
 	"left-down-left": {
 		x: -1,
-		y: -Ge
+		y: -Ke
 	},
 	"left-up-left": {
 		x: -1,
-		y: Ge
+		y: Ke
 	},
 	right: {
 		x: 1,
@@ -990,11 +990,11 @@ var Be = [
 	},
 	"right-down-right": {
 		x: 1,
-		y: -Ge
+		y: -Ke
 	},
 	"right-up-right": {
 		x: 1,
-		y: Ge
+		y: Ke
 	},
 	up: {
 		x: 0,
@@ -1009,18 +1009,18 @@ var Be = [
 		y: 1
 	},
 	"up-up-left": {
-		x: -Ge,
+		x: -Ke,
 		y: 1
 	},
 	"up-up-right": {
-		x: Ge,
+		x: Ke,
 		y: 1
 	}
 });
-function qe(e) {
+function Je(e) {
 	return Math.abs(e) < 1e-12 ? 0 : Math.abs(1 - Math.abs(e)) < 1e-12 ? Math.sign(e) : e;
 }
-function Je(e) {
+function Ye(e) {
 	if (typeof e == "number") {
 		if (!Number.isFinite(e) || e < 0 || e > 360) throw TypeError("Bubble placement angle must be from 0 through 360.");
 		return Object.freeze({
@@ -1030,16 +1030,16 @@ function Je(e) {
 	}
 	if (typeof e != "string" || e.trim().length === 0) throw TypeError("Bubble placement must be a direction, angle, or region.");
 	let t = e.trim(), n = t.toUpperCase();
-	if (We.has(n)) return Object.freeze({
+	if (Ge.has(n)) return Object.freeze({
 		basis: "background",
 		region: n
 	});
 	let r = t.toLowerCase();
-	if (Ue.has(r)) return Object.freeze({
+	if (We.has(r)) return Object.freeze({
 		basis: "actor",
 		direction: r
 	});
-	let i = He.get(r);
+	let i = Ue.get(r);
 	if (i) return Object.freeze({
 		basis: "actor",
 		direction: i
@@ -1051,38 +1051,38 @@ function Je(e) {
 	});
 	throw TypeError("Bubble placement is invalid.");
 }
-function Ye(e) {
-	if (typeof e == "string") return Ke[e];
+function Xe(e) {
+	if (typeof e == "string") return qe[e];
 	let t = e * Math.PI / 180;
 	return Object.freeze({
-		x: qe(Math.sin(t)),
-		y: qe(Math.cos(t))
+		x: Je(Math.sin(t)),
+		y: Je(Math.cos(t))
 	});
 }
 //#endregion
 //#region src/actor-transform.ts
-var Xe = Object.freeze({
+var Ze = Object.freeze({
 	x: 0,
 	y: 0,
 	scalePercent: 100
 });
-function Ze(e, t) {
+function Qe(e, t) {
 	if (typeof e != "number" || !Number.isFinite(e)) throw TypeError(`${t} must be a finite number.`);
 	return e;
 }
-function Qe(e) {
-	let t = Ze(e, "Bubble distance");
+function $e(e) {
+	let t = Qe(e, "Bubble distance");
 	if (t < 0) throw TypeError("Bubble distance must be zero or greater.");
 	return t;
 }
-function $e(e) {
-	let t = Ze(e, "Bubble tail length");
+function et(e) {
+	let t = Qe(e, "Bubble tail length");
 	if (t <= 0) throw TypeError("Bubble tail length must be greater than zero.");
 	return t;
 }
-function et(e) {
+function tt(e) {
 	if (!Array.isArray(e) || e.length !== 2 && e.length !== 3) throw TypeError("Bubble offset must be [x, y] or [x, y, scale].");
-	let t = Ze(e[0], "Bubble offset x"), n = Ze(e[1], "Bubble offset y"), r = Ze(e.length === 3 ? e[2] : 100, "Bubble offset scale");
+	let t = Qe(e[0], "Bubble offset x"), n = Qe(e[1], "Bubble offset y"), r = Qe(e.length === 3 ? e[2] : 100, "Bubble offset scale");
 	if (r <= 0) throw TypeError("Bubble offset scale must be greater than zero.");
 	return Object.freeze({
 		x: t,
@@ -1090,8 +1090,8 @@ function et(e) {
 		scalePercent: r
 	});
 }
-function tt(e) {
-	let t = (e.bounds.left + e.bounds.right) / 2, n = (e.bounds.top + e.bounds.bottom) / 2, r = Ye(e.direction), i = e.distance + e.tailLength, a = r.x < 0 ? t - e.bounds.left + i + e.bubbleWidth / 2 : e.bounds.right - t + i + e.bubbleWidth / 2, o = r.y < 0 ? n - e.bounds.bottom + i + e.bubbleHeight / 2 : e.bounds.top - n + i + e.bubbleHeight / 2, s = Math.min(r.x === 0 ? Infinity : a / Math.abs(r.x), r.y === 0 ? Infinity : o / Math.abs(r.y));
+function nt(e) {
+	let t = (e.bounds.left + e.bounds.right) / 2, n = (e.bounds.top + e.bounds.bottom) / 2, r = Xe(e.direction), i = e.distance + e.tailLength, a = r.x < 0 ? t - e.bounds.left + i + e.bubbleWidth / 2 : e.bounds.right - t + i + e.bubbleWidth / 2, o = r.y < 0 ? n - e.bounds.bottom + i + e.bubbleHeight / 2 : e.bounds.top - n + i + e.bubbleHeight / 2, s = Math.min(r.x === 0 ? Infinity : a / Math.abs(r.x), r.y === 0 ? Infinity : o / Math.abs(r.y));
 	return Object.freeze({
 		x: t + r.x * s + e.offset.x,
 		y: n + r.y * s + e.offset.y
@@ -1099,7 +1099,7 @@ function tt(e) {
 }
 //#endregion
 //#region node_modules/.pnpm/jsclipper@https+++codeload.github.com+platener+jsclipper+tar.gz+56aed19845113e1939d8971c47233054659436b1/node_modules/jsclipper/jsclipper.js
-var nt = /* @__PURE__ */ o(((e, t) => {
+var rt = /* @__PURE__ */ o(((e, t) => {
 	(function() {
 		var e = {}, n = !1;
 		t !== void 0 && t.exports ? (t.exports = e, n = !0) : typeof document < "u" ? window.ClipperLib = e : self.ClipperLib = e;
@@ -1332,18 +1332,18 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			var t = e & 3;
 			return t = t * (2 - (e & 15) * t) & 15, t = t * (2 - (e & 255) * t) & 255, t = t * (2 - ((e & 65535) * t & 65535)) & 65535, t = t * (2 - e * t % this.DV) % this.DV, t > 0 ? this.DV - t : -t;
 		}
-		function W(e) {
-			this.m = e, this.mp = e.invDigit(), this.mpl = this.mp & 32767, this.mph = this.mp >> 15, this.um = (1 << e.DB - 15) - 1, this.mt2 = 2 * e.t;
-		}
 		function re(e) {
-			var t = l();
-			return e.abs().dlShiftTo(this.m.t, t), t.divRemTo(this.m, null, t), e.s < 0 && t.compareTo(c.ZERO) > 0 && this.m.subTo(t, t), t;
+			this.m = e, this.mp = e.invDigit(), this.mpl = this.mp & 32767, this.mph = this.mp >> 15, this.um = (1 << e.DB - 15) - 1, this.mt2 = 2 * e.t;
 		}
 		function ie(e) {
 			var t = l();
-			return e.copyTo(t), this.reduce(t), t;
+			return e.abs().dlShiftTo(this.m.t, t), t.divRemTo(this.m, null, t), e.s < 0 && t.compareTo(c.ZERO) > 0 && this.m.subTo(t, t), t;
 		}
 		function ae(e) {
+			var t = l();
+			return e.copyTo(t), this.reduce(t), t;
+		}
+		function oe(e) {
 			for (; e.t <= this.mt2;) e[e.t++] = 0;
 			for (var t = 0; t < this.m.t; ++t) {
 				var n = e[t] & 32767, r = n * this.mpl + ((n * this.mph + (e[t] >> 15) * this.mpl & this.um) << 15) & e.DM;
@@ -1351,17 +1351,17 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			}
 			e.clamp(), e.drShiftTo(this.m.t, e), e.compareTo(this.m) >= 0 && e.subTo(this.m, e);
 		}
-		function oe(e, t) {
+		function se(e, t) {
 			e.squareTo(t), this.reduce(t);
 		}
-		function se(e, t, n) {
+		function ce(e, t, n) {
 			e.multiplyTo(t, n), this.reduce(n);
 		}
-		W.prototype.convert = re, W.prototype.revert = ie, W.prototype.reduce = ae, W.prototype.mulTo = se, W.prototype.sqrTo = oe;
-		function ce() {
+		re.prototype.convert = ie, re.prototype.revert = ae, re.prototype.reduce = oe, re.prototype.mulTo = ce, re.prototype.sqrTo = se;
+		function le() {
 			return (this.t > 0 ? this[0] & 1 : this.s) == 0;
 		}
-		function le(e, t) {
+		function ue(e, t) {
 			if (e > 4294967295 || e < 1) return c.ONE;
 			var n = l(), r = l(), i = t.convert(this), a = k(e) - 1;
 			for (i.copyTo(n); --a >= 0;) if (t.sqrTo(n, r), (e & 1 << a) > 0) t.mulTo(r, i, n);
@@ -1371,16 +1371,16 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			}
 			return t.revert(n);
 		}
-		function ue(e, t) {
-			var n = e < 256 || t.isEven() ? new z(t) : new W(t);
+		function de(e, t) {
+			var n = e < 256 || t.isEven() ? new z(t) : new re(t);
 			return this.exp(e, n);
 		}
-		c.prototype.copyTo = b, c.prototype.fromInt = x, c.prototype.fromString = C, c.prototype.clamp = w, c.prototype.dlShiftTo = j, c.prototype.drShiftTo = M, c.prototype.lShiftTo = N, c.prototype.rShiftTo = P, c.prototype.subTo = F, c.prototype.multiplyTo = I, c.prototype.squareTo = ee, c.prototype.divRemTo = L, c.prototype.invDigit = ne, c.prototype.isEven = ce, c.prototype.exp = le, c.prototype.toString = T, c.prototype.negate = E, c.prototype.abs = D, c.prototype.compareTo = O, c.prototype.bitLength = A, c.prototype.mod = R, c.prototype.modPowInt = ue, c.ZERO = S(0), c.ONE = S(1);
-		function de() {
+		c.prototype.copyTo = b, c.prototype.fromInt = x, c.prototype.fromString = C, c.prototype.clamp = w, c.prototype.dlShiftTo = j, c.prototype.drShiftTo = M, c.prototype.lShiftTo = N, c.prototype.rShiftTo = P, c.prototype.subTo = F, c.prototype.multiplyTo = I, c.prototype.squareTo = ee, c.prototype.divRemTo = L, c.prototype.invDigit = ne, c.prototype.isEven = le, c.prototype.exp = ue, c.prototype.toString = T, c.prototype.negate = E, c.prototype.abs = D, c.prototype.compareTo = O, c.prototype.bitLength = A, c.prototype.mod = R, c.prototype.modPowInt = de, c.ZERO = S(0), c.ONE = S(1);
+		function fe() {
 			var e = l();
 			return this.copyTo(e), e;
 		}
-		function G() {
+		function W() {
 			if (this.s < 0) {
 				if (this.t == 1) return this[0] - this.DV;
 				if (this.t == 0) return -1;
@@ -1388,25 +1388,25 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			else if (this.t == 0) return 0;
 			return (this[1] & (1 << 32 - this.DB) - 1) << this.DB | this[0];
 		}
-		function fe() {
+		function pe() {
 			return this.t == 0 ? this.s : this[0] << 24 >> 24;
 		}
-		function pe() {
+		function me() {
 			return this.t == 0 ? this.s : this[0] << 16 >> 16;
 		}
-		function me(e) {
+		function he(e) {
 			return Math.floor(Math.LN2 * this.DB / Math.log(e));
 		}
-		function he() {
+		function ge() {
 			return this.s < 0 ? -1 : this.t <= 0 || this.t == 1 && this[0] <= 0 ? 0 : 1;
 		}
-		function ge(e) {
+		function _e(e) {
 			if (e ??= 10, this.signum() == 0 || e < 2 || e > 36) return "0";
 			var t = this.chunkSize(e), n = e ** +t, r = S(n), i = l(), a = l(), o = "";
 			for (this.divRemTo(r, i, a); i.signum() > 0;) o = (n + a.intValue()).toString(e).substr(1) + o, i.divRemTo(r, i, a);
 			return a.intValue().toString(e) + o;
 		}
-		function _e(e, t) {
+		function ve(e, t) {
 			this.fromInt(0), t ??= 10;
 			for (var n = this.chunkSize(t), r = t ** +n, i = !1, a = 0, o = 0, s = 0; s < e.length; ++s) {
 				var l = y(e, s);
@@ -1418,32 +1418,32 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			}
 			a > 0 && (this.dMultiply(t ** +a), this.dAddOffset(o, 0)), i && c.ZERO.subTo(this, this);
 		}
-		function ve(e, t, n) {
+		function ye(e, t, n) {
 			if (typeof t == "number") {
 				if (e < 2) this.fromInt(1);
-				else for (this.fromNumber(e, n), this.testBit(e - 1) || this.bitwiseTo(c.ONE.shiftLeft(e - 1), we, this), this.isEven() && this.dAddOffset(1, 0); !this.isProbablePrime(t);) this.dAddOffset(2, 0), this.bitLength() > e && this.subTo(c.ONE.shiftLeft(e - 1), this);
+				else for (this.fromNumber(e, n), this.testBit(e - 1) || this.bitwiseTo(c.ONE.shiftLeft(e - 1), Te, this), this.isEven() && this.dAddOffset(1, 0); !this.isProbablePrime(t);) this.dAddOffset(2, 0), this.bitLength() > e && this.subTo(c.ONE.shiftLeft(e - 1), this);
 			} else {
 				var r = [], i = e & 7;
 				r.length = (e >> 3) + 1, t.nextBytes(r), i > 0 ? r[0] &= (1 << i) - 1 : r[0] = 0, this.fromString(r, 256);
 			}
 		}
-		function ye() {
+		function be() {
 			var e = this.t, t = [];
 			t[0] = this.s;
 			var n = this.DB - e * this.DB % 8, r, i = 0;
 			if (e-- > 0) for (n < this.DB && (r = this[e] >> n) != (this.s & this.DM) >> n && (t[i++] = r | this.s << this.DB - n); e >= 0;) n < 8 ? (r = (this[e] & (1 << n) - 1) << 8 - n, r |= this[--e] >> (n += this.DB - 8)) : (r = this[e] >> (n -= 8) & 255, n <= 0 && (n += this.DB, --e)), r & 128 && (r |= -256), i == 0 && (this.s & 128) != (r & 128) && ++i, (i > 0 || r != this.s) && (t[i++] = r);
 			return t;
 		}
-		function be(e) {
+		function xe(e) {
 			return this.compareTo(e) == 0;
 		}
-		function xe(e) {
+		function Se(e) {
 			return this.compareTo(e) < 0 ? this : e;
 		}
-		function K(e) {
+		function G(e) {
 			return this.compareTo(e) > 0 ? this : e;
 		}
-		function q(e, t, n) {
+		function K(e, t, n) {
 			var r, i, a = Math.min(e.t, this.t);
 			for (r = 0; r < a; ++r) n[r] = t(this[r], e[r]);
 			if (e.t < this.t) {
@@ -1455,81 +1455,81 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			}
 			n.s = t(this.s, e.s), n.clamp();
 		}
-		function Se(e, t) {
+		function Ce(e, t) {
 			return e & t;
 		}
-		function Ce(e) {
+		function we(e) {
 			var t = l();
-			return this.bitwiseTo(e, Se, t), t;
+			return this.bitwiseTo(e, Ce, t), t;
 		}
-		function we(e, t) {
+		function Te(e, t) {
 			return e | t;
 		}
-		function Te(e) {
+		function Ee(e) {
 			var t = l();
-			return this.bitwiseTo(e, we, t), t;
+			return this.bitwiseTo(e, Te, t), t;
 		}
-		function Ee(e, t) {
+		function De(e, t) {
 			return e ^ t;
 		}
-		function De(e) {
+		function Oe(e) {
 			var t = l();
-			return this.bitwiseTo(e, Ee, t), t;
+			return this.bitwiseTo(e, De, t), t;
 		}
-		function Oe(e, t) {
+		function ke(e, t) {
 			return e & ~t;
 		}
-		function ke(e) {
+		function Ae(e) {
 			var t = l();
-			return this.bitwiseTo(e, Oe, t), t;
+			return this.bitwiseTo(e, ke, t), t;
 		}
-		function Ae() {
+		function je() {
 			for (var e = l(), t = 0; t < this.t; ++t) e[t] = this.DM & ~this[t];
 			return e.t = this.t, e.s = ~this.s, e;
 		}
-		function je(e) {
+		function Me(e) {
 			var t = l();
 			return e < 0 ? this.rShiftTo(-e, t) : this.lShiftTo(e, t), t;
 		}
-		function Me(e) {
+		function Ne(e) {
 			var t = l();
 			return e < 0 ? this.lShiftTo(-e, t) : this.rShiftTo(e, t), t;
 		}
-		function Ne(e) {
+		function Pe(e) {
 			if (e == 0) return -1;
 			var t = 0;
 			return e & 65535 || (e >>= 16, t += 16), e & 255 || (e >>= 8, t += 8), e & 15 || (e >>= 4, t += 4), e & 3 || (e >>= 2, t += 2), e & 1 || ++t, t;
 		}
-		function Pe() {
-			for (var e = 0; e < this.t; ++e) if (this[e] != 0) return e * this.DB + Ne(this[e]);
+		function Fe() {
+			for (var e = 0; e < this.t; ++e) if (this[e] != 0) return e * this.DB + Pe(this[e]);
 			return this.s < 0 ? this.t * this.DB : -1;
 		}
-		function Fe(e) {
+		function Ie(e) {
 			for (var t = 0; e != 0;) e &= e - 1, ++t;
 			return t;
 		}
-		function Ie() {
-			for (var e = 0, t = this.s & this.DM, n = 0; n < this.t; ++n) e += Fe(this[n] ^ t);
+		function Le() {
+			for (var e = 0, t = this.s & this.DM, n = 0; n < this.t; ++n) e += Ie(this[n] ^ t);
 			return e;
 		}
-		function Le(e) {
+		function Re(e) {
 			var t = Math.floor(e / this.DB);
 			return t >= this.t ? this.s != 0 : !!(this[t] & 1 << e % this.DB);
 		}
-		function Re(e, t) {
+		function ze(e, t) {
 			var n = c.ONE.shiftLeft(e);
 			return this.bitwiseTo(n, t, n), n;
 		}
-		function ze(e) {
-			return this.changeBit(e, we);
-		}
 		function Be(e) {
-			return this.changeBit(e, Oe);
+			return this.changeBit(e, Te);
 		}
 		function Ve(e) {
-			return this.changeBit(e, Ee);
+			return this.changeBit(e, ke);
 		}
-		function He(e, t) {
+		function He(e) {
+			return this.changeBit(e, De);
+		}
+		function Ue(e, t) {
 			for (var n = 0, r = 0, i = Math.min(e.t, this.t); n < i;) r += this[n] + e[n], t[n++] = r & this.DM, r >>= this.DB;
 			if (e.t < this.t) {
 				for (r += e.s; n < this.t;) r += this[n], t[n++] = r & this.DM, r >>= this.DB;
@@ -1540,58 +1540,58 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			}
 			t.s = r < 0 ? -1 : 0, r > 0 ? t[n++] = r : r < -1 && (t[n++] = this.DV + r), t.t = n, t.clamp();
 		}
-		function Ue(e) {
+		function We(e) {
 			var t = l();
 			return this.addTo(e, t), t;
 		}
-		function We(e) {
+		function Ge(e) {
 			var t = l();
 			return this.subTo(e, t), t;
 		}
-		function Ge(e) {
+		function Ke(e) {
 			var t = l();
 			return this.multiplyTo(e, t), t;
 		}
-		function Ke() {
+		function qe() {
 			var e = l();
 			return this.squareTo(e), e;
 		}
-		function qe(e) {
+		function Je(e) {
 			var t = l();
 			return this.divRemTo(e, t, null), t;
 		}
-		function Je(e) {
+		function Ye(e) {
 			var t = l();
 			return this.divRemTo(e, null, t), t;
 		}
-		function Ye(e) {
+		function Xe(e) {
 			var t = l(), n = l();
 			return this.divRemTo(e, t, n), [t, n];
 		}
-		function Xe(e) {
+		function Ze(e) {
 			this[this.t] = this.am(0, e - 1, this, 0, 0, this.t), ++this.t, this.clamp();
 		}
-		function Ze(e, t) {
+		function Qe(e, t) {
 			if (e != 0) {
 				for (; this.t <= t;) this[this.t++] = 0;
 				for (this[t] += e; this[t] >= this.DV;) this[t] -= this.DV, ++t >= this.t && (this[this.t++] = 0), ++this[t];
 			}
 		}
-		function Qe() {}
-		function $e(e) {
+		function $e() {}
+		function et(e) {
 			return e;
 		}
-		function et(e, t, n) {
+		function tt(e, t, n) {
 			e.multiplyTo(t, n);
 		}
-		function tt(e, t) {
+		function nt(e, t) {
 			e.squareTo(t);
 		}
-		Qe.prototype.convert = $e, Qe.prototype.revert = $e, Qe.prototype.mulTo = et, Qe.prototype.sqrTo = tt;
-		function nt(e) {
-			return this.exp(e, new Qe());
+		$e.prototype.convert = et, $e.prototype.revert = et, $e.prototype.mulTo = tt, $e.prototype.sqrTo = nt;
+		function rt(e) {
+			return this.exp(e, new $e());
 		}
-		function rt(e, t, n) {
+		function it(e, t, n) {
 			var r = Math.min(this.t + e.t, t);
 			for (n.s = 0, n.t = r; r > 0;) n[--r] = 0;
 			var i;
@@ -1599,40 +1599,40 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			for (i = Math.min(e.t, t); r < i; ++r) this.am(0, e[r], n, r, 0, t - r);
 			n.clamp();
 		}
-		function it(e, t, n) {
+		function at(e, t, n) {
 			--t;
 			var r = n.t = this.t + e.t - t;
 			for (n.s = 0; --r >= 0;) n[r] = 0;
 			for (r = Math.max(t - this.t, 0); r < e.t; ++r) n[this.t + r - t] = this.am(t - r, e[r], n, 0, 0, this.t + r - t);
 			n.clamp(), n.drShiftTo(1, n);
 		}
-		function at(e) {
+		function ot(e) {
 			this.r2 = l(), this.q3 = l(), c.ONE.dlShiftTo(2 * e.t, this.r2), this.mu = this.r2.divide(e), this.m = e;
 		}
-		function ot(e) {
+		function st(e) {
 			if (e.s < 0 || e.t > 2 * this.m.t) return e.mod(this.m);
 			if (e.compareTo(this.m) < 0) return e;
 			var t = l();
 			return e.copyTo(t), this.reduce(t), t;
 		}
-		function st(e) {
+		function ct(e) {
 			return e;
 		}
-		function ct(e) {
+		function lt(e) {
 			for (e.drShiftTo(this.m.t - 1, this.r2), e.t > this.m.t + 1 && (e.t = this.m.t + 1, e.clamp()), this.mu.multiplyUpperTo(this.r2, this.m.t + 1, this.q3), this.m.multiplyLowerTo(this.q3, this.m.t + 1, this.r2); e.compareTo(this.r2) < 0;) e.dAddOffset(1, this.m.t + 1);
 			for (e.subTo(this.r2, e); e.compareTo(this.m) >= 0;) e.subTo(this.m, e);
 		}
-		function lt(e, t) {
+		function ut(e, t) {
 			e.squareTo(t), this.reduce(t);
 		}
-		function ut(e, t, n) {
+		function dt(e, t, n) {
 			e.multiplyTo(t, n), this.reduce(n);
 		}
-		at.prototype.convert = ot, at.prototype.revert = st, at.prototype.reduce = ct, at.prototype.mulTo = ut, at.prototype.sqrTo = lt;
-		function dt(e, t) {
+		ot.prototype.convert = st, ot.prototype.revert = ct, ot.prototype.reduce = lt, ot.prototype.mulTo = dt, ot.prototype.sqrTo = ut;
+		function ft(e, t) {
 			var n = e.bitLength(), r, i = S(1), a;
 			if (n <= 0) return i;
-			r = n < 18 ? 1 : n < 48 ? 3 : n < 144 ? 4 : n < 768 ? 5 : 6, a = n < 8 ? new z(t) : t.isEven() ? new at(t) : new W(t);
+			r = n < 18 ? 1 : n < 48 ? 3 : n < 144 ? 4 : n < 768 ? 5 : 6, a = n < 8 ? new z(t) : t.isEven() ? new ot(t) : new re(t);
 			var o = [], s = 3, c = r - 1, u = (1 << r) - 1;
 			if (o[1] = a.convert(this), r > 1) {
 				var d = l();
@@ -1650,7 +1650,7 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			}
 			return a.revert(i);
 		}
-		function ft(e) {
+		function pt(e) {
 			var t = this.s < 0 ? this.negate() : this.clone(), n = e.s < 0 ? e.negate() : e.clone();
 			if (t.compareTo(n) < 0) {
 				var r = t;
@@ -1661,7 +1661,7 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			for (i < a && (a = i), a > 0 && (t.rShiftTo(a, t), n.rShiftTo(a, n)); t.signum() > 0;) (i = t.getLowestSetBit()) > 0 && t.rShiftTo(i, t), (i = n.getLowestSetBit()) > 0 && n.rShiftTo(i, n), t.compareTo(n) >= 0 ? (t.subTo(n, t), t.rShiftTo(1, t)) : (n.subTo(t, n), n.rShiftTo(1, n));
 			return a > 0 && n.lShiftTo(a, n), n;
 		}
-		function pt(e) {
+		function mt(e) {
 			if (e <= 0) return 0;
 			var t = this.DV % e, n = this.s < 0 ? e - 1 : 0;
 			if (this.t > 0) {
@@ -1670,7 +1670,7 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			}
 			return n;
 		}
-		function mt(e) {
+		function ht(e) {
 			var t = e.isEven();
 			if (this.isEven() && t || e.signum() == 0) return c.ZERO;
 			for (var n = e.clone(), r = this.clone(), i = S(1), a = S(0), o = S(0), s = S(1); n.signum() != 0;) {
@@ -1684,7 +1684,7 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			else return s;
 			return s.signum() < 0 ? s.add(e) : s;
 		}
-		var ht = [
+		var q = [
 			2,
 			3,
 			5,
@@ -1853,17 +1853,17 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			983,
 			991,
 			997
-		], gt = (1 << 26) / ht[ht.length - 1];
+		], gt = (1 << 26) / q[q.length - 1];
 		function _t(e) {
 			var t, n = this.abs();
-			if (n.t == 1 && n[0] <= ht[ht.length - 1]) {
-				for (t = 0; t < ht.length; ++t) if (n[0] == ht[t]) return !0;
+			if (n.t == 1 && n[0] <= q[q.length - 1]) {
+				for (t = 0; t < q.length; ++t) if (n[0] == q[t]) return !0;
 				return !1;
 			}
 			if (n.isEven()) return !1;
-			for (t = 1; t < ht.length;) {
-				for (var r = ht[t], i = t + 1; i < ht.length && r < gt;) r *= ht[i++];
-				for (r = n.modInt(r); t < i;) if (r % ht[t++] == 0) return !1;
+			for (t = 1; t < q.length;) {
+				for (var r = q[t], i = t + 1; i < q.length && r < gt;) r *= q[i++];
+				for (r = n.modInt(r); t < i;) if (r % q[t++] == 0) return !1;
 			}
 			return n.millerRabin(e);
 		}
@@ -1871,9 +1871,9 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			var t = this.subtract(c.ONE), n = t.getLowestSetBit();
 			if (n <= 0) return !1;
 			var r = t.shiftRight(n);
-			e = e + 1 >> 1, e > ht.length && (e = ht.length);
+			e = e + 1 >> 1, e > q.length && (e = q.length);
 			for (var i = l(), a = 0; a < e; ++a) {
-				i.fromInt(ht[Math.floor(Math.random() * ht.length)]);
+				i.fromInt(q[Math.floor(Math.random() * q.length)]);
 				var o = i.modPow(r, this);
 				if (o.compareTo(c.ONE) != 0 && o.compareTo(t) != 0) {
 					for (var s = 1; s++ < n && o.compareTo(t) != 0;) if (o = o.modPowInt(2, this), o.compareTo(c.ONE) == 0) return !1;
@@ -1882,7 +1882,7 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			}
 			return !0;
 		}
-		c.prototype.chunkSize = me, c.prototype.toRadix = ge, c.prototype.fromRadix = _e, c.prototype.fromNumber = ve, c.prototype.bitwiseTo = q, c.prototype.changeBit = Re, c.prototype.addTo = He, c.prototype.dMultiply = Xe, c.prototype.dAddOffset = Ze, c.prototype.multiplyLowerTo = rt, c.prototype.multiplyUpperTo = it, c.prototype.modInt = pt, c.prototype.millerRabin = vt, c.prototype.clone = de, c.prototype.intValue = G, c.prototype.byteValue = fe, c.prototype.shortValue = pe, c.prototype.signum = he, c.prototype.toByteArray = ye, c.prototype.equals = be, c.prototype.min = xe, c.prototype.max = K, c.prototype.and = Ce, c.prototype.or = Te, c.prototype.xor = De, c.prototype.andNot = ke, c.prototype.not = Ae, c.prototype.shiftLeft = je, c.prototype.shiftRight = Me, c.prototype.getLowestSetBit = Pe, c.prototype.bitCount = Ie, c.prototype.testBit = Le, c.prototype.setBit = ze, c.prototype.clearBit = Be, c.prototype.flipBit = Ve, c.prototype.add = Ue, c.prototype.subtract = We, c.prototype.multiply = Ge, c.prototype.divide = qe, c.prototype.remainder = Je, c.prototype.divideAndRemainder = Ye, c.prototype.modPow = dt, c.prototype.modInverse = mt, c.prototype.pow = nt, c.prototype.gcd = ft, c.prototype.isProbablePrime = _t, c.prototype.square = Ke;
+		c.prototype.chunkSize = he, c.prototype.toRadix = _e, c.prototype.fromRadix = ve, c.prototype.fromNumber = ye, c.prototype.bitwiseTo = K, c.prototype.changeBit = ze, c.prototype.addTo = Ue, c.prototype.dMultiply = Ze, c.prototype.dAddOffset = Qe, c.prototype.multiplyLowerTo = it, c.prototype.multiplyUpperTo = at, c.prototype.modInt = mt, c.prototype.millerRabin = vt, c.prototype.clone = fe, c.prototype.intValue = W, c.prototype.byteValue = pe, c.prototype.shortValue = me, c.prototype.signum = ge, c.prototype.toByteArray = be, c.prototype.equals = xe, c.prototype.min = Se, c.prototype.max = G, c.prototype.and = we, c.prototype.or = Ee, c.prototype.xor = Oe, c.prototype.andNot = Ae, c.prototype.not = je, c.prototype.shiftLeft = Me, c.prototype.shiftRight = Ne, c.prototype.getLowestSetBit = Fe, c.prototype.bitCount = Le, c.prototype.testBit = Re, c.prototype.setBit = Be, c.prototype.clearBit = Ve, c.prototype.flipBit = He, c.prototype.add = We, c.prototype.subtract = Ge, c.prototype.multiply = Ke, c.prototype.divide = Je, c.prototype.remainder = Ye, c.prototype.divideAndRemainder = Xe, c.prototype.modPow = ft, c.prototype.modInverse = ht, c.prototype.pow = rt, c.prototype.gcd = pt, c.prototype.isProbablePrime = _t, c.prototype.square = qe;
 		var J = c;
 		if (J.prototype.IsNegative = function() {
 			return this.compareTo(J.ZERO) == -1;
@@ -3416,8 +3416,8 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 			return n;
 		};
 	})();
-})), rt = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
-	var n = nt(), r = 10 ** 5;
+})), it = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
+	var n = rt(), r = 10 ** 5;
 	function i(e) {
 		return e.map(function(e) {
 			return {
@@ -3603,7 +3603,7 @@ var nt = /* @__PURE__ */ o(((e, t) => {
 		ClipperLib: n
 	};
 })))(), 1);
-function it(e, t, n, r) {
+function at(e, t, n, r) {
 	let i = Number.isFinite(e.x) ? Number(e.x) : (t.left + t.right) / 2, a = Number.isFinite(e.y) ? Number(e.y) : (t.bottom + t.top) / 2;
 	return {
 		x: n.x + Math.max(t.left, Math.min(t.right, i)),
@@ -3617,15 +3617,15 @@ function it(e, t, n, r) {
 		clearance: r
 	};
 }
-var at = (e, t) => (e.x - t.x) ** 2 + (e.y - t.y) ** 2;
-function ot(e, t, n) {
-	let r = at(t, n), i = r === 0 ? 0 : Math.max(0, Math.min(1, ((e.x - t.x) * (n.x - t.x) + (e.y - t.y) * (n.y - t.y)) / r));
+var ot = (e, t) => (e.x - t.x) ** 2 + (e.y - t.y) ** 2;
+function st(e, t, n) {
+	let r = ot(t, n), i = r === 0 ? 0 : Math.max(0, Math.min(1, ((e.x - t.x) * (n.x - t.x) + (e.y - t.y) * (n.y - t.y)) / r));
 	return {
 		x: t.x + (n.x - t.x) * i,
 		y: t.y + (n.y - t.y) * i
 	};
 }
-function st(e, t) {
+function ct(e, t) {
 	let n = !1;
 	for (let r = 0, i = t.length - 1; r < t.length; i = r++) {
 		let a = t[r], o = t[i];
@@ -3633,7 +3633,7 @@ function st(e, t) {
 	}
 	return n;
 }
-function ct(e, t) {
+function lt(e, t) {
 	let n = t.bounds;
 	if (!n) return;
 	if (![
@@ -3645,7 +3645,7 @@ function ct(e, t) {
 		n.bottom,
 		t.clearance ?? 12
 	].every(Number.isFinite) || n.left > n.right || n.top > n.bottom || (t.clearance ?? 12) < 0) throw TypeError("Speaker tail target requires finite coordinates, ordered bounds and nonnegative clearance.");
-	if (e.length < 3 || st(t, e)) return;
+	if (e.length < 3 || ct(t, e)) return;
 	let r = (e) => ({
 		x: Math.max(n.left, Math.min(n.right, e.x)),
 		y: Math.max(n.top, Math.min(n.bottom, e.y))
@@ -3671,8 +3671,8 @@ function ct(e, t) {
 		let s = e[o], c = e[(o + 1) % e.length], l = [
 			s,
 			c,
-			...i.map((e) => ot(e, s, c)),
-			ot(t, s, c)
+			...i.map((e) => st(e, s, c)),
+			st(t, s, c)
 		];
 		for (let e of [n.left, n.right]) {
 			let t = (e - s.x) / (c.x - s.x);
@@ -3689,9 +3689,9 @@ function ct(e, t) {
 			});
 		}
 		for (let e of l) {
-			let n = at(e, r(e));
+			let n = ot(e, r(e));
 			if (n < 1e-12) return;
-			let i = at(e, t);
+			let i = ot(e, t);
 			(!a || n < a.distance - 1e-9 || Math.abs(n - a.distance) < 1e-9 && i < a.aimDistance) && (a = {
 				edgeIndex: o,
 				point: e,
@@ -3709,13 +3709,13 @@ function ct(e, t) {
 	}, l = (t.clearance ?? 12) + 2;
 	if (Math.sqrt(a.distance) <= l) return;
 	let u = 0, d = s;
-	if (!(Math.sqrt(at(t, r(t))) > l)) {
+	if (!(Math.sqrt(ot(t, r(t))) > l)) {
 		for (let e = 0; e < 48; e++) {
 			let e = (u + d) / 2, t = {
 				x: o.x + c.x * e,
 				y: o.y + c.y * e
 			};
-			Math.sqrt(at(t, r(t))) > l ? u = e : d = e;
+			Math.sqrt(ot(t, r(t))) > l ? u = e : d = e;
 		}
 		return {
 			edgeIndex: a.edgeIndex,
@@ -3729,16 +3729,16 @@ function ct(e, t) {
 }
 //#endregion
 //#region src/bubble-svg.ts
-var lt = 18, ut = Object.freeze({
+var ut = 18, dt = Object.freeze({
 	x: 0,
 	y: 0,
 	scalePercent: 100
 });
-function dt(e) {
+function ft(e) {
 	if (typeof e != "number" || !Number.isFinite(e) || e <= 0) throw TypeError("Bubble tail length must be greater than zero.");
 	return e;
 }
-function ft(e) {
+function pt(e) {
 	if (e.length !== 2 && e.length !== 3) throw TypeError("Bubble offset must be [x, y] or [x, y, scale].");
 	let [t, n, r = 100] = e;
 	if (![
@@ -3752,7 +3752,7 @@ function ft(e) {
 		scalePercent: r
 	});
 }
-var pt = Object.freeze([
+var mt = Object.freeze([
 	"NORMAL",
 	"THINKING",
 	"DREAMING",
@@ -3763,15 +3763,15 @@ var pt = Object.freeze([
 	"ANNOUNCEMENT",
 	"NARRATION",
 	"NO_BUBBLE"
-]), mt = Object.freeze({
+]), ht = Object.freeze({
 	height: 96,
 	width: 176
-}), ht = Object.freeze({
+}), q = Object.freeze({
 	height: 0,
 	width: 0
 });
 function gt(...e) {
-	return e.some((e) => e === "THINKING" || e === "DREAMING") ? mt : ht;
+	return e.some((e) => e === "THINKING" || e === "DREAMING") ? ht : q;
 }
 var _t = 2, vt = 400, J = /* @__PURE__ */ new Map(), yt = 128;
 function bt(e, t, n) {
@@ -3952,7 +3952,7 @@ function Nt(e) {
 }
 function Pt(e, t, n, r) {
 	if (n.bounds) {
-		let t = ct(e, n);
+		let t = lt(e, n);
 		if (!t) return;
 		let r = [
 			...e.slice(0, t.edgeIndex + 1),
@@ -4018,7 +4018,7 @@ function Rt(e) {
 function zt(e, t, n, r = "") {
 	return `<path d="${Lt(e)}" fill="${t}" stroke="${n}" stroke-width="3" stroke-linejoin="round" ${r}/>`;
 }
-function Bt(e, t, n, r, i, a = "", o, s = lt) {
+function Bt(e, t, n, r, i, a = "", o, s = ut) {
 	let c = kt(n, t), l = Math.hypot(c.x, c.y);
 	if (o === void 0 && !(l > 0)) throw TypeError("Bubble body center and tail tip must differ.");
 	let u = o === void 0 ? Mt(e, t, {
@@ -4026,7 +4026,7 @@ function Bt(e, t, n, r, i, a = "", o, s = lt) {
 		y: c.y / l
 	}, 0, n) : Pt(e, t, o, s);
 	if (u === void 0) return zt(e, r, i, a);
-	let d = (e) => e.map(({ x: e, y: t }) => [e, t]), f = rt.default.union([d(e)], [[d([
+	let d = (e) => e.map(({ x: e, y: t }) => [e, t]), f = it.default.union([d(e)], [[d([
 		u.base[0],
 		u.tip,
 		u.base[1]
@@ -4087,7 +4087,7 @@ function Ut(e, t, n, r) {
 	});
 	return `<path d="M ${i(o.x)} ${i(o.y)} ${s.join(" ")} Z" fill="${n}" stroke="${r}" stroke-width="3" stroke-linejoin="round"/>`;
 }
-function Wt(e, t, n, r, i, a, o, s = lt) {
+function Wt(e, t, n, r, i, a, o, s = ut) {
 	let c = kt(n, t), l = Math.hypot(c.x, c.y), u = o === void 0 ? Mt(e, t, {
 		x: c.x / l,
 		y: c.y / l
@@ -4167,7 +4167,7 @@ function qt(e, t, n) {
 function Jt(e) {
 	let t = gt(e.style), n = Math.max(Tt(e.width, 220), t.width), r = Math.max(Tt(e.height, 112), t.height), i = Et(e.tailDirection);
 	if (i === null) throw TypeError("Bubble body center offset requires a tail direction.");
-	let a = dt(e.tailLength ?? lt), o = ft(e.offset), s = {
+	let a = ft(e.tailLength ?? ut), o = pt(e.offset), s = {
 		x: n / 2,
 		y: r / 2
 	}, c = It(qt(e.style, n, r), n, r, i, a, o);
@@ -4212,12 +4212,12 @@ function Yt(e, t, n, r, i, a, o, s, c) {
 	}
 }
 function Xt(e) {
-	if (!pt.includes(e.style)) throw TypeError(`Unsupported Bubble visual style: ${String(e.style)}`);
+	if (!mt.includes(e.style)) throw TypeError(`Unsupported Bubble visual style: ${String(e.style)}`);
 	if (!Array.isArray(e.lines) || e.lines.some((e) => typeof e != "string")) throw TypeError("lines must be an array of strings.");
 	let t = Tt(e.width, 220), n = Tt(e.height, 112), r = Tt(e.fontSize, 15), i = Et(e.tailDirection), a = e.tailTarget;
 	if (a !== void 0 && (!Number.isFinite(a.x) || !Number.isFinite(a.y))) throw TypeError("tailTarget coordinates must be finite.");
-	let o = dt(e.tailLength ?? lt), s = e.offset === void 0 ? ut : ft(e.offset), c = e.shapeTransition;
-	if (c !== void 0 && (!pt.includes(c.from) || !pt.includes(c.to) || !Number.isFinite(c.progress) || c.progress < 0 || c.progress > 1)) throw TypeError("Bubble shape transition is invalid.");
+	let o = ft(e.tailLength ?? ut), s = e.offset === void 0 ? dt : pt(e.offset), c = e.shapeTransition;
+	if (c !== void 0 && (!mt.includes(c.from) || !mt.includes(c.to) || !Number.isFinite(c.progress) || c.progress < 0 || c.progress > 1)) throw TypeError("Bubble shape transition is invalid.");
 	let l = gt(e.style, ...c === void 0 ? [] : [c.from, c.to]), u = Math.max(t, l.width), d = Math.max(n, l.height), f = e.fillColor ?? "#fff4cc", p = e.borderColor ?? "#6f5b45", m = e.textColor ?? "#25283a", h = e.fontFamily ?? "Noto Sans JP, sans-serif", g = r * 1.35, _ = d / 2 - (e.lines.length - 1) * g / 2 + r * .35, v = i === null ? 1 : s.scalePercent / 100, y = i === null ? {
 		x: u / 2,
 		y: d / 2
@@ -5341,6 +5341,8 @@ var ja = Object.freeze([
 	"tailLength",
 	"offset",
 	"visualStyle",
+	"fillColor",
+	"borderColor",
 	"portrait",
 	"continueIndicator",
 	"reveal",
@@ -5570,7 +5572,7 @@ function eo(e, t) {
 	let c = e.ease ?? "easeInOut";
 	if (typeof c != "string" || !Ka.has(c)) throw new Q("BUBBLE-COMPOSITION-001", `${t}.ease is invalid.`);
 	let l = e.visualStyle;
-	if (l !== void 0 && (typeof l != "string" || !pt.includes(l))) throw new Q("BUBBLE-COMPOSITION-001", `${t}.visualStyle is invalid.`);
+	if (l !== void 0 && (typeof l != "string" || !mt.includes(l))) throw new Q("BUBBLE-COMPOSITION-001", `${t}.visualStyle is invalid.`);
 	return Object.freeze({
 		name: e.name,
 		...r === void 0 ? {} : { durationSeconds: r },
@@ -5601,7 +5603,11 @@ function to(e) {
 	}
 	return Object.freeze(t);
 }
-function no(e) {
+function no(e, t) {
+	if (typeof e != "string" || !/^(?:#[0-9a-f]{3,8}|[a-z]+|(?:rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/iu.test(e.trim()) || /^url$/iu.test(e.trim())) throw new Q("BUBBLE-COMPOSITION-001", `${t} must be a CSS colour such as #dbeeff or rgb(219, 238, 255).`);
+	return e.trim();
+}
+function ro(e) {
 	if (!qa(e)) throw new Q("BUBBLE-COMPOSITION-001", "Bubble style must be an object.");
 	Ja(e, ["name", "textStyle"], [
 		"placement",
@@ -5611,6 +5617,8 @@ function no(e) {
 		"tailLength",
 		"offset",
 		"visualStyle",
+		"fillColor",
+		"borderColor",
 		"portrait",
 		"continueIndicator",
 		"reveal",
@@ -5626,28 +5634,28 @@ function no(e) {
 	}
 	let i = to(e.audio), a = e.showAnimation === void 0 ? void 0 : eo(e.showAnimation, "Bubble showAnimation"), o = e.hideAnimation === void 0 ? void 0 : eo(e.hideAnimation, "Bubble hideAnimation"), s;
 	try {
-		s = Je(e.placement ?? "up-right");
+		s = Ye(e.placement ?? "up-right");
 	} catch (e) {
 		throw new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble placement is invalid.");
 	}
 	let c, l, u;
 	try {
-		c = Qe(e.distance ?? 12), l = $e(e.tailLength ?? 18), u = e.offset === void 0 ? Xe : et(e.offset);
+		c = $e(e.distance ?? 12), l = et(e.tailLength ?? 18), u = e.offset === void 0 ? Ze : tt(e.offset);
 	} catch (e) {
 		throw new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble actor-relative transform is invalid.");
 	}
 	let d = e.visualStyle ?? "NORMAL";
-	if (typeof d != "string" || !pt.includes(d)) throw new Q("BUBBLE-COMPOSITION-001", `Unsupported Bubble visual style: ${String(d)}`);
+	if (typeof d != "string" || !mt.includes(d)) throw new Q("BUBBLE-COMPOSITION-001", `Unsupported Bubble visual style: ${String(d)}`);
 	let f;
 	if (e.maxWidth !== void 0) {
 		if (typeof e.maxWidth != "number" || !Number.isFinite(e.maxWidth) || e.maxWidth <= 0) throw new Q("BUBBLE-COMPOSITION-001", "Bubble style maxWidth must be a positive finite number.");
 		f = e.maxWidth;
 	}
-	let p = e.textLocale === void 0 ? void 0 : Ya(e.textLocale, "Bubble style text locale"), m = Na(e);
+	let p = e.textLocale === void 0 ? void 0 : Ya(e.textLocale, "Bubble style text locale"), m = e.fillColor === void 0 ? void 0 : no(e.fillColor, "Bubble style fillColor"), h = e.borderColor === void 0 ? void 0 : no(e.borderColor, "Bubble style borderColor"), g = Na(e);
 	return Object.freeze({
 		name: Ya(e.name, "Bubble style name"),
 		textStyle: Ya(e.textStyle, "Bubble text style name"),
-		layoutProfile: m,
+		layoutProfile: g,
 		...f === void 0 ? {} : { maxWidth: f },
 		...p === void 0 ? {} : { textLocale: p },
 		placement: s,
@@ -5655,6 +5663,8 @@ function no(e) {
 		tailLength: l,
 		offset: u,
 		visualStyle: d,
+		...m === void 0 ? {} : { fillColor: m },
+		...h === void 0 ? {} : { borderColor: h },
 		...t === void 0 ? {} : { portrait: t },
 		...n === void 0 ? {} : { continueIndicator: n },
 		...r === void 0 ? {} : { reveal: r },
@@ -5663,13 +5673,13 @@ function no(e) {
 		...o === void 0 ? {} : { hideAnimation: o }
 	});
 }
-function ro(e) {
+function io(e) {
 	if (e !== void 0) {
 		if (!qa(e) || typeof e.applyToTarget != "function" || typeof e.getMimeType != "function" || typeof e.isRegistered != "function") throw TypeError("Bubble image capability must provide applyToTarget, getMimeType, and isRegistered.");
 		return e;
 	}
 }
-function io(e) {
+function ao(e) {
 	if (e !== void 0) {
 		if (!qa(e) || typeof e.playSound != "function") throw TypeError("Bubble audio capability must provide playSound.");
 		if (e.isRegistered !== void 0 && typeof e.isRegistered != "function") throw TypeError("Bubble audio capability isRegistered must be a function.");
@@ -5677,76 +5687,76 @@ function io(e) {
 		return e;
 	}
 }
-function ao(e) {
+function oo(e) {
 	if (e === void 0) throw new Q("BUBBLE-COMPOSITION-006", "Bubble image assets require an image capability. Provide options.imageResolver.");
 	return e;
 }
-function oo(e) {
+function so(e) {
 	if (!qa(e) || typeof e.setText != "function" || typeof e.releaseTarget != "function") throw TypeError("Bubble text capability must provide setText and releaseTarget.");
 	return e;
 }
-function so() {
+function co() {
 	return Object.freeze({
 		setTimeout: (e, t) => globalThis.setTimeout(e, t),
 		clearTimeout: (e) => globalThis.clearTimeout(e)
 	});
 }
-function co(e) {
+function lo(e) {
 	if (!qa(e) || typeof e.setTimeout != "function" || typeof e.clearTimeout != "function") throw TypeError("Bubble scheduler must provide setTimeout and clearTimeout.");
 	return e;
 }
-function lo(e, t) {
+function uo(e, t) {
 	if (!qa(e) || typeof e.id != "string" || e.id.length === 0 || typeof e.isStage != "boolean") throw new Q("BUBBLE-COMPOSITION-004", `${t} must provide id and isStage.`);
 	return e;
 }
-function uo(e) {
+function fo(e) {
 	if (typeof e != "object" || !e) throw new Q("BUBBLE-COMPOSITION-004", "Bubble text target must be a non-null object.");
 	return e;
 }
-function fo(e, t) {
+function po(e, t) {
 	if (!qa(e) || !qa(e.targets) || typeof e.setLayerVisible != "function" || typeof e.updateStyle != "function" || typeof e.show != "function" || typeof e.hide != "function" || typeof e.dispose != "function") throw new Q("BUBBLE-COMPOSITION-004", "Bubble surface is invalid.");
 	let n = e.targets;
-	uo(n.text);
+	fo(n.text);
 	let r = /* @__PURE__ */ new Set(), i = (e, t) => {
 		let i = n[e];
 		if (!t && i === void 0) return;
-		let a = lo(i, `Bubble surface ${e}`);
+		let a = uo(i, `Bubble surface ${e}`);
 		if (r.has(a.id)) throw new Q("BUBBLE-COMPOSITION-004", "Bubble image layers must use distinct target IDs.");
 		r.add(a.id);
 	};
 	return i("portraitBase", t.portrait !== void 0), i("portraitBlink", t.portrait?.blink !== void 0), i("portraitLipSync", t.portrait?.lipSync !== void 0), i("continueIndicator", t.continueIndicator !== void 0), i("continueIndicatorNext", !1), e;
 }
-function po(e, t) {
+function mo(e, t) {
 	if (e === void 0) throw new Q("BUBBLE-COMPOSITION-006", `Bubble image capability is required for: ${t}. Provide options.imageResolver.`);
 	if (!e.isRegistered(t)) throw new Q("BUBBLE-COMPOSITION-003", `Bubble image asset is not registered: ${t}`);
 	if (!e.getMimeType(t).startsWith("image/")) throw new Q("BUBBLE-COMPOSITION-003", `Bubble asset is not an image: ${t}`);
 }
-function mo(e, t) {
+function ho(e, t) {
 	if (e === void 0) throw new Q("BUBBLE-COMPOSITION-006", `Bubble audio assets require an audio capability: ${t}. Provide options.audio.`);
 	if (e.isRegistered?.(t) === !1) throw new Q("BUBBLE-COMPOSITION-003", `Bubble audio asset is not registered: ${t}`);
 	let n = e.getMimeType?.(t);
 	if (n !== void 0 && !n.startsWith("audio/")) throw new Q("BUBBLE-COMPOSITION-003", `Bubble asset is not audio: ${t}`);
 }
-function ho(e) {
+function go(e) {
 	return [...e.portrait === void 0 ? [] : [
 		e.portrait.base,
 		...e.portrait.blink?.frames ?? [],
 		...e.portrait.lipSync?.frames ?? []
 	], ...e.continueIndicator?.frames ?? []];
 }
-function go(e) {
+function _o(e) {
 	let t = e.setRichText;
 	if (typeof t != "function") throw new Q("BUBBLE-COMPOSITION-007", "Bubble ruby content requires the text capability setRichText method.");
 	return t;
 }
-function _o(e, t, n, r) {
+function vo(e, t, n, r) {
 	return !fa(e) && typeof r.splitRichText == "function" ? r.splitRichText({
 		reveal: t,
 		runs: e,
 		styleName: n
 	}) : wa(e, t);
 }
-function vo(e, t, n) {
+function yo(e, t, n) {
 	if (t.layoutProfile === "scratch-default") return Fa(e, (e) => typeof n.measureText == "function" ? n.measureText({
 		styleName: t.textStyle,
 		text: e
@@ -5763,11 +5773,11 @@ function vo(e, t, n) {
 		}) ?? 0
 	}).lines.map(({ text: e }) => e).join("\n");
 }
-function yo(e, t) {
+function bo(e, t) {
 	if (e.length === 1) throw e[0];
 	if (e.length > 1) throw AggregateError(e, t);
 }
-function bo(e) {
+function xo(e) {
 	let t = !1, n = 0, r = 0, i, a = Promise.resolve(), o = 0, s = !0, c = e.animation.frameIntervalSeconds * 1e3, l = async (t) => {
 		let n = e.animation.frames[t];
 		n !== void 0 && await e.imageResolver.applyToTarget(n, e.target);
@@ -5818,7 +5828,7 @@ function bo(e) {
 		}
 	});
 }
-function xo(e) {
+function So(e) {
 	if (!qa(e)) throw new Q("BUBBLE-COMPOSITION-001", "Show bubble input must be an object.");
 	if (Ja(e, [
 		"actor",
@@ -5851,12 +5861,12 @@ function xo(e) {
 		...r === void 0 ? {} : { reveal: r }
 	};
 }
-function So(e) {
+function Co(e) {
 	if (!qa(e)) throw TypeError("Bubble composition options must be an object.");
-	let t = ro(e.imageResolver), n = io(e.audio), r = oo(e.textCapability);
+	let t = io(e.imageResolver), n = ao(e.audio), r = so(e.textCapability);
 	if (typeof e.createSurface != "function") throw TypeError("Bubble composition createSurface must be a function.");
 	if (e.onAnimationError !== void 0 && typeof e.onAnimationError != "function") throw TypeError("Bubble composition onAnimationError must be a function.");
-	let i = co(e.scheduler ?? so()), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), c = !1, l = () => {
+	let i = lo(e.scheduler ?? co()), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), c = !1, l = () => {
 		if (c) throw new Q("BUBBLE-COMPOSITION-005", "Bubble composition has been disposed.");
 	}, u = async (e, t) => {
 		let n = (s.get(e) ?? Promise.resolve()).catch(() => void 0).then(t);
@@ -5877,8 +5887,8 @@ function So(e) {
 			reveal: s.reveal
 		}));
 		let d = s.content, f = (e) => {
-			let n = new Set(ho(e)), r = n.size === 0 ? void 0 : ao(t);
-			for (let e of n) po(r, e);
+			let n = new Set(go(e)), r = n.size === 0 ? void 0 : oo(t);
+			for (let e of n) mo(r, e);
 			return r;
 		}, p = f(u);
 		for (let e of [
@@ -5886,13 +5896,13 @@ function So(e) {
 			u.audio?.reveal,
 			u.audio?.finish,
 			u.reveal?.sound
-		]) e !== void 0 && mo(n, e);
+		]) e !== void 0 && ho(n, e);
 		let m = async (e, t = !1) => {
 			e !== void 0 && n !== void 0 && await n.playSound(e, { untilDone: t });
 		}, h = async (e, t, n) => {
-			let r = ho(e).length === 0 ? void 0 : ao(t), i = [];
+			let r = go(e).length === 0 ? void 0 : oo(t), i = [];
 			if (e.portrait) {
-				let t = ao(r);
+				let t = oo(r);
 				i.push(Promise.resolve(t.applyToTarget(e.portrait.base, n.targets.portraitBase)));
 				let a = e.portrait.blink?.frames[0];
 				a !== void 0 && i.push(Promise.resolve(t.applyToTarget(a, n.targets.portraitBlink)));
@@ -5902,28 +5912,28 @@ function So(e) {
 			n.setContinueIndicatorMix?.(0);
 			let a = e.continueIndicator?.frames[0];
 			if (a !== void 0) {
-				let e = ao(r);
+				let e = oo(r);
 				i.push(Promise.resolve(e.applyToTarget(a, n.targets.continueIndicator)));
 			}
 			await Promise.all(i);
 		}, g = (t, n, r) => {
-			x = t.portrait?.blink === void 0 ? void 0 : bo({
+			x = t.portrait?.blink === void 0 ? void 0 : xo({
 				actorKey: s.actorKey,
 				layer: "portraitBlink",
 				animation: t.portrait.blink,
 				target: r.targets.portraitBlink,
-				imageResolver: ao(n),
+				imageResolver: oo(n),
 				scheduler: i,
 				...e.onAnimationError === void 0 ? {} : { onError: e.onAnimationError }
-			}), S = t.portrait?.lipSync === void 0 ? void 0 : bo({
+			}), S = t.portrait?.lipSync === void 0 ? void 0 : xo({
 				actorKey: s.actorKey,
 				layer: "portraitLipSync",
 				animation: t.portrait.lipSync,
 				target: r.targets.portraitLipSync,
-				imageResolver: ao(n),
+				imageResolver: oo(n),
 				scheduler: i,
 				...e.onAnimationError === void 0 ? {} : { onError: e.onAnimationError }
-			}), C = t.continueIndicator === void 0 ? void 0 : bo({
+			}), C = t.continueIndicator === void 0 ? void 0 : xo({
 				actorKey: s.actorKey,
 				layer: "continueIndicator",
 				animation: t.continueIndicator,
@@ -5932,22 +5942,22 @@ function So(e) {
 					setMix: (e) => r.setContinueIndicatorMix(e)
 				} } : {},
 				target: r.targets.continueIndicator,
-				imageResolver: ao(n),
+				imageResolver: oo(n),
 				scheduler: i,
 				...e.onAnimationError === void 0 ? {} : { onError: e.onAnimationError }
 			});
 		}, _ = o.get(s.actorKey);
 		_ && await _.close();
-		let v, y = !1, b = !1, x, S, C, w = u.reveal, T = w ? _o(s.content, w, u.textStyle, r) : Object.freeze([s.content]), E = w ? Math.min(1, T.length) : 1, D, O = 0;
+		let v, y = !1, b = !1, x, S, C, w = u.reveal, T = w ? vo(s.content, w, u.textStyle, r) : Object.freeze([s.content]), E = w ? Math.min(1, T.length) : 1, D, O = 0;
 		try {
-			v = fo(await e.createSurface(Object.freeze({
+			v = po(await e.createSurface(Object.freeze({
 				actor: s.actor,
 				actorKey: s.actorKey,
 				kind: s.kind,
 				style: u
 			})), u);
 			let t = (e, t, n) => {
-				go(r)({
+				_o(r)({
 					runs: e,
 					styleName: t.textStyle,
 					target: n,
@@ -5966,7 +5976,7 @@ function So(e) {
 				};
 			}, l = (e, t) => {
 				if (!v) return;
-				let n = vo(e, t, r);
+				let n = yo(e, t, r);
 				v.setTextLineCount?.(n.split("\n").length), r.setText({
 					styleName: t.textStyle,
 					target: v.targets.text,
@@ -6029,32 +6039,32 @@ function So(e) {
 						return Promise.reject(new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble text is invalid."));
 					}
 					return M = M.then(async () => {
-						v && (P(), d = t, w ? (T = _o(t, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && k(t), await N(), I()) : await N());
+						v && (P(), d = t, w ? (T = vo(t, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && k(t), await N(), I()) : await N());
 					}), M;
 				},
 				updateStyle(e) {
 					if (j) return Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`));
 					let t;
 					try {
-						t = no(e);
+						t = ro(e);
 					} catch (e) {
 						return Promise.reject(e);
 					}
 					return M = M.then(async () => {
 						if (!v) return;
-						fo(v, t);
+						po(v, t);
 						let e = f(t);
 						for (let e of [
 							t.audio?.voice,
 							t.audio?.reveal,
 							t.audio?.finish,
 							t.reveal?.sound
-						]) e !== void 0 && mo(n, e);
+						]) e !== void 0 && ho(n, e);
 						await Promise.all([
 							x?.stop(),
 							S?.stop(),
 							C?.stop()
-						]), await h(t, e, v), await v.updateStyle(t), u = t, w = t.reveal, T = w ? _o(d, w, t.textStyle, r) : Object.freeze([d]), E = w ? Math.min(1, T.length) : 1, P(), w?.layout === "RESERVED" && k(d, t), await _(d, t), g(t, e, v), await Promise.all([
+						]), await h(t, e, v), await v.updateStyle(t), u = t, w = t.reveal, T = w ? vo(d, w, t.textStyle, r) : Object.freeze([d]), E = w ? Math.min(1, T.length) : 1, P(), w?.layout === "RESERVED" && k(d, t), await _(d, t), g(t, e, v), await Promise.all([
 							v.setLayerVisible("portraitBase", t.portrait !== void 0),
 							v.setLayerVisible("portraitBlink", t.portrait?.blink !== void 0),
 							v.setLayerVisible("portraitLipSync", !1),
@@ -6086,7 +6096,7 @@ function So(e) {
 						if (P(), e.unit !== void 0 && (w = va({
 							...w ?? {},
 							unit: e.unit
-						}), T = _o(d, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && v && k(d)), w) for (; await F(););
+						}), T = vo(d, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && v && k(d)), w) for (; await F(););
 						let n = e.condition;
 						if (n === void 0 && t === 0) {
 							await m(u.audio?.finish);
@@ -6165,7 +6175,7 @@ function So(e) {
 					} catch (t) {
 						e.push(t);
 					}
-					o.get(s.actorKey) === L && o.delete(s.actorKey), yo(e, `Failed to close bubble: ${s.actorKey}`);
+					o.get(s.actorKey) === L && o.delete(s.actorKey), bo(e, `Failed to close bubble: ${s.actorKey}`);
 				}
 			});
 			return o.set(s.actorKey, L), I(), u.showAnimation !== void 0 && await L.animate(u.showAnimation), L;
@@ -6197,7 +6207,7 @@ function So(e) {
 	return Object.freeze({
 		defineStyle(e) {
 			l();
-			let t = no(e);
+			let t = ro(e);
 			a.set(t.name, t);
 		},
 		hasActiveBubble(e) {
@@ -6205,7 +6215,7 @@ function So(e) {
 		},
 		async show(e) {
 			l();
-			let t = xo(e);
+			let t = So(e);
 			return u(t.actorKey, () => d(t));
 		},
 		releaseTarget(e) {
@@ -6216,79 +6226,79 @@ function So(e) {
 			});
 		},
 		async releaseAll() {
-			l(), await Promise.allSettled([...s.values()]), yo((await Promise.allSettled([...o.values()].map((e) => e.close()))).flatMap((e) => e.status === "rejected" ? [e.reason] : []), "Failed to release all bubbles");
+			l(), await Promise.allSettled([...s.values()]), bo((await Promise.allSettled([...o.values()].map((e) => e.close()))).flatMap((e) => e.status === "rejected" ? [e.reason] : []), "Failed to release all bubbles");
 		},
 		async dispose() {
 			if (c) return;
 			c = !0, await Promise.allSettled([...s.values()]);
 			let e = await Promise.allSettled([...o.values()].map((e) => e.close()));
-			a.clear(), yo(e.flatMap((e) => e.status === "rejected" ? [e.reason] : []), "Failed to dispose bubble composition");
+			a.clear(), bo(e.flatMap((e) => e.status === "rejected" ? [e.reason] : []), "Failed to dispose bubble composition");
 		}
 	});
 }
 //#endregion
 //#region src/turbowarp-svg-text-adapter.ts
-function Co(e) {
+function wo(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function wo(e) {
-	if (!Co(e) || typeof e.setText != "function" || typeof e.releaseTextActor != "function") throw TypeError("TurboWarp-SVG-Text adapter requires setText and releaseTextActor.");
-	return e;
-}
 function To(e) {
-	if (!Co(e) || typeof e.setText != "function" || typeof e.releaseTarget != "function") throw TypeError("SVG Text composition adapter requires setText and releaseTarget.");
+	if (!wo(e) || typeof e.setText != "function" || typeof e.releaseTextActor != "function") throw TypeError("TurboWarp-SVG-Text adapter requires setText and releaseTextActor.");
 	return e;
 }
 function Eo(e) {
-	if (!Co(e) || typeof e.layoutText != "function") throw TypeError("SVG Text overlay adapter requires the layoutText composition API.");
+	if (!wo(e) || typeof e.setText != "function" || typeof e.releaseTarget != "function") throw TypeError("SVG Text composition adapter requires setText and releaseTarget.");
 	return e;
 }
-function Do(e, t) {
+function Do(e) {
+	if (!wo(e) || typeof e.layoutText != "function") throw TypeError("SVG Text overlay adapter requires the layoutText composition API.");
+	return e;
+}
+function Oo(e, t) {
 	let n = Number(e);
 	if (!Number.isFinite(n)) throw TypeError(`${t} must be a finite number.`);
 	return n;
 }
-function Oo(e) {
-	if (!Co(e) || !Co(e.style) || !Array.isArray(e.lines)) throw TypeError("SVG Text layout result is invalid.");
+function ko(e) {
+	if (!wo(e) || !wo(e.style) || !Array.isArray(e.lines)) throw TypeError("SVG Text layout result is invalid.");
 	let t = e.style, n = t.alignment;
 	if (n !== "left" && n !== "center" && n !== "right") throw TypeError("SVG Text layout alignment is invalid.");
-	let r = Do(e.width, "SVG Text layout width"), i = Do(e.height, "SVG Text layout height"), a = Object.freeze(e.lines.map((e) => {
-		if (!Co(e) || typeof e.text != "string") throw TypeError("SVG Text layout line is invalid.");
+	let r = Oo(e.width, "SVG Text layout width"), i = Oo(e.height, "SVG Text layout height"), a = Object.freeze(e.lines.map((e) => {
+		if (!wo(e) || typeof e.text != "string") throw TypeError("SVG Text layout line is invalid.");
 		return Object.freeze({
-			baseline: Do(e.baseline, "SVG Text line baseline") - i / 2,
+			baseline: Oo(e.baseline, "SVG Text line baseline") - i / 2,
 			text: e.text,
-			x: Do(e.x, "SVG Text line x") - r / 2
+			x: Oo(e.x, "SVG Text line x") - r / 2
 		});
 	}));
 	return Object.freeze({
 		alignment: n,
 		backgroundColor: String(t.backgroundColor),
-		backgroundCornerRadius: Do(t.cornerRadius, "SVG Text corner radius"),
+		backgroundCornerRadius: Oo(t.cornerRadius, "SVG Text corner radius"),
 		fill: String(t.textColor),
 		fontFamily: String(t.font),
-		fontSize: Do(t.fontSize, "SVG Text font size"),
+		fontSize: Oo(t.fontSize, "SVG Text font size"),
 		height: i,
-		lineHeight: Do(t.lineHeight, "SVG Text line height"),
+		lineHeight: Oo(t.lineHeight, "SVG Text line height"),
 		lines: a,
 		preserveWhitespace: e.preserveWhitespace !== !1,
 		width: r
 	});
 }
-function ko(e) {
-	if (!Co(e) || !Array.isArray(e.lines)) throw TypeError("SVG Text rich layout result is invalid.");
-	let { lines: t, ...n } = Oo({
+function Ao(e) {
+	if (!wo(e) || !Array.isArray(e.lines)) throw TypeError("SVG Text rich layout result is invalid.");
+	let { lines: t, ...n } = ko({
 		...e,
 		lines: []
 	}), r = n.width / 2, i = n.height / 2, a = (e, t) => {
-		if (!Co(e) || typeof e.text != "string") throw TypeError(`SVG Text ruby ${t} is invalid.`);
+		if (!wo(e) || typeof e.text != "string") throw TypeError(`SVG Text ruby ${t} is invalid.`);
 		return Object.freeze({
-			baseline: Do(e.baseline, `SVG Text ruby ${t} baseline`) - i,
-			fontSize: Do(e.fontSize, `SVG Text ruby ${t} font size`),
+			baseline: Oo(e.baseline, `SVG Text ruby ${t} baseline`) - i,
+			fontSize: Oo(e.fontSize, `SVG Text ruby ${t} font size`),
 			text: e.text,
-			x: Do(e.x, `SVG Text ruby ${t} x`) - r
+			x: Oo(e.x, `SVG Text ruby ${t} x`) - r
 		});
 	}, o = (e) => {
-		if (!Co(e)) throw TypeError("SVG Text rich layout fragment is invalid.");
+		if (!wo(e)) throw TypeError("SVG Text rich layout fragment is invalid.");
 		if (e.type === "ruby") return Object.freeze({
 			base: a(e.base, "base"),
 			reading: a(e.reading, "reading"),
@@ -6296,13 +6306,13 @@ function ko(e) {
 		});
 		if (e.type !== "text" || typeof e.text != "string") throw TypeError("SVG Text rich layout fragment is invalid.");
 		return Object.freeze({
-			baseline: Do(e.baseline, "SVG Text fragment baseline") - i,
+			baseline: Oo(e.baseline, "SVG Text fragment baseline") - i,
 			text: e.text,
 			type: "text",
-			x: Do(e.x, "SVG Text fragment x") - r
+			x: Oo(e.x, "SVG Text fragment x") - r
 		});
 	}, s = Object.freeze(e.lines.map((e) => {
-		if (!Co(e) || !Array.isArray(e.fragments)) throw TypeError("SVG Text rich layout line is invalid.");
+		if (!wo(e) || !Array.isArray(e.fragments)) throw TypeError("SVG Text rich layout line is invalid.");
 		return Object.freeze({ fragments: Object.freeze(e.fragments.map(o)) });
 	}));
 	return Object.freeze({
@@ -6310,8 +6320,8 @@ function ko(e) {
 		lines: s
 	});
 }
-function Ao(e) {
-	let t = wo(e);
+function jo(e) {
+	let t = To(e);
 	return Object.freeze({
 		setText({ styleName: e, target: n, text: r }) {
 			t.setText({
@@ -6328,8 +6338,8 @@ function Ao(e) {
 		}
 	});
 }
-function jo(e) {
-	let t = To(e), n = {
+function Mo(e) {
+	let t = Eo(e), n = {
 		setText({ styleName: e, target: n, text: r }) {
 			t.setText({
 				styleName: e,
@@ -6357,10 +6367,10 @@ function jo(e) {
 		...e === void 0 ? {} : { maxWidth: e }
 	}) ?? 0), Object.freeze(n);
 }
-function Mo(e) {
-	let t = Eo(e), n = {
+function No(e) {
+	let t = Do(e), n = {
 		layoutText({ nativeSize: e, styleName: n, text: r }) {
-			return Oo(t.layoutText({
+			return ko(t.layoutText({
 				nativeSize: [e.width, e.height],
 				styleName: n,
 				text: r
@@ -6372,23 +6382,23 @@ function Mo(e) {
 				styleName: n,
 				text: r
 			});
-			return Math.max(1, ...i.lines.map((e) => Do(e.width, "SVG Text line width")));
+			return Math.max(1, ...i.lines.map((e) => Oo(e.width, "SVG Text line width")));
 		}
 	};
-	return typeof t.layoutRichText == "function" && (n.layoutRichText = ({ maxWidth: e, nativeSize: n, runs: r, styleName: i }) => ko(t.layoutRichText?.({
+	return typeof t.layoutRichText == "function" && (n.layoutRichText = ({ maxWidth: e, nativeSize: n, runs: r, styleName: i }) => Ao(t.layoutRichText?.({
 		nativeSize: [n.width, n.height],
 		runs: r,
 		styleName: i,
 		...e === void 0 ? {} : { maxWidth: e }
 	}))), Object.freeze(n);
 }
-function No(e) {
-	if (!Co(e) || typeof e.getLayoutCapability != "function") throw TypeError("TurboWarp-SVG-Text overlay adapter requires SVG Text 0.8.1 getLayoutCapability().");
-	return Mo(e.getLayoutCapability());
+function Po(e) {
+	if (!wo(e) || typeof e.getLayoutCapability != "function") throw TypeError("TurboWarp-SVG-Text overlay adapter requires SVG Text 0.8.1 getLayoutCapability().");
+	return No(e.getLayoutCapability());
 }
 //#endregion
 //#region src/asset-manager-image-adapter.ts
-var Po = /* @__PURE__ */ new Set([
+var Fo = /* @__PURE__ */ new Set([
 	"image/avif",
 	"image/gif",
 	"image/jpeg",
@@ -6396,37 +6406,37 @@ var Po = /* @__PURE__ */ new Set([
 	"image/svg+xml",
 	"image/webp"
 ]);
-function Fo(e) {
+function Io(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function Io(e) {
+function Lo(e) {
 	let t = e.split(";", 1)[0]?.trim().toLowerCase() ?? "";
 	return t === "image/jpg" || t === "image/pjpeg" ? "image/jpeg" : t === "image/x-png" ? "image/png" : t;
 }
-function Lo(e) {
-	return Po.has(Io(e));
-}
 function Ro(e) {
-	if (!Fo(e) || typeof e.url != "string" || !e.url.startsWith("blob:") || typeof e.mimeType != "string" || !Lo(e.mimeType) || typeof e.width != "number" || !Number.isFinite(e.width) || e.width <= 0 || typeof e.height != "number" || !Number.isFinite(e.height) || e.height <= 0 || typeof e.release != "function") throw TypeError("Asset Manager DOM image resources must provide a supported MIME type, positive intrinsic dimensions, a blob URL, and release().");
-	return e;
+	return Fo.has(Lo(e));
 }
 function zo(e) {
-	if (!Fo(e) || typeof e.isRegistered != "function" || typeof e.getMimeType != "function" || typeof e.resolveDOMImageResource != "function") throw TypeError("Asset Manager DOM image capability is invalid.");
+	if (!Io(e) || typeof e.url != "string" || !e.url.startsWith("blob:") || typeof e.mimeType != "string" || !Ro(e.mimeType) || typeof e.width != "number" || !Number.isFinite(e.width) || e.width <= 0 || typeof e.height != "number" || !Number.isFinite(e.height) || e.height <= 0 || typeof e.release != "function") throw TypeError("Asset Manager DOM image resources must provide a supported MIME type, positive intrinsic dimensions, a blob URL, and release().");
+	return e;
+}
+function Bo(e) {
+	if (!Io(e) || typeof e.isRegistered != "function" || typeof e.getMimeType != "function" || typeof e.resolveDOMImageResource != "function") throw TypeError("Asset Manager DOM image capability is invalid.");
 	let t = e;
 	return Object.freeze({
 		isRegistered(e) {
-			return t.isRegistered(e) && Lo(t.getMimeType(e));
+			return t.isRegistered(e) && Ro(t.getMimeType(e));
 		},
 		getMimeType(e) {
-			return Io(t.getMimeType(e));
+			return Lo(t.getMimeType(e));
 		},
 		async resolveImage(e) {
-			let n = Io(t.getMimeType(e));
-			if (!t.isRegistered(e) || !Lo(n)) throw TypeError("Asset Manager image is not registered with a Bubble-compatible MIME type.");
+			let n = Lo(t.getMimeType(e));
+			if (!t.isRegistered(e) || !Ro(n)) throw TypeError("Asset Manager image is not registered with a Bubble-compatible MIME type.");
 			let r = await t.resolveDOMImageResource(e);
 			try {
-				Ro(r);
-				let e = Io(r.mimeType);
+				zo(r);
+				let e = Lo(r.mimeType);
 				if (e !== n) throw TypeError("Asset Manager DOM image resource MIME type changed during resolution.");
 				return Object.freeze({
 					height: r.height,
@@ -6444,11 +6454,11 @@ function zo(e) {
 }
 //#endregion
 //#region src/surface-motion.ts
-function Bo(e) {
+function Vo(e) {
 	return Math.max(0, Math.min(1, e));
 }
-function Vo(e, t) {
-	let n = Bo(e);
+function Ho(e, t) {
+	let n = Vo(e);
 	switch (t) {
 		case "linear": return n;
 		case "easeIn": return n * n;
@@ -6457,14 +6467,14 @@ function Vo(e, t) {
 		default: return n;
 	}
 }
-function Ho(e, t, n) {
+function Uo(e, t, n) {
 	let r = Math.max(0, t * 1e3);
 	return r === 0 ? (n(1), Promise.resolve()) : new Promise((t, i) => {
 		let a = 0, o, s = () => {
 			let c = Math.min(16, r - a);
 			a += c;
 			try {
-				n(Bo(a / r));
+				n(Vo(a / r));
 			} catch (t) {
 				o !== void 0 && e.clearTimeout(o), i(t);
 				return;
@@ -6480,8 +6490,8 @@ function Ho(e, t, n) {
 }
 //#endregion
 //#region src/svg-overlay-surface.ts
-var Uo = "http://www.w3.org/2000/svg", Wo = "http://www.w3.org/XML/1998/namespace", Go = 96, Ko = 18, qo = 8, Jo = 16, Yo = Symbol("BubbleSvgOverlayTextTarget"), Xo = Symbol("BubbleSvgOverlayImageTarget"), Zo = 0, Qo = Object.freeze(["scratch-render", "svg-overlay"]), $o = "svg-overlay", es = "error";
-function ts(e) {
+var Wo = "http://www.w3.org/2000/svg", Go = "http://www.w3.org/XML/1998/namespace", Ko = 96, qo = 18, Jo = 8, Yo = 16, Xo = Symbol("BubbleSvgOverlayTextTarget"), Zo = Symbol("BubbleSvgOverlayImageTarget"), Qo = 0, $o = Object.freeze(["scratch-render", "svg-overlay"]), es = "svg-overlay", ts = "error";
+function ns(e) {
 	let { width: t, height: n, lines: r, lineHeight: i } = e, a = r.at(-1), o = Math.max(0, r.length - 1) * i / 2;
 	if (a && typeof a != "string") {
 		if ("fragments" in a) {
@@ -6495,32 +6505,32 @@ function ts(e) {
 		lastLineOffset: o
 	};
 }
-function ns(e) {
+function rs(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function rs(e) {
+function is(e) {
 	let t = e.getNativeSize(), n = Array.isArray(t) ? Number(t[0]) : NaN, r = Array.isArray(t) ? Number(t[1]) : NaN;
 	return Object.freeze({
 		width: n > 0 ? n : 480,
 		height: r > 0 ? r : 360
 	});
 }
-function is(e, t) {
+function as(e, t) {
 	let n = Number(e);
 	if (!Number.isFinite(n) || n <= 0) throw TypeError(`${t} must be a positive finite number.`);
 	return n;
 }
-function as(e, t) {
+function os(e, t) {
 	if (typeof e != "string" || e.length === 0 || e.length > 128) throw TypeError(`${t} must be a non-empty color string.`);
 	if (/url\s*\(|[<>;]/iu.test(e)) throw TypeError(`${t} contains a disallowed SVG value.`);
 	return e;
 }
-function os(e) {
+function ss(e) {
 	if (typeof e != "string" || e.length === 0 || e.length > 256 || /url\s*\(|[<>{};]/iu.test(e)) throw TypeError("SVG overlay fontFamily is invalid.");
 	return e;
 }
-function ss(e) {
-	if (!ns(e) || !Array.isArray(e.lines)) throw TypeError("SVG overlay text layout is invalid.");
+function cs(e) {
+	if (!rs(e) || !Array.isArray(e.lines)) throw TypeError("SVG overlay text layout is invalid.");
 	let t = e.alignment;
 	if (t !== "left" && t !== "center" && t !== "right") throw TypeError("SVG overlay text alignment is invalid.");
 	let n = e.fontStyle;
@@ -6529,7 +6539,7 @@ function ss(e) {
 	if (r !== void 0 && r !== "normal" && r !== "bold" && (!Number.isFinite(r) || Number(r) < 1 || Number(r) > 1e3)) throw TypeError("SVG overlay fontWeight is invalid.");
 	let i = Object.freeze(e.lines.map((e) => {
 		if (typeof e == "string") return e;
-		if (!ns(e) || typeof e.text != "string") throw TypeError("SVG overlay text lines must be strings or positioned line records.");
+		if (!rs(e) || typeof e.text != "string") throw TypeError("SVG overlay text lines must be strings or positioned line records.");
 		let t = e.x !== void 0;
 		if (t !== (e.baseline !== void 0)) throw TypeError("SVG overlay positioned text lines require both x and baseline.");
 		if (t && (!Number.isFinite(e.x) || !Number.isFinite(e.baseline))) throw TypeError("SVG overlay text line coordinates must be finite numbers.");
@@ -6540,19 +6550,19 @@ function ss(e) {
 				baseline: Number(e.baseline)
 			} : {}
 		});
-	})), a = e.backgroundColor === void 0 ? void 0 : as(e.backgroundColor, "SVG overlay backgroundColor"), o = e.backgroundCornerRadius === void 0 ? void 0 : Number(e.backgroundCornerRadius);
+	})), a = e.backgroundColor === void 0 ? void 0 : os(e.backgroundColor, "SVG overlay backgroundColor"), o = e.backgroundCornerRadius === void 0 ? void 0 : Number(e.backgroundCornerRadius);
 	if (o !== void 0 && (!Number.isFinite(o) || o < 0)) throw TypeError("SVG overlay backgroundCornerRadius must be a non-negative finite number.");
 	let s = e.preserveWhitespace;
 	if (s !== void 0 && typeof s != "boolean") throw TypeError("SVG overlay preserveWhitespace must be a boolean.");
 	return Object.freeze({
 		alignment: t,
-		fill: as(e.fill, "SVG overlay text fill"),
-		fontFamily: os(e.fontFamily),
-		fontSize: is(e.fontSize, "SVG overlay fontSize"),
-		height: is(e.height, "SVG overlay text height"),
-		lineHeight: is(e.lineHeight, "SVG overlay lineHeight"),
+		fill: os(e.fill, "SVG overlay text fill"),
+		fontFamily: ss(e.fontFamily),
+		fontSize: as(e.fontSize, "SVG overlay fontSize"),
+		height: as(e.height, "SVG overlay text height"),
+		lineHeight: as(e.lineHeight, "SVG overlay lineHeight"),
 		lines: i,
-		width: is(e.width, "SVG overlay text width"),
+		width: as(e.width, "SVG overlay text width"),
 		...a === void 0 ? {} : { backgroundColor: a },
 		...o === void 0 ? {} : { backgroundCornerRadius: o },
 		...n === void 0 ? {} : { fontStyle: n },
@@ -6560,78 +6570,78 @@ function ss(e) {
 		...s === void 0 ? {} : { preserveWhitespace: s }
 	});
 }
-function cs(e, t) {
+function ls(e, t) {
 	let n = Number(e);
 	if (typeof e != "number" || !Number.isFinite(n)) throw TypeError(`${t} must be a finite number.`);
 	return n;
 }
-function ls(e, t) {
-	if (!ns(e) || typeof e.text != "string") throw TypeError(`SVG overlay ruby ${t} is invalid.`);
+function us(e, t) {
+	if (!rs(e) || typeof e.text != "string") throw TypeError(`SVG overlay ruby ${t} is invalid.`);
 	return Object.freeze({
-		baseline: cs(e.baseline, `SVG overlay ruby ${t} baseline`),
-		fontSize: is(e.fontSize, `SVG overlay ruby ${t} fontSize`),
+		baseline: ls(e.baseline, `SVG overlay ruby ${t} baseline`),
+		fontSize: as(e.fontSize, `SVG overlay ruby ${t} fontSize`),
 		text: e.text,
-		x: cs(e.x, `SVG overlay ruby ${t} x`)
+		x: ls(e.x, `SVG overlay ruby ${t} x`)
 	});
 }
-function us(e) {
-	if (!ns(e)) throw TypeError("SVG overlay rich text fragment is invalid.");
+function ds(e) {
+	if (!rs(e)) throw TypeError("SVG overlay rich text fragment is invalid.");
 	if (e.type === "text") {
 		if (typeof e.text != "string") throw TypeError("SVG overlay rich text fragment text is invalid.");
 		return Object.freeze({
-			baseline: cs(e.baseline, "SVG overlay rich text fragment baseline"),
+			baseline: ls(e.baseline, "SVG overlay rich text fragment baseline"),
 			text: e.text,
 			type: "text",
-			x: cs(e.x, "SVG overlay rich text fragment x")
+			x: ls(e.x, "SVG overlay rich text fragment x")
 		});
 	}
 	if (e.type === "ruby") return Object.freeze({
-		base: ls(e.base, "base"),
-		reading: ls(e.reading, "reading"),
+		base: us(e.base, "base"),
+		reading: us(e.reading, "reading"),
 		type: "ruby"
 	});
 	throw TypeError("SVG overlay rich text fragment type must be text or ruby.");
 }
-function ds(e) {
-	if (!ns(e) || !Array.isArray(e.lines)) throw TypeError("SVG overlay rich text layout is invalid.");
-	let { lines: t, ...n } = ss({
+function fs(e) {
+	if (!rs(e) || !Array.isArray(e.lines)) throw TypeError("SVG overlay rich text layout is invalid.");
+	let { lines: t, ...n } = cs({
 		...e,
 		lines: []
 	}), r = Object.freeze(e.lines.map((e) => {
-		if (!ns(e) || !Array.isArray(e.fragments)) throw TypeError("SVG overlay rich text line is invalid.");
-		return Object.freeze({ fragments: Object.freeze(e.fragments.map((e) => us(e))) });
+		if (!rs(e) || !Array.isArray(e.fragments)) throw TypeError("SVG overlay rich text line is invalid.");
+		return Object.freeze({ fragments: Object.freeze(e.fragments.map((e) => ds(e))) });
 	}));
 	return Object.freeze({
 		...n,
 		lines: r
 	});
 }
-function fs(e) {
+function ps(e) {
 	return e.kind === "rich" ? Object.freeze({
 		kind: "rich",
-		layout: ds(e.layout)
+		layout: fs(e.layout)
 	}) : Object.freeze({
 		kind: "plain",
-		layout: ss(e.layout)
+		layout: cs(e.layout)
 	});
 }
-function ps(e, t) {
+function ms(e, t) {
 	let n = {
 		width: 180,
 		height: 48,
 		lastLineOffset: 0
 	}, r = "center", i, a, o, s = (t) => {
 		if (t.backgroundColor === void 0 || t.backgroundColor === "transparent") return;
-		let n = e.createElementNS(Uo, "rect");
+		let n = e.createElementNS(Wo, "rect");
 		return n.setAttribute("x", String(-t.width / 2)), n.setAttribute("y", String(-t.height / 2)), n.setAttribute("width", String(t.width)), n.setAttribute("height", String(t.height)), n.setAttribute("fill", t.backgroundColor), t.backgroundCornerRadius !== void 0 && n.setAttribute("rx", String(t.backgroundCornerRadius)), n;
 	}, c = (t, n) => {
-		let r = e.createElementNS(Uo, "text");
-		return r.setAttribute("text-anchor", n), r.setAttribute("fill", t.fill), r.setAttribute("font-family", t.fontFamily), r.setAttribute("font-size", String(t.fontSize)), t.preserveWhitespace !== !1 && r.setAttributeNS(Wo, "xml:space", "preserve"), t.fontStyle !== void 0 && r.setAttribute("font-style", t.fontStyle), t.fontWeight !== void 0 && r.setAttribute("font-weight", String(t.fontWeight)), r;
+		let r = e.createElementNS(Wo, "text");
+		return r.setAttribute("text-anchor", n), r.setAttribute("fill", t.fill), r.setAttribute("font-family", t.fontFamily), r.setAttribute("font-size", String(t.fontSize)), t.preserveWhitespace !== !1 && r.setAttributeNS(Go, "xml:space", "preserve"), t.fontStyle !== void 0 && r.setAttribute("font-style", t.fontStyle), t.fontWeight !== void 0 && r.setAttribute("font-weight", String(t.fontWeight)), r;
 	}, l = (i) => {
 		let a = [], o = s(i);
 		o !== void 0 && a.push(o);
 		let l = c(i, "start"), u = (t, n, r, i, a) => {
-			let o = e.createElementNS(Uo, "tspan");
+			let o = e.createElementNS(Wo, "tspan");
 			o.setAttribute("x", String(n)), o.setAttribute("y", String(r)), i !== void 0 && o.setAttribute("font-size", String(i)), a !== void 0 && o.setAttribute("data-bubble-ruby", a), o.textContent = t, l.appendChild(o);
 		};
 		for (let e of i.lines) for (let t of e.fragments) {
@@ -6642,18 +6652,18 @@ function ps(e, t) {
 			let { base: e, reading: n } = t;
 			u(n.text, n.x, n.baseline, n.fontSize, "reading"), u(e.text, e.x, e.baseline, e.fontSize, "base");
 		}
-		a.push(l), t.replaceChildren(...a), n = ts(i), r = i.alignment;
+		a.push(l), t.replaceChildren(...a), n = ns(i), r = i.alignment;
 	}, u = (i) => {
-		let a = ss(i), o = [], l = s(a);
+		let a = cs(i), o = [], l = s(a);
 		l !== void 0 && o.push(l);
 		let u = a.alignment === "left" ? "start" : a.alignment === "right" ? "end" : "middle", d = a.alignment === "left" ? -a.width / 2 : a.alignment === "right" ? a.width / 2 : 0, f = c(a, u), p = -Math.max(a.fontSize, (a.lines.length - 1) * a.lineHeight + a.fontSize) / 2 + a.fontSize;
 		a.lines.forEach((t, n) => {
-			let r = e.createElementNS(Uo, "tspan"), i = typeof t == "string" ? void 0 : t;
+			let r = e.createElementNS(Wo, "tspan"), i = typeof t == "string" ? void 0 : t;
 			r.setAttribute("x", String(i?.x ?? d)), r.setAttribute("y", String(i?.baseline ?? p + n * a.lineHeight)), r.textContent = typeof t == "string" ? t : t.text, f.appendChild(r);
-		}), o.push(f), t.replaceChildren(...o), n = ts(a), r = a.alignment;
+		}), o.push(f), t.replaceChildren(...o), n = ns(a), r = a.alignment;
 	}, d = (e) => {
 		if (e.kind === "rich") {
-			l(ds(e.layout));
+			l(fs(e.layout));
 			return;
 		}
 		u(e.layout);
@@ -6662,7 +6672,7 @@ function ps(e, t) {
 		layout: e()
 	});
 	return Object.freeze({
-		[Yo]: !0,
+		[Xo]: !0,
 		group: t,
 		captureLayout() {
 			a = i, o = { ...n };
@@ -6690,8 +6700,8 @@ function ps(e, t) {
 		},
 		refresh() {
 			if (a !== void 0) {
-				let { layout: e } = fs(a());
-				o = ts(e);
+				let { layout: e } = ps(a());
+				o = ns(e);
 			}
 			i !== void 0 && d(i());
 		},
@@ -6702,32 +6712,32 @@ function ps(e, t) {
 			i = t === void 0 ? void 0 : () => ({
 				kind: "rich",
 				layout: t()
-			}), l(ds(e));
+			}), l(fs(e));
 		}
 	});
 }
-function ms(e) {
+function hs(e) {
 	let t = e;
-	if (t?.[Yo] !== !0) throw TypeError("SVG overlay text target is invalid.");
+	if (t?.[Xo] !== !0) throw TypeError("SVG overlay text target is invalid.");
 	return t;
 }
-function hs(e, t) {
-	if (!ns(e) || typeof e.layoutText != "function") throw TypeError("SVG overlay backend requires a text layout capability.");
+function gs(e, t) {
+	if (!rs(e) || typeof e.layoutText != "function") throw TypeError("SVG overlay backend requires a text layout capability.");
 	let n = e, r = {
 		setText({ styleName: e, target: r, text: i }) {
-			let a = ms(r), o = () => n.layoutText({
-				nativeSize: rs(t),
+			let a = hs(r), o = () => n.layoutText({
+				nativeSize: is(t),
 				styleName: e,
 				text: i
 			});
 			a.render(o(), o);
 		},
 		releaseTarget(e) {
-			ms(e).clear();
+			hs(e).clear();
 		},
 		measureText({ styleName: e, text: r }) {
-			let i = rs(t);
-			return is(n.measureText?.({
+			let i = is(t);
+			return as(n.measureText?.({
 				nativeSize: i,
 				styleName: e,
 				text: r
@@ -6738,8 +6748,8 @@ function hs(e, t) {
 			}).width, "SVG overlay measured text width");
 		},
 		setRichText({ maxWidth: e, runs: r, styleName: i, target: a }) {
-			let o = ms(a), s = gs(n), c = () => s({
-				nativeSize: rs(t),
+			let o = hs(a), s = _s(n), c = () => s({
+				nativeSize: is(t),
 				runs: r,
 				styleName: i,
 				...e === void 0 ? {} : { maxWidth: e }
@@ -6747,19 +6757,19 @@ function hs(e, t) {
 			o.renderRich(c(), c);
 		}
 	};
-	return typeof n.layoutRichText == "function" && (r.measureRichText = ({ maxWidth: e, runs: r, styleName: i }) => is(gs(n)({
-		nativeSize: rs(t),
+	return typeof n.layoutRichText == "function" && (r.measureRichText = ({ maxWidth: e, runs: r, styleName: i }) => as(_s(n)({
+		nativeSize: is(t),
 		runs: r,
 		styleName: i,
 		...e === void 0 ? {} : { maxWidth: e }
 	}).width, "SVG overlay measured rich text width")), Object.freeze(r);
 }
-function gs(e) {
+function _s(e) {
 	let t = e.layoutRichText;
 	if (typeof t != "function") throw new Q("BUBBLE-COMPOSITION-007", "Bubble ruby content on the SVG overlay requires the overlay text capability layoutRichText method.");
 	return (n) => t.call(e, n);
 }
-function _s(e) {
+function vs(e) {
 	return !(/* @__PURE__ */ new Set([
 		"image/avif",
 		"image/gif",
@@ -6769,11 +6779,11 @@ function _s(e) {
 		"image/webp"
 	])).has(e.mimeType.toLowerCase()) || e.mimeType.toLowerCase() === "image/svg+xml" && e.svgSecurity !== "sanitized" ? !1 : e.src.startsWith("blob:") ? typeof e.release == "function" : /^data:image\/(?:avif|gif|jpeg|png|webp);base64,/iu.test(e.src);
 }
-async function vs(e) {
+async function ys(e) {
 	await e?.release?.();
 }
-function ys(e, t, n) {
-	let r = e.createElementNS(Uo, "image");
+function bs(e, t, n) {
+	let r = e.createElementNS(Wo, "image");
 	r.setAttribute("preserveAspectRatio", "xMidYMid meet"), n.appendChild(r);
 	let i, a = {
 		width: 1,
@@ -6784,22 +6794,22 @@ function ys(e, t, n) {
 	return s(), Object.freeze({
 		id: t,
 		isStage: !1,
-		[Xo]: !0,
+		[Zo]: !0,
 		group: n,
 		async applyResource(e) {
 			let t = o + 1;
 			o = t;
 			try {
-				if (is(e.width, "SVG overlay image width"), is(e.height, "SVG overlay image height"), typeof e.mimeType != "string" || !e.mimeType.startsWith("image/") || typeof e.src != "string" || !_s(e)) throw TypeError("SVG overlay image resources must use a supported MIME type, a releasable blob URL or approved raster data URL, and sanitized SVG metadata when applicable.");
+				if (as(e.width, "SVG overlay image width"), as(e.height, "SVG overlay image height"), typeof e.mimeType != "string" || !e.mimeType.startsWith("image/") || typeof e.src != "string" || !vs(e)) throw TypeError("SVG overlay image resources must use a supported MIME type, a releasable blob URL or approved raster data URL, and sanitized SVG metadata when applicable.");
 			} catch (t) {
-				throw await vs(e), t;
+				throw await ys(e), t;
 			}
 			if (t !== o) {
-				await vs(e);
+				await ys(e);
 				return;
 			}
 			let n = i;
-			i = e, r.setAttribute("href", e.src), await vs(n);
+			i = e, r.setAttribute("href", e.src), await ys(n);
 		},
 		getSize() {
 			return i ? {
@@ -6813,7 +6823,7 @@ function ys(e, t, n) {
 		async release() {
 			o += 1;
 			let e = i;
-			i = void 0, r.removeAttribute("href"), await vs(e);
+			i = void 0, r.removeAttribute("href"), await ys(e);
 		},
 		setDisplaySize(e) {
 			a = e, s();
@@ -6823,13 +6833,13 @@ function ys(e, t, n) {
 		}
 	});
 }
-function bs(e) {
+function xs(e) {
 	let t = e;
-	if (t?.[Xo] !== !0) throw TypeError("SVG overlay image target is invalid.");
+	if (t?.[Zo] !== !0) throw TypeError("SVG overlay image target is invalid.");
 	return t;
 }
-function xs(e) {
-	if (!ns(e) || typeof e.isRegistered != "function" || typeof e.getMimeType != "function" || typeof e.resolveImage != "function") throw TypeError("SVG overlay image capability is invalid.");
+function Ss(e) {
+	if (!rs(e) || typeof e.isRegistered != "function" || typeof e.getMimeType != "function" || typeof e.resolveImage != "function") throw TypeError("SVG overlay image capability is invalid.");
 	let t = e;
 	return Object.freeze({
 		isRegistered(e) {
@@ -6839,15 +6849,15 @@ function xs(e) {
 			return t.getMimeType(e);
 		},
 		async applyToTarget(e, n) {
-			await bs(n).applyResource(await t.resolveImage(e));
+			await xs(n).applyResource(await t.resolveImage(e));
 		}
 	});
 }
-function Ss(e, t) {
-	let n = t.createElementNS(Uo, "svg");
-	n.setAttribute("xmlns", Uo), n.setAttribute("aria-hidden", "true"), n.setAttribute("focusable", "false"), n.setAttribute("data-bubble-render-backend", "svg-overlay"), n.style.display = "block", n.style.overflow = "hidden", n.style.pointerEvents = "none";
+function Cs(e, t) {
+	let n = t.createElementNS(Wo, "svg");
+	n.setAttribute("xmlns", Wo), n.setAttribute("aria-hidden", "true"), n.setAttribute("focusable", "false"), n.setAttribute("data-bubble-render-backend", "svg-overlay"), n.style.display = "block", n.style.overflow = "hidden", n.style.pointerEvents = "none";
 	let r = /* @__PURE__ */ new Set(), i = !1, a = () => {
-		let t = rs(e);
+		let t = is(e);
 		return n.setAttribute("width", String(t.width)), n.setAttribute("height", String(t.height)), n.setAttribute("viewBox", `0 0 ${t.width} ${t.height}`), t;
 	};
 	return Object.freeze({
@@ -6869,7 +6879,7 @@ function Ss(e, t) {
 		updateNativeSize: a
 	});
 }
-function Cs(e) {
+function ws(e) {
 	try {
 		let t = e.getBoundsForBubble?.();
 		if (t && [
@@ -6887,21 +6897,21 @@ function Cs(e) {
 		top: n
 	};
 }
-function ws(e, t, n) {
+function Ts(e, t, n) {
 	return n < t ? (t + n) / 2 : Math.min(n, Math.max(t, e));
 }
-function Ts(e) {
-	let t = Ye(e);
+function Es(e) {
+	let t = Xe(e);
 	return (Math.atan2(-t.x, -t.y) * 180 / Math.PI % 360 + 360) % 360;
 }
-var Es = /* @__PURE__ */ new Set([
+var Ds = /* @__PURE__ */ new Set([
 	"circle",
 	"g",
 	"path",
 	"rect",
 	"text",
 	"title"
-]), Ds = /* @__PURE__ */ new Set([
+]), Os = /* @__PURE__ */ new Set([
 	"cx",
 	"cy",
 	"d",
@@ -6926,46 +6936,46 @@ var Es = /* @__PURE__ */ new Set([
 	"x",
 	"y"
 ]);
-function Os(e, t) {
+function ks(e, t) {
 	let n = e.localName;
-	if (!Es.has(n)) throw TypeError(`Bubble body SVG element is not allowed: ${n}`);
-	let r = t.createElementNS(Uo, n);
+	if (!Ds.has(n)) throw TypeError(`Bubble body SVG element is not allowed: ${n}`);
+	let r = t.createElementNS(Wo, n);
 	for (let t of e.getAttributeNames()) {
-		if (!Ds.has(t)) throw TypeError(`Bubble body SVG attribute is not allowed: ${t}`);
+		if (!Os.has(t)) throw TypeError(`Bubble body SVG attribute is not allowed: ${t}`);
 		let n = e.getAttribute(t) ?? "";
 		if (/javascript:|url\s*\(/iu.test(n)) throw TypeError("Bubble body SVG contains an unsafe attribute value.");
 		r.setAttribute(t, n);
 	}
 	(n === "title" || n === "text") && (r.textContent = e.textContent ?? "");
-	for (let n of Array.from(e.children)) r.appendChild(Os(n, t));
+	for (let n of Array.from(e.children)) r.appendChild(ks(n, t));
 	return r;
 }
-function ks(e, t, n) {
+function As(e, t, n) {
 	let r = n.defaultView?.DOMParser;
 	if (!r) throw TypeError("SVG overlay backend requires DOMParser.");
 	let i = new r().parseFromString(t, "image/svg+xml");
 	if (i.querySelector("parsererror")) throw TypeError("Canonical Bubble body SVG could not be parsed.");
-	let a = Array.from(i.documentElement.children).map((e) => Os(e, n));
+	let a = Array.from(i.documentElement.children).map((e) => ks(e, n));
 	e.replaceChildren(...a);
 }
-function As(e, t, n = 1) {
+function js(e, t, n = 1) {
 	let r = e.getSize(), i = Math.min(t / r.width, t / r.height), a = {
 		width: r.width * i * n,
 		height: r.height * i * n
 	};
 	return e.setDisplaySize(a), a;
 }
-function js(e, t, n, r, i, a) {
-	let { document: o, renderer: s } = e, c = Zo;
-	Zo += 1;
-	let l = o.createElementNS(Uo, "g");
+function Ms(e, t, n, r, i, a) {
+	let { document: o, renderer: s } = e, c = Qo;
+	Qo += 1;
+	let l = o.createElementNS(Wo, "g");
 	l.setAttribute("data-bubble-surface", `${n}:${c}`);
-	let u = o.createElementNS(Uo, "g");
+	let u = o.createElementNS(Wo, "g");
 	u.setAttribute("data-bubble-layer", "body"), l.appendChild(u);
 	let d = (e) => {
-		let t = o.createElementNS(Uo, "g");
+		let t = o.createElementNS(Wo, "g");
 		return t.setAttribute("data-bubble-layer", e), t.setAttribute("visibility", "hidden"), l.appendChild(t), t;
-	}, f = ys(o, `bubble:${n}:${c}:portrait-base`, d("portrait-base")), p = ys(o, `bubble:${n}:${c}:portrait-blink`, d("portrait-blink")), m = ys(o, `bubble:${n}:${c}:portrait-lip-sync`, d("portrait-lip-sync")), h = d("text"), g = ps(o, h), _ = ys(o, `bubble:${n}:${c}:continue-indicator`, d("continue-indicator")), v = ys(o, `bubble:${n}:${c}:continue-indicator-next`, d("continue-indicator-next")), y = 0, b = Object.freeze({
+	}, f = bs(o, `bubble:${n}:${c}:portrait-base`, d("portrait-base")), p = bs(o, `bubble:${n}:${c}:portrait-blink`, d("portrait-blink")), m = bs(o, `bubble:${n}:${c}:portrait-lip-sync`, d("portrait-lip-sync")), h = d("text"), g = ms(o, h), _ = bs(o, `bubble:${n}:${c}:continue-indicator`, d("continue-indicator")), v = bs(o, `bubble:${n}:${c}:continue-indicator-next`, d("continue-indicator-next")), y = 0, b = Object.freeze({
 		text: g,
 		portraitBase: f,
 		portraitBlink: p,
@@ -6977,7 +6987,7 @@ function js(e, t, n, r, i, a) {
 		["portraitBlink", p],
 		["portraitLipSync", m],
 		["continueIndicator", _]
-	]), S = /* @__PURE__ */ new Map(), C = `bubble-portrait-clip-${c}`, w = o.createElementNS(Uo, "defs"), T = o.createElementNS(Uo, "clipPath"), E = o.createElementNS(Uo, "rect");
+	]), S = /* @__PURE__ */ new Map(), C = `bubble-portrait-clip-${c}`, w = o.createElementNS(Wo, "defs"), T = o.createElementNS(Wo, "clipPath"), E = o.createElementNS(Wo, "rect");
 	T.setAttribute("id", C), T.appendChild(E), w.appendChild(T), l.insertBefore(w, u);
 	let D = i, O = !1, k = !1, A = "", j = [0, 0], M = 1, N = 1, P = [0, 0], F, I, ee = !1, L = (t = e.updateNativeSize()) => {
 		let n = t.width / 2 + P[0], r = t.height / 2 - P[1], i = n + j[0], a = r - j[1];
@@ -6992,7 +7002,7 @@ function js(e, t, n, r, i, a) {
 		let n = e.updateNativeSize();
 		if (D.layoutProfile === "scratch-default" && I !== void 0) {
 			let e = Ia(I), i = La({
-				bounds: Cs(t),
+				bounds: ws(t),
 				gap: r === "say" ? D.distance + D.tailLength : 0,
 				height: e.height,
 				pointsLeft: ee,
@@ -7001,7 +7011,7 @@ function js(e, t, n, r, i, a) {
 				width: e.width
 			});
 			ee = i.pointsLeft, P = [i.centerX, i.centerY];
-			let a = r === "say" ? it(t, Cs(t), {
+			let a = r === "say" ? at(t, ws(t), {
 				x: -i.left,
 				y: i.top
 			}, D.distance) : void 0, s = JSON.stringify({
@@ -7010,7 +7020,7 @@ function js(e, t, n, r, i, a) {
 				pointsLeft: ee,
 				tailTarget: a
 			});
-			s !== A && (ks(u, Ha({
+			s !== A && (As(u, Ha({
 				kind: r,
 				layout: I,
 				pointsLeft: ee,
@@ -7023,21 +7033,21 @@ function js(e, t, n, r, i, a) {
 		let i = D.placement.basis === "actor" ? D.offset.scalePercent / 100 : 1, a = g.getCapturedSize() ?? g.getSize(), s = {
 			width: a.width * i,
 			height: a.height * i
-		}, c = (D.portrait?.offset.zoomPercent ?? 100) / 100, l = D.portrait !== void 0, d = l ? As(f, Go * c, i) : {
+		}, c = (D.portrait?.offset.zoomPercent ?? 100) / 100, l = D.portrait !== void 0, d = l ? js(f, Ko * c, i) : {
 			width: 0,
 			height: 0
 		};
-		for (let e of [p, m]) l && As(e, Go * c, i);
-		As(_, Ko, i), As(v, Ko, i);
-		let y = D.continueIndicator ? Ko * i : 0, b = y > 0 ? qo * i : 0, x = s.width + b + y, S = Math.max(s.height, y), w = d.width + (l ? qo * i : 0) + x, T = Math.max(d.height, S), { width: k, height: j } = Ct({
+		for (let e of [p, m]) l && js(e, Ko * c, i);
+		js(_, qo, i), js(v, qo, i);
+		let y = D.continueIndicator ? qo * i : 0, b = y > 0 ? Jo * i : 0, x = s.width + b + y, S = Math.max(s.height, y), w = d.width + (l ? Jo * i : 0) + x, T = Math.max(d.height, S), { width: k, height: j } = Ct({
 			contentWidth: w / i,
 			contentHeight: T / i,
 			styles: [D.visualStyle, ...F === void 0 ? [] : [F.from, F.to]]
 		}), M = Math.max(w, (k - 48) * i), N = Math.max(T, (j - 48) * i), L = -n.width / 2, R = n.width / 2, B = n.height / 2, V = -n.height / 2, H, U;
-		if (D.placement.basis === "background") H = 0, U = D.placement.region === "HEADER_LIKE" ? B - Jo - N / 2 : D.placement.region === "FOOTER_LIKE" ? V + Jo + N / 2 : 0;
+		if (D.placement.basis === "background") H = 0, U = D.placement.region === "HEADER_LIKE" ? B - Yo - N / 2 : D.placement.region === "FOOTER_LIKE" ? V + Yo + N / 2 : 0;
 		else {
-			let e = tt({
-				bounds: Cs(t),
+			let e = nt({
+				bounds: ws(t),
 				bubbleWidth: M,
 				bubbleHeight: N,
 				direction: D.placement.direction,
@@ -7047,8 +7057,8 @@ function js(e, t, n, r, i, a) {
 			});
 			H = e.x, U = e.y;
 		}
-		H = ws(H, L + M / 2, R - M / 2), U = ws(U, V + N / 2, B - N / 2), P = [H, U];
-		let te = D.placement.basis === "actor" ? Ts(D.placement.direction) : null, ne = D.placement.basis === "actor" ? [
+		H = Ts(H, L + M / 2, R - M / 2), U = Ts(U, V + N / 2, B - N / 2), P = [H, U];
+		let te = D.placement.basis === "actor" ? Es(D.placement.direction) : null, ne = D.placement.basis === "actor" ? [
 			D.offset.x,
 			D.offset.y,
 			D.offset.scalePercent
@@ -7056,7 +7066,7 @@ function js(e, t, n, r, i, a) {
 			0,
 			0,
 			100
-		], W = te === null ? {
+		], re = te === null ? {
 			x: 0,
 			y: 0
 		} : Jt({
@@ -7066,55 +7076,59 @@ function js(e, t, n, r, i, a) {
 			tailDirection: te,
 			tailLength: D.tailLength,
 			offset: ne
-		}), re = Cs(t), ie = Number.isFinite(t.x) ? Number(t.x) : (re.left + re.right) / 2, ae = Number.isFinite(t.y) ? Number(t.y) : (re.bottom + re.top) / 2, oe = te === null ? void 0 : r === "say" ? it(t, re, {
-			x: k / 2 + W.x - H,
-			y: j / 2 + W.y + U
+		}), ie = ws(t), ae = Number.isFinite(t.x) ? Number(t.x) : (ie.left + ie.right) / 2, oe = Number.isFinite(t.y) ? Number(t.y) : (ie.bottom + ie.top) / 2, se = te === null ? void 0 : r === "say" ? at(t, ie, {
+			x: k / 2 + re.x - H,
+			y: j / 2 + re.y + U
 		}, D.distance) : {
-			x: k / 2 + W.x + ie - H,
-			y: j / 2 + W.y + U - ae
-		}, se = JSON.stringify({
+			x: k / 2 + re.x + ae - H,
+			y: j / 2 + re.y + U - oe
+		}, ce = JSON.stringify({
 			baseBubbleHeight: j,
 			baseBubbleWidth: k,
 			bodyOffset: ne,
 			shapeTransition: F,
 			tailDirection: te,
-			tailTarget: oe,
+			tailTarget: se,
 			tailLength: D.tailLength,
-			visualStyle: D.visualStyle
+			visualStyle: D.visualStyle,
+			fillColor: D.fillColor,
+			borderColor: D.borderColor
 		});
-		se !== A && (ks(u, Xt({
+		ce !== A && (As(u, Xt({
 			style: D.visualStyle,
 			lines: [],
 			width: k,
 			height: j,
 			tailDirection: te,
-			...oe === void 0 ? {} : { tailTarget: oe },
+			...se === void 0 ? {} : { tailTarget: se },
 			tailLength: D.tailLength,
 			offset: ne,
 			title: `${D.name} Bubble body`,
+			...D.fillColor === void 0 ? {} : { fillColor: D.fillColor },
+			...D.borderColor === void 0 ? {} : { borderColor: D.borderColor },
 			...F === void 0 ? {} : { shapeTransition: F }
-		}), o), A = se), u.setAttribute("data-bubble-style", D.visualStyle), u.setAttribute("data-bubble-body-width", String(k)), u.setAttribute("data-bubble-body-height", String(j)), F === void 0 ? (u.removeAttribute("data-bubble-shape-transition-from"), u.removeAttribute("data-bubble-shape-transition-to"), u.removeAttribute("data-bubble-shape-transition-progress")) : (u.setAttribute("data-bubble-shape-transition-from", F.from), u.setAttribute("data-bubble-shape-transition-to", F.to), u.setAttribute("data-bubble-shape-transition-progress", String(F.progress)));
-		let ce = H - W.x, le = U + W.y;
-		u.setAttribute("transform", `translate(${n.width / 2 + ce - k / 2} ${n.height / 2 - le - j / 2})`);
-		let ue = H - w / 2, de = D.portrait?.placement ?? "left", G = de.endsWith("right"), fe = (D.portrait?.offset.x ?? 0) * i, pe = (D.portrait?.offset.y ?? 0) * i, me = (G ? ue + x + qo * i : ue) + d.width / 2 + fe, he = U;
-		de.startsWith("top-") ? he = U + T / 2 - d.height / 2 : de.startsWith("bottom-") && (he = U - T / 2 + d.height / 2), he += pe;
-		let ge = (G || !l ? ue : ue + d.width + qo * i) + s.width / 2, _e = U, ve = (e, t) => `translate(${n.width / 2 + e} ${n.height / 2 - t})`;
+		}), o), A = ce), u.setAttribute("data-bubble-style", D.visualStyle), u.setAttribute("data-bubble-body-width", String(k)), u.setAttribute("data-bubble-body-height", String(j)), F === void 0 ? (u.removeAttribute("data-bubble-shape-transition-from"), u.removeAttribute("data-bubble-shape-transition-to"), u.removeAttribute("data-bubble-shape-transition-progress")) : (u.setAttribute("data-bubble-shape-transition-from", F.from), u.setAttribute("data-bubble-shape-transition-to", F.to), u.setAttribute("data-bubble-shape-transition-progress", String(F.progress)));
+		let le = H - re.x, ue = U + re.y;
+		u.setAttribute("transform", `translate(${n.width / 2 + le - k / 2} ${n.height / 2 - ue - j / 2})`);
+		let de = H - w / 2, fe = D.portrait?.placement ?? "left", W = fe.endsWith("right"), pe = (D.portrait?.offset.x ?? 0) * i, me = (D.portrait?.offset.y ?? 0) * i, he = (W ? de + x + Jo * i : de) + d.width / 2 + pe, ge = U;
+		fe.startsWith("top-") ? ge = U + T / 2 - d.height / 2 : fe.startsWith("bottom-") && (ge = U - T / 2 + d.height / 2), ge += me;
+		let _e = (W || !l ? de : de + d.width + Jo * i) + s.width / 2, ve = U, ye = (e, t) => `translate(${n.width / 2 + e} ${n.height / 2 - t})`;
 		for (let e of [
 			f,
 			p,
 			m
-		]) e.group.setAttribute("transform", ve(me, he));
-		let ye = ge + g.getReservedHorizontalOffset() * i;
-		h.setAttribute("transform", `${ve(ye, _e)} scale(${i})`);
-		let be = ve(ge + s.width / 2 + b + y / 2, U - a.lastLineOffset * i);
-		_.group.setAttribute("transform", be), v.group.setAttribute("transform", be);
-		let xe = Math.min(D.portrait?.cornerRadius ?? 0, d.width / 2, d.height / 2);
-		E.setAttribute("x", String(-d.width / 2)), E.setAttribute("y", String(-d.height / 2)), E.setAttribute("width", String(d.width)), E.setAttribute("height", String(d.height)), E.setAttribute("rx", String(xe));
+		]) e.group.setAttribute("transform", ye(he, ge));
+		let be = _e + g.getReservedHorizontalOffset() * i;
+		h.setAttribute("transform", `${ye(be, ve)} scale(${i})`);
+		let xe = ye(_e + s.width / 2 + b + y / 2, U - a.lastLineOffset * i);
+		_.group.setAttribute("transform", xe), v.group.setAttribute("transform", xe);
+		let Se = Math.min(D.portrait?.cornerRadius ?? 0, d.width / 2, d.height / 2);
+		E.setAttribute("x", String(-d.width / 2)), E.setAttribute("y", String(-d.height / 2)), E.setAttribute("width", String(d.width)), E.setAttribute("height", String(d.height)), E.setAttribute("rx", String(Se));
 		for (let e of [
 			f,
 			p,
 			m
-		]) xe > 0 ? e.group.setAttribute("clip-path", `url(#${C})`) : e.group.removeAttribute("clip-path");
+		]) Se > 0 ? e.group.setAttribute("clip-path", `url(#${C})`) : e.group.removeAttribute("clip-path");
 		z(n);
 	}, V = t.onTargetVisualChange, H = (e) => {
 		V?.(e), B();
@@ -7157,11 +7171,11 @@ function js(e, t, n, r, i, a) {
 			if (O) return;
 			let t = Math.max(0, e.durationSeconds ?? 0), n = () => {
 				O || z();
-			}, r = (t) => Vo(t, e.ease ?? "easeInOut");
+			}, r = (t) => Ho(t, e.ease ?? "easeInOut");
 			if (e.name === "fadeIn" || e.name === "floatIn" || e.name === "zoomIn" || e.name === "riseUp") {
 				k = !0;
 				let i = e.name === "floatIn" || e.name === "riseUp" ? [0, 16] : [0, 0], o = e.name === "zoomIn" ? .01 : 1;
-				j = i, M = o, N = e.name === "fadeIn" ? 0 : 1, n(), await Ho(a, t, (t) => {
+				j = i, M = o, N = e.name === "fadeIn" ? 0 : 1, n(), await Uo(a, t, (t) => {
 					let a = r(t);
 					j = [i[0] * (1 - a), i[1] * (1 - a)], M = o + (1 - o) * a, N = e.name === "fadeIn" ? a : 1, n();
 				}), j = [0, 0], M = 1, N = 1, B();
@@ -7169,15 +7183,15 @@ function js(e, t, n, r, i, a) {
 			}
 			if (e.name === "fadeOut" || e.name === "floatOut" || e.name === "zoomOut" || e.name === "sink") {
 				let i = e.name === "floatOut" || e.name === "sink" ? [0, -16] : [0, 0], o = e.name === "zoomOut" ? .01 : 1;
-				await Ho(a, t, (t) => {
+				await Uo(a, t, (t) => {
 					let a = r(t);
 					j = [i[0] * a, i[1] * a], M = 1 + (o - 1) * a, N = e.name === "fadeOut" ? 1 - a : 1, n();
 				}), k = !1, z(), j = [0, 0], M = 1, N = 1;
 				return;
 			}
 			if (e.name === "shake") {
-				let i = Math.max(1, Math.floor(e.count ?? 1)), o = t > 0 ? t : i * .08, s = Ye(typeof e.direction == "number" ? e.direction : e.direction ?? "right");
-				await Ho(a, o, (e) => {
+				let i = Math.max(1, Math.floor(e.count ?? 1)), o = t > 0 ? t : i * .08, s = Xe(typeof e.direction == "number" ? e.direction : e.direction ?? "right");
+				await Uo(a, o, (e) => {
 					let t = Math.sin(r(e) * i * Math.PI * 2) * 5;
 					j = [s.x * t, s.y * t], n();
 				}), j = [0, 0], B();
@@ -7185,7 +7199,7 @@ function js(e, t, n, r, i, a) {
 			}
 			if (e.name === "explode") {
 				let i = Math.max(1, Math.floor(e.count ?? 1)), o = t > 0 ? t : i * .12, s = e.relativeScale ?? 1.15;
-				await Ho(a, o, (e) => {
+				await Uo(a, o, (e) => {
 					let t = Math.abs(Math.sin(r(e) * i * Math.PI));
 					M = 1 + (s - 1) * t, n();
 				}), M = 1, B();
@@ -7197,12 +7211,12 @@ function js(e, t, n, r, i, a) {
 					from: r,
 					to: n,
 					progress: 0
-				}, B(), await Ho(a, t, (a) => {
-					let o = t === 0 ? 1 : Bo(a * Math.max(i, 1));
+				}, B(), await Uo(a, t, (a) => {
+					let o = t === 0 ? 1 : Vo(a * Math.max(i, 1));
 					F = {
 						from: r,
 						to: n,
-						progress: Vo(o, e.ease ?? "easeInOut")
+						progress: Ho(o, e.ease ?? "easeInOut")
 					}, A = "", B();
 				}), F = void 0, A = "", B();
 			}
@@ -7234,17 +7248,17 @@ function js(e, t, n, r, i, a) {
 }
 //#endregion
 //#region src/turbowarp-adapter.ts
-var Ms = "sprite", Ns = 96, Ps = 18, Fs = 8, Is = 16, Ls = 0, $ = class extends Error {
+var Ns = "sprite", Ps = 96, Fs = 18, Is = 8, Ls = 16, Rs = 0, $ = class extends Error {
 	code;
 	constructor(e, t) {
 		super(t), this.name = "BubbleRuntimeAdapterError", this.code = e;
 	}
 };
-function Rs(e) {
+function zs(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function zs(e) {
-	if (!Rs(e)) throw new $("BUBBLE-RUNTIME-001", "Bubble requires the TurboWarp renderer.");
+function Bs(e) {
+	if (!zs(e)) throw new $("BUBBLE-RUNTIME-001", "Bubble requires the TurboWarp renderer.");
 	let t = [
 		"createSVGSkin",
 		"createDrawable",
@@ -7260,37 +7274,37 @@ function zs(e) {
 	if (t.some((t) => typeof e[t] != "function")) throw new $("BUBBLE-RUNTIME-001", `Bubble renderer must provide ${t.join(", ")}.`);
 	return e;
 }
-function Bs(e) {
+function Vs(e) {
 	let t = e ?? "svg-overlay";
 	if (t !== "scratch-render" && t !== "svg-overlay") throw new $("BUBBLE-RUNTIME-004", "Bubble bubbleRenderBackend must be scratch-render or svg-overlay.");
 	return t;
 }
-function Vs(e) {
+function Hs(e) {
 	let t = e ?? "error";
 	if (t !== "error" && t !== "fallback") throw new $("BUBBLE-RUNTIME-004", "Bubble svgOverlayUnsupportedBehavior must be error or fallback.");
 	return t;
 }
-function Hs(e) {
+function Us(e) {
 	let t = e ?? (globalThis.document === void 0 ? void 0 : globalThis.document);
 	if (t !== void 0) {
-		if (!Rs(t) || typeof t.createElementNS != "function") throw new $("BUBBLE-RUNTIME-004", "Bubble SVG overlay document must provide createElementNS().");
+		if (!zs(t) || typeof t.createElementNS != "function") throw new $("BUBBLE-RUNTIME-004", "Bubble SVG overlay document must provide createElementNS().");
 		return t;
 	}
 }
-function Us(e, t, n) {
+function Ws(e, t, n) {
 	if (typeof e.addOverlay != "function" || typeof e.removeOverlay != "function") return "the renderer does not provide addOverlay() and removeOverlay()";
 	if (t === void 0) return "the host does not provide a DOM document";
 	if (typeof t.defaultView?.DOMParser != "function") return "the host document does not provide DOMParser";
-	if (!Rs(n) || typeof n.layoutText != "function") return "a host-neutral svgOverlayTextCapability is not available";
+	if (!zs(n) || typeof n.layoutText != "function") return "a host-neutral svgOverlayTextCapability is not available";
 }
-function Ws() {
-	let e = Re(), t = /* @__PURE__ */ new Set(), n = (n) => {
+function Gs() {
+	let e = ze(), t = /* @__PURE__ */ new Set(), n = (n) => {
 		e.defineStyle({
 			name: n,
 			backgroundColor: "transparent"
 		}), t.add(n);
 	};
-	return n("default"), Mo(Object.freeze({
+	return n("default"), No(Object.freeze({
 		layoutText(r) {
 			return t.has(r.styleName) || n(r.styleName), e.layoutText(r);
 		},
@@ -7299,8 +7313,8 @@ function Ws() {
 		}
 	}));
 }
-function Gs(e) {
-	let t = ze({ runtime: e }), n = /* @__PURE__ */ new Set(), r = (e) => {
+function Ks(e) {
+	let t = Be({ runtime: e }), n = /* @__PURE__ */ new Set(), r = (e) => {
 		t.defineStyle({
 			name: e,
 			backgroundColor: "transparent"
@@ -7308,7 +7322,7 @@ function Gs(e) {
 	}, i = (e) => {
 		n.has(e) || r(e);
 	};
-	return r("default"), jo(Object.freeze({
+	return r("default"), Mo(Object.freeze({
 		setText(e) {
 			i(e.styleName), t.setText(e);
 		},
@@ -7320,17 +7334,17 @@ function Gs(e) {
 		}
 	}));
 }
-function Ks(e) {
-	if (!Rs(e) || typeof e.isLoaded != "function" || typeof e.getAssetMimeType != "function" || typeof e.resolveSkin != "function") throw new $("BUBBLE-RUNTIME-002", "Bubble image assets require an imageResolver capability. Load @kubohiroya/turbowarp-asset-cache or provide options.imageResolver before using image features.");
+function qs(e) {
+	if (!zs(e) || typeof e.isLoaded != "function" || typeof e.getAssetMimeType != "function" || typeof e.resolveSkin != "function") throw new $("BUBBLE-RUNTIME-002", "Bubble image assets require an imageResolver capability. Load @kubohiroya/turbowarp-asset-cache or provide options.imageResolver before using image features.");
 	return e;
 }
-function qs(e) {
-	if (!Rs(e) || typeof e.getDOMImageCapability != "function") throw new $("BUBBLE-RUNTIME-002", "Bubble SVG overlay image assets require @kubohiroya/turbowarp-asset-cache 0.1.0 or a host-provided options.svgOverlayImageCapability.");
+function Js(e) {
+	if (!zs(e) || typeof e.getDOMImageCapability != "function") throw new $("BUBBLE-RUNTIME-002", "Bubble SVG overlay image assets require @kubohiroya/turbowarp-asset-cache 0.1.0 or a host-provided options.svgOverlayImageCapability.");
 	let t = e.getDOMImageCapability();
-	if (!Rs(t) || typeof t.isRegistered != "function" || typeof t.getMimeType != "function" || typeof t.resolveDOMImageResource != "function") throw new $("BUBBLE-RUNTIME-002", "Asset Manager did not provide a valid DOM image capability.");
+	if (!zs(t) || typeof t.isRegistered != "function" || typeof t.getMimeType != "function" || typeof t.resolveDOMImageResource != "function") throw new $("BUBBLE-RUNTIME-002", "Asset Manager did not provide a valid DOM image capability.");
 	return t;
 }
-function Js(e) {
+function Ys(e) {
 	try {
 		let t = e.getBoundsForBubble?.();
 		if (t && [
@@ -7348,7 +7362,7 @@ function Js(e) {
 		top: n
 	};
 }
-function Ys(e, t, n) {
+function Xs(e, t, n) {
 	let r = e.getCurrentSkinSize(t.drawableID);
 	if (!Array.isArray(r) || r.length < 2) return n;
 	let i = Number(r[0]), a = Number(r[1]);
@@ -7357,8 +7371,8 @@ function Ys(e, t, n) {
 		height: a
 	};
 }
-function Xs(e, t, n, r = 1) {
-	let i = Ys(e, t, {
+function Zs(e, t, n, r = 1) {
+	let i = Xs(e, t, {
 		width: n,
 		height: n
 	}), a = Math.min(n / i.width, n / i.height) * r;
@@ -7368,42 +7382,42 @@ function Xs(e, t, n, r = 1) {
 		scalePercent: a * 100
 	};
 }
-function Zs(e, t, n) {
+function Qs(e, t, n) {
 	let r = Math.min(n, e / 2, t / 2), i = e - r, a = t - r;
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="${e}" height="${t}" viewBox="0 0 ${e} ${t}">
   <path d="M0 0H${e}V${t}H0Z M${r} 0H${i}A${r} ${r} 0 0 1 ${e} ${r}V${a}A${r} ${r} 0 0 1 ${i} ${t}H${r}A${r} ${r} 0 0 1 0 ${a}V${r}A${r} ${r} 0 0 1 ${r} 0Z" fill="#fff4cc" fill-rule="evenodd" data-bubble-portrait-corner-radius="${r}"/>
 </svg>`;
 }
-function Qs(e, t, n) {
+function $s(e, t, n) {
 	return n < t ? (t + n) / 2 : Math.min(n, Math.max(t, e));
 }
-function $s(e) {
+function ec(e) {
 	let t = e.getNativeSize(), n = Array.isArray(t) ? Number(t[0]) : 0, r = Array.isArray(t) ? Number(t[1]) : 0;
 	return {
 		width: Number.isFinite(n) && n > 0 ? n : 480,
 		height: Number.isFinite(r) && r > 0 ? r : 360
 	};
 }
-function ec(e, t, n, r, i) {
+function tc(e, t, n, r, i) {
 	let a = t + r * 2, o = n + i * 2;
 	return e.replace(/<svg\b[^>]*>/u, (e) => e.replace(/\bwidth="[^"]*"/u, `width="${a}"`).replace(/\bheight="[^"]*"/u, `height="${o}"`).replace(/\bviewBox="[^"]*"/u, `viewBox="${-r} ${-i} ${a} ${o}"`));
 }
-function tc(e) {
-	let t = Ye(e);
+function nc(e) {
+	let t = Xe(e);
 	return (Math.atan2(-t.x, -t.y) * 180 / Math.PI % 360 + 360) % 360;
 }
-function nc(e, t, n, r, i, a) {
-	let o = e.renderer, s = Ls;
-	Ls += 1;
+function rc(e, t, n, r, i, a) {
+	let o = e.renderer, s = Rs;
+	Rs += 1;
 	let c = [], l, u, d = (e) => {
-		let t = o.createDrawable(Ms);
+		let t = o.createDrawable(Ns);
 		if (!Number.isInteger(t) || t < 0) throw new $("BUBBLE-RUNTIME-001", `TurboWarp did not create the Bubble ${e} drawable.`);
 		let r = Object.freeze({
 			id: `bubble:${n}:${s}:${e}`,
 			isStage: !1,
 			drawableID: t
 		});
-		return c.push(r), o.updateDrawableVisible(t, !1), o.setDrawableOrder?.(t, Infinity, Ms), r;
+		return c.push(r), o.updateDrawableVisible(t, !1), o.setDrawableOrder?.(t, Infinity, Ns), r;
 	};
 	try {
 		let n = d("body"), s = i.portrait ? d("portrait-base") : void 0, f = i.portrait?.blink ? d("portrait-blink") : void 0, p = i.portrait?.lipSync ? d("portrait-lip-sync") : void 0, m = i.portrait ? d("portrait-corner-mask") : void 0, h = d("text"), g = i.continueIndicator ? d("continue-indicator") : void 0, _ = i.continueIndicator ? d("continue-indicator-next") : void 0, v = 0, y = Object.freeze({
@@ -7431,7 +7445,7 @@ function nc(e, t, n, r, i, a) {
 			if (C) return;
 			if (E.layoutProfile === "scratch-default" && F !== void 0) {
 				let e = o.getNativeSize(), i = Array.isArray(e) && Number(e[0]) > 0 ? Number(e[0]) : 480, a = Array.isArray(e) && Number(e[1]) > 0 ? Number(e[1]) : 360, s = Ia(F), c = La({
-					bounds: Js(t),
+					bounds: Ys(t),
 					gap: r === "say" ? E.distance + E.tailLength : 0,
 					height: s.height,
 					pointsLeft: I,
@@ -7440,7 +7454,7 @@ function nc(e, t, n, r, i, a) {
 					width: s.width
 				});
 				I = c.pointsLeft;
-				let u = r === "say" ? it(t, Js(t), {
+				let u = r === "say" ? at(t, Ys(t), {
 					x: -c.left,
 					y: c.top
 				}, E.distance) : void 0, d = JSON.stringify({
@@ -7450,7 +7464,7 @@ function nc(e, t, n, r, i, a) {
 					tailTarget: u
 				});
 				if (d !== w) {
-					let e = o.createSVGSkin(ec(Ha({
+					let e = o.createSVGSkin(tc(Ha({
 						kind: r,
 						layout: F,
 						pointsLeft: I,
@@ -7469,7 +7483,7 @@ function nc(e, t, n, r, i, a) {
 				o.updateDrawableScale(n.drawableID, [100, 100]), o.updateDrawablePosition(n.drawableID, [c.centerX, c.centerY]), k.set(n.drawableID, [c.centerX, c.centerY]), A.set(n.drawableID, [100, 100]), L();
 				return;
 			}
-			let e = E.placement.basis === "actor" ? E.offset.scalePercent / 100 : 1, i = D ?? Ys(o, h, {
+			let e = E.placement.basis === "actor" ? E.offset.scalePercent / 100 : 1, i = D ?? Xs(o, h, {
 				width: 180,
 				height: 48
 			});
@@ -7477,33 +7491,33 @@ function nc(e, t, n, r, i, a) {
 			let a = {
 				width: i.width * e,
 				height: i.height * e
-			}, c = Ns * ((E.portrait?.offset.zoomPercent ?? 100) / 100), d = s !== void 0 && E.portrait !== void 0, v = d ? Xs(o, s, c, e) : {
+			}, c = Ps * ((E.portrait?.offset.zoomPercent ?? 100) / 100), d = s !== void 0 && E.portrait !== void 0, v = d ? Zs(o, s, c, e) : {
 				width: 0,
 				height: 0,
 				scalePercent: 0
 			}, y = /* @__PURE__ */ new Map();
 			d && y.set(s.drawableID, v.scalePercent);
 			for (let t of [f, p]) if (t && d) {
-				let n = Xs(o, t, c, e);
+				let n = Zs(o, t, c, e);
 				y.set(t.drawableID, n.scalePercent);
 			}
-			let b = g ? Xs(o, g, Ps, e) : {
+			let b = g ? Zs(o, g, Fs, e) : {
 				width: 0,
 				height: 0,
 				scalePercent: 0
-			}, x = _ ? Xs(o, _, Ps, e) : {
+			}, x = _ ? Zs(o, _, Fs, e) : {
 				width: 0,
 				height: 0,
 				scalePercent: 0
-			}, S = E.continueIndicator ? Ps * e : 0, j = S > 0 ? Fs * e : 0, M = a.width + j + S, N = Math.max(a.height, S), R = v.width + (d ? Fs * e : 0) + M, z = Math.max(v.height, N), { width: B, height: V } = Ct({
+			}, S = E.continueIndicator ? Fs * e : 0, j = S > 0 ? Is * e : 0, M = a.width + j + S, N = Math.max(a.height, S), R = v.width + (d ? Is * e : 0) + M, z = Math.max(v.height, N), { width: B, height: V } = Ct({
 				contentWidth: R / e,
 				contentHeight: z / e,
 				styles: [E.visualStyle, ...P === void 0 ? [] : [P.from, P.to]]
-			}), H = Math.max(R, (B - 48) * e), U = Math.max(z, (V - 48) * e), te = o.getNativeSize(), ne = Array.isArray(te) && Number(te[0]) > 0 ? Number(te[0]) : 480, W = Array.isArray(te) && Number(te[1]) > 0 ? Number(te[1]) : 360, re = -ne / 2, ie = ne / 2, ae = W / 2, oe = -W / 2, se = re + H / 2, ce = ie - H / 2, le = oe + U / 2, ue = ae - U / 2, de, G;
-			if (E.placement.basis === "background") de = 0, G = E.placement.region === "HEADER_LIKE" ? ae - Is - U / 2 : E.placement.region === "FOOTER_LIKE" ? oe + Is + U / 2 : 0;
+			}), H = Math.max(R, (B - 48) * e), U = Math.max(z, (V - 48) * e), te = o.getNativeSize(), ne = Array.isArray(te) && Number(te[0]) > 0 ? Number(te[0]) : 480, re = Array.isArray(te) && Number(te[1]) > 0 ? Number(te[1]) : 360, ie = -ne / 2, ae = ne / 2, oe = re / 2, se = -re / 2, ce = ie + H / 2, le = ae - H / 2, ue = se + U / 2, de = oe - U / 2, fe, W;
+			if (E.placement.basis === "background") fe = 0, W = E.placement.region === "HEADER_LIKE" ? oe - Ls - U / 2 : E.placement.region === "FOOTER_LIKE" ? se + Ls + U / 2 : 0;
 			else {
-				let e = tt({
-					bounds: Js(t),
+				let e = nt({
+					bounds: Ys(t),
 					bubbleWidth: H,
 					bubbleHeight: U,
 					direction: E.placement.direction,
@@ -7511,10 +7525,10 @@ function nc(e, t, n, r, i, a) {
 					tailLength: E.tailLength,
 					offset: E.offset
 				});
-				de = e.x, G = e.y;
+				fe = e.x, W = e.y;
 			}
-			de = Qs(de, se, ce), G = Qs(G, le, ue);
-			let fe = E.placement.basis === "actor" ? tc(E.placement.direction) : null, pe = E.placement.basis === "actor" ? [
+			fe = $s(fe, ce, le), W = $s(W, ue, de);
+			let pe = E.placement.basis === "actor" ? nc(E.placement.direction) : null, me = E.placement.basis === "actor" ? [
 				E.offset.x,
 				E.offset.y,
 				E.offset.scalePercent
@@ -7522,47 +7536,51 @@ function nc(e, t, n, r, i, a) {
 				0,
 				0,
 				100
-			], me = fe === null ? {
+			], he = pe === null ? {
 				x: 0,
 				y: 0
 			} : Jt({
 				style: E.visualStyle,
 				width: B,
 				height: V,
-				tailDirection: fe,
+				tailDirection: pe,
 				tailLength: E.tailLength,
-				offset: pe
-			}), he = Js(t), ge = Number.isFinite(t.x) ? Number(t.x) : (he.left + he.right) / 2, _e = Number.isFinite(t.y) ? Number(t.y) : (he.bottom + he.top) / 2, ve = fe === null ? void 0 : r === "say" ? it(t, he, {
-				x: B / 2 + me.x - de,
-				y: V / 2 + me.y + G
+				offset: me
+			}), ge = Ys(t), _e = Number.isFinite(t.x) ? Number(t.x) : (ge.left + ge.right) / 2, ve = Number.isFinite(t.y) ? Number(t.y) : (ge.bottom + ge.top) / 2, ye = pe === null ? void 0 : r === "say" ? at(t, ge, {
+				x: B / 2 + he.x - fe,
+				y: V / 2 + he.y + W
 			}, E.distance) : {
-				x: B / 2 + me.x + ge - de,
-				y: V / 2 + me.y + G - _e
-			}, ye = Math.max(ve === void 0 ? 0 : Math.abs(ve.x - B / 2) - B / 2 + 8, Math.abs(pe[0]) + B * Math.abs(e - 1) + Math.max(0, E.tailLength - 18) + 8), be = Math.max(ve === void 0 ? 0 : Math.abs(ve.y - V / 2) - V / 2 + 8, Math.abs(pe[1]) + V * Math.abs(e - 1) + Math.max(0, E.tailLength - 18) + 8), xe = JSON.stringify({
+				x: B / 2 + he.x + _e - fe,
+				y: V / 2 + he.y + W - ve
+			}, be = Math.max(ye === void 0 ? 0 : Math.abs(ye.x - B / 2) - B / 2 + 8, Math.abs(me[0]) + B * Math.abs(e - 1) + Math.max(0, E.tailLength - 18) + 8), xe = Math.max(ye === void 0 ? 0 : Math.abs(ye.y - V / 2) - V / 2 + 8, Math.abs(me[1]) + V * Math.abs(e - 1) + Math.max(0, E.tailLength - 18) + 8), Se = JSON.stringify({
 				baseBubbleHeight: V,
 				baseBubbleWidth: B,
-				bodyOffset: pe,
-				tailDirection: fe,
-				tailTarget: ve,
+				bodyOffset: me,
+				tailDirection: pe,
+				tailTarget: ye,
 				tailLength: E.tailLength,
-				viewportExtraX: ye,
-				viewportExtraY: be,
+				viewportExtraX: be,
+				viewportExtraY: xe,
 				visualStyle: E.visualStyle,
+				fillColor: E.fillColor,
+				borderColor: E.borderColor,
 				shapeTransition: P
 			});
-			if (xe !== w) {
-				let e = ec(Xt({
+			if (Se !== w) {
+				let e = tc(Xt({
 					style: E.visualStyle,
 					lines: [],
 					width: B,
 					height: V,
-					tailDirection: fe,
-					...ve === void 0 ? {} : { tailTarget: ve },
+					tailDirection: pe,
+					...ye === void 0 ? {} : { tailTarget: ye },
 					tailLength: E.tailLength,
-					offset: pe,
+					offset: me,
 					title: `${E.name} Bubble body`,
+					...E.fillColor === void 0 ? {} : { fillColor: E.fillColor },
+					...E.borderColor === void 0 ? {} : { borderColor: E.borderColor },
 					...P === void 0 ? {} : { shapeTransition: P }
-				}), B, V, ye, be), t = o.createSVGSkin(e);
+				}), B, V, be, xe), t = o.createSVGSkin(e);
 				if (!Number.isInteger(t) || t < 0) throw new $("BUBBLE-RUNTIME-001", "TurboWarp did not create the Bubble body SVG skin.");
 				try {
 					o.updateDrawableSkinId(n.drawableID, t);
@@ -7570,17 +7588,17 @@ function nc(e, t, n, r, i, a) {
 					throw o.destroySkin(t), e;
 				}
 				let r = l;
-				l = t, w = xe, r !== void 0 && o.destroySkin(r);
+				l = t, w = Se, r !== void 0 && o.destroySkin(r);
 			}
-			o.updateDrawableScale(n.drawableID, [100, 100]), o.updateDrawablePosition(n.drawableID, [de - me.x, G + me.y]);
-			let K = de - R / 2, q = E.portrait?.placement ?? "left", Se = q.endsWith("right"), Ce = (E.portrait?.offset.x ?? 0) * e, we = (E.portrait?.offset.y ?? 0) * e, Te = (Se ? K + M + Fs * e : K) + v.width / 2 + Ce, Ee = G;
-			q.startsWith("top-") ? Ee = G + z / 2 - v.height / 2 : q.startsWith("bottom-") && (Ee = G - z / 2 + v.height / 2), Ee += we;
-			let De = (Se || !d ? K : K + v.width + Fs * e) + a.width / 2, Oe = G;
+			o.updateDrawableScale(n.drawableID, [100, 100]), o.updateDrawablePosition(n.drawableID, [fe - he.x, W + he.y]);
+			let G = fe - R / 2, K = E.portrait?.placement ?? "left", Ce = K.endsWith("right"), we = (E.portrait?.offset.x ?? 0) * e, Te = (E.portrait?.offset.y ?? 0) * e, Ee = (Ce ? G + M + Is * e : G) + v.width / 2 + we, De = W;
+			K.startsWith("top-") ? De = W + z / 2 - v.height / 2 : K.startsWith("bottom-") && (De = W - z / 2 + v.height / 2), De += Te;
+			let Oe = (Ce || !d ? G : G + v.width + Is * e) + a.width / 2, ke = W;
 			for (let e of [
 				s,
 				f,
 				p
-			]) e && o.updateDrawablePosition(e.drawableID, [Te, Ee]);
+			]) e && o.updateDrawablePosition(e.drawableID, [Ee, De]);
 			if (m) {
 				let t = v.width / e, n = v.height / e, r = Math.min(E.portrait?.cornerRadius ?? 0, t / 2, n / 2), i = r > 0 ? JSON.stringify({
 					maskHeight: n,
@@ -7590,7 +7608,7 @@ function nc(e, t, n, r, i, a) {
 				if (i !== T) {
 					let e = u;
 					if (u = void 0, T = i, r > 0) {
-						let e = o.createSVGSkin(Zs(t, n, r));
+						let e = o.createSVGSkin(Qs(t, n, r));
 						if (!Number.isInteger(e) || e < 0) throw new $("BUBBLE-RUNTIME-001", "TurboWarp did not create the Bubble portrait corner mask SVG skin.");
 						try {
 							o.updateDrawableSkinId(m.drawableID, e), u = e;
@@ -7600,15 +7618,15 @@ function nc(e, t, n, r, i, a) {
 					}
 					e !== void 0 && o.destroySkin(e);
 				}
-				o.updateDrawablePosition(m.drawableID, [Te, Ee]);
+				o.updateDrawablePosition(m.drawableID, [Ee, De]);
 			}
-			o.updateDrawablePosition(h.drawableID, [De, Oe]);
-			let ke = D?.lineCount ?? O, Ae = [De + a.width / 2 + j + S / 2, G - (a.height - a.height / ke) / 2];
-			g && o.updateDrawablePosition(g.drawableID, Ae);
-			let je = (e, t) => {
+			o.updateDrawablePosition(h.drawableID, [Oe, ke]);
+			let Ae = D?.lineCount ?? O, je = [Oe + a.width / 2 + j + S / 2, W - (a.height - a.height / Ae) / 2];
+			g && o.updateDrawablePosition(g.drawableID, je);
+			let Me = (e, t) => {
 				e && k.set(e.drawableID, t);
 			};
-			je(n, [de - me.x, G + me.y]), je(h, [De, Oe]), je(s, [Te, Ee]), je(f, [Te, Ee]), je(p, [Te, Ee]), je(m, [Te, Ee]), A.set(n.drawableID, [100, 100]), A.set(h.drawableID, [e * 100, e * 100]);
+			Me(n, [fe - he.x, W + he.y]), Me(h, [Oe, ke]), Me(s, [Ee, De]), Me(f, [Ee, De]), Me(p, [Ee, De]), Me(m, [Ee, De]), A.set(n.drawableID, [100, 100]), A.set(h.drawableID, [e * 100, e * 100]);
 			for (let e of [
 				s,
 				f,
@@ -7618,7 +7636,7 @@ function nc(e, t, n, r, i, a) {
 				let t = y.get(e.drawableID) ?? 0;
 				A.set(e.drawableID, [t, t]);
 			}
-			m && A.set(m.drawableID, [e * 100, e * 100]), g && A.set(g.drawableID, [b.scalePercent, b.scalePercent]), je(g, Ae), _ && (je(_, Ae), A.set(_.drawableID, [x.scalePercent, x.scalePercent])), ee(), L();
+			m && A.set(m.drawableID, [e * 100, e * 100]), g && A.set(g.drawableID, [b.scalePercent, b.scalePercent]), Me(g, je), _ && (Me(_, je), A.set(_.drawableID, [x.scalePercent, x.scalePercent])), ee(), L();
 		}, z = t.onTargetVisualChange, B = (e) => {
 			z?.(e), R();
 		}, V = () => R();
@@ -7644,7 +7662,7 @@ function nc(e, t, n, r, i, a) {
 			},
 			captureTextLayout() {
 				C || (D = {
-					...Ys(o, h, {
+					...Xs(o, h, {
 						width: 180,
 						height: 48
 					}),
@@ -7661,11 +7679,11 @@ function nc(e, t, n, r, i, a) {
 				if (C) return;
 				let t = Math.max(0, e.durationSeconds ?? 0), n = () => {
 					C || (ee(), L());
-				}, r = (t) => Vo(t, e.ease ?? "easeInOut");
+				}, r = (t) => Ho(t, e.ease ?? "easeInOut");
 				if (e.name === "fadeIn" || e.name === "floatIn" || e.name === "zoomIn" || e.name === "riseUp") {
 					S = !0;
 					let i = e.name === "floatIn" || e.name === "riseUp" ? [0, 16] : [0, 0], o = e.name === "zoomIn" ? .01 : 1;
-					j = i, M = o, N = e.name === "fadeIn" ? 0 : 1, n(), await Ho(a, t, (t) => {
+					j = i, M = o, N = e.name === "fadeIn" ? 0 : 1, n(), await Uo(a, t, (t) => {
 						let a = r(t);
 						j = [i[0] * (1 - a), i[1] * (1 - a)], M = o + (1 - o) * a, N = e.name === "fadeIn" ? a : 1, n();
 					}), j = [0, 0], M = 1, N = 1, R();
@@ -7673,15 +7691,15 @@ function nc(e, t, n, r, i, a) {
 				}
 				if (e.name === "fadeOut" || e.name === "floatOut" || e.name === "zoomOut" || e.name === "sink") {
 					let i = e.name === "floatOut" || e.name === "sink" ? [0, -16] : [0, 0], o = e.name === "zoomOut" ? .01 : 1;
-					j = [0, 0], M = 1, N = 1, n(), await Ho(a, t, (t) => {
+					j = [0, 0], M = 1, N = 1, n(), await Uo(a, t, (t) => {
 						let a = r(t);
 						j = [i[0] * a, i[1] * a], M = 1 + (o - 1) * a, N = e.name === "fadeOut" ? 1 - a : 1, n();
 					}), j = i, M = o, N = e.name === "fadeOut" ? 0 : 1, n(), S = !1, L(), j = [0, 0], M = 1, N = 1;
 					return;
 				}
 				if (e.name === "shake") {
-					let i = Math.max(1, Math.floor(e.count ?? 1)), o = t > 0 ? t : i * .08, s = Ye(typeof e.direction == "number" ? e.direction : e.direction ?? "right") ?? Ye("right");
-					j = [0, 0], await Ho(a, o, (e) => {
+					let i = Math.max(1, Math.floor(e.count ?? 1)), o = t > 0 ? t : i * .08, s = Xe(typeof e.direction == "number" ? e.direction : e.direction ?? "right") ?? Xe("right");
+					j = [0, 0], await Uo(a, o, (e) => {
 						let t = r(e) * i * Math.PI * 2, a = Math.sin(t) * 5;
 						j = [s.x * a, s.y * a], n();
 					}), j = [0, 0], R();
@@ -7689,7 +7707,7 @@ function nc(e, t, n, r, i, a) {
 				}
 				if (e.name === "explode") {
 					let i = Math.max(1, Math.floor(e.count ?? 1)), o = t > 0 ? t : i * .12, s = e.relativeScale ?? 1.15;
-					await Ho(a, o, (e) => {
+					await Uo(a, o, (e) => {
 						let t = r(e), a = Math.abs(Math.sin(t * i * Math.PI));
 						M = 1 + (s - 1) * a, n();
 					}), M = 1, R();
@@ -7701,12 +7719,12 @@ function nc(e, t, n, r, i, a) {
 						from: r,
 						to: n,
 						progress: 0
-					}, R(), await Ho(a, t, (a) => {
-						let o = t === 0 ? 1 : Bo(a * Math.max(i, 1) / 1);
+					}, R(), await Uo(a, t, (a) => {
+						let o = t === 0 ? 1 : Vo(a * Math.max(i, 1) / 1);
 						P = {
 							from: r,
 							to: n,
-							progress: Vo(o, e.ease ?? "easeInOut")
+							progress: Ho(o, e.ease ?? "easeInOut")
 						}, R();
 					}), P = void 0, R();
 					return;
@@ -7721,50 +7739,50 @@ function nc(e, t, n, r, i, a) {
 			dispose() {
 				if (!C) {
 					C = !0, o.off?.("NativeSizeChanged", V), E.placement.basis === "actor" && t.onTargetVisualChange === B && (t.onTargetVisualChange = z ?? null);
-					for (let e of [...c].reverse()) o.destroyDrawable(e.drawableID, Ms);
+					for (let e of [...c].reverse()) o.destroyDrawable(e.drawableID, Ns);
 					l !== void 0 && (o.destroySkin(l), l = void 0), u !== void 0 && (o.destroySkin(u), u = void 0), e.requestRedraw?.();
 				}
 			}
 		});
 	} catch (e) {
-		for (let e of [...c].reverse()) o.destroyDrawable(e.drawableID, Ms);
+		for (let e of [...c].reverse()) o.destroyDrawable(e.drawableID, Ns);
 		throw l !== void 0 && o.destroySkin(l), u !== void 0 && o.destroySkin(u), e;
 	}
 }
-function rc(e, t = {}) {
-	if (!Rs(e)) throw new $("BUBBLE-RUNTIME-001", "Bubble requires the TurboWarp runtime.");
-	let n = e, r = zs(n.renderer), i = Bs(t.bubbleRenderBackend), a, o;
+function ic(e, t = {}) {
+	if (!zs(e)) throw new $("BUBBLE-RUNTIME-001", "Bubble requires the TurboWarp runtime.");
+	let n = e, r = Bs(n.renderer), i = Vs(t.bubbleRenderBackend), a, o;
 	if (i === "svg-overlay") {
 		if (t.svgOverlayTextCapability !== void 0) a = t.svgOverlayTextCapability;
-		else if (n.ext_kubohiroyasvgtext === void 0) a = Ws();
+		else if (n.ext_kubohiroyasvgtext === void 0) a = Gs();
 		else try {
-			a = No(n.ext_kubohiroyasvgtext);
+			a = Po(n.ext_kubohiroyasvgtext);
 		} catch (e) {
 			o = e instanceof Error ? e.message : String(e);
 		}
 	}
-	let s = Vs(t.svgOverlayUnsupportedBehavior), c = i === "svg-overlay" ? Hs(t.document) : void 0, l = i === "svg-overlay" ? o ?? Us(r, c, a) : void 0;
+	let s = Hs(t.svgOverlayUnsupportedBehavior), c = i === "svg-overlay" ? Us(t.document) : void 0, l = i === "svg-overlay" ? o ?? Ws(r, c, a) : void 0;
 	if (i === "svg-overlay" && l !== void 0 && s === "error") throw new $("BUBBLE-RUNTIME-004", `Bubble SVG overlay backend is unavailable because ${l}. Use scratch-render or install the required public upstream capability.`);
 	let u = i === "svg-overlay" && l === void 0 ? "svg-overlay" : "scratch-render", d = t.scheduler ?? {
 		setTimeout: (e, t) => globalThis.setTimeout(e, t),
 		clearTimeout: (e) => globalThis.clearTimeout(e)
-	}, f = () => n.ext_kubohiroyaassetcache ?? n.ext_kubohiroyaassetmanager, p = () => Ks(f()), m, h = () => (m ??= qs(f()), m), g;
+	}, f = () => n.ext_kubohiroyaassetcache ?? n.ext_kubohiroyaassetmanager, p = () => qs(f()), m, h = () => (m ??= Js(f()), m), g;
 	if (u === "svg-overlay") try {
-		g = hs(a, r);
+		g = gs(a, r);
 	} catch (e) {
 		throw new $("BUBBLE-RUNTIME-004", `Bubble SVG overlay text capability is invalid: ${e instanceof Error ? e.message : String(e)}`);
 	}
 	else if (t.textCapability !== void 0) g = t.textCapability;
 	else try {
-		g = n.ext_kubohiroyasvgtext === void 0 ? Gs(n) : Ao(n.ext_kubohiroyasvgtext);
+		g = n.ext_kubohiroyasvgtext === void 0 ? Ks(n) : jo(n.ext_kubohiroyasvgtext);
 		let e = n.ext_kubohiroyasvgtext;
-		if (Rs(e) && typeof e.measureText != "function") {
+		if (zs(e) && typeof e.measureText != "function") {
 			if (typeof e.getLayoutCapability == "function") {
-				let t = No(e);
+				let t = Po(e);
 				g = {
 					...g,
 					measureText({ styleName: e, text: n }) {
-						let i = $s(r);
+						let i = ec(r);
 						return t.measureText?.({
 							nativeSize: i,
 							styleName: e,
@@ -7786,7 +7804,7 @@ function rc(e, t = {}) {
 	}
 	let _;
 	if (u === "svg-overlay") try {
-		_ = xs(t.svgOverlayImageCapability ?? zo(Object.freeze({
+		_ = Ss(t.svgOverlayImageCapability ?? Bo(Object.freeze({
 			isRegistered(e) {
 				return h().isRegistered(e);
 			},
@@ -7811,7 +7829,7 @@ function rc(e, t = {}) {
 			let i = t.drawableID;
 			if (!Number.isInteger(i) || i < 0) throw new $("BUBBLE-RUNTIME-001", "Bubble image target drawable is invalid.");
 			let a = await p().resolveSkin(e);
-			if (!Rs(a) || !Number.isInteger(a.skinId) || a.skinId < 0) throw new $("BUBBLE-RUNTIME-002", `Asset Manager did not resolve an image skin: ${String(e)}`);
+			if (!zs(a) || !Number.isInteger(a.skinId) || a.skinId < 0) throw new $("BUBBLE-RUNTIME-002", `Asset Manager did not resolve an image skin: ${String(e)}`);
 			r.updateDrawableSkinId(i, a.skinId), n.requestRedraw?.();
 		}
 	};
@@ -7827,22 +7845,22 @@ function rc(e, t = {}) {
 			if (typeof r != "function") throw new $("BUBBLE-RUNTIME-002", "TurboWarp-Asset-Manager does not provide audio playback.");
 			await r.call(n, { NAME: e });
 		}
-	}, y = u === "svg-overlay" ? Ss(r, c) : void 0;
-	return So({
+	}, y = u === "svg-overlay" ? Cs(r, c) : void 0;
+	return Co({
 		..._ === void 0 ? {} : { imageResolver: _ },
 		audio: v,
 		textCapability: g,
 		...typeof g.measureText == "function" ? { getMaxTextWidth(e) {
-			let t = $s(r).width, n = e.placement.basis === "actor" ? e.offset.scalePercent / 100 : 1, i = e.portrait === void 0 ? 0 : Ns * (e.portrait.offset.zoomPercent / 100) + Fs;
+			let t = ec(r).width, n = e.placement.basis === "actor" ? e.offset.scalePercent / 100 : 1, i = e.portrait === void 0 ? 0 : Ps * (e.portrait.offset.zoomPercent / 100) + Is;
 			return Math.max(1, (t - 32) / n - 48 - i - (e.continueIndicator ? 26 : 0));
 		} } : {},
 		createSurface({ actor: e, actorKey: t, kind: r, style: i }) {
-			if (!Rs(e) || typeof e.id != "string") throw new $("BUBBLE-RUNTIME-001", "Bubble actor target is invalid.");
-			return u === "svg-overlay" ? js(y, e, t, r, i, d) : nc(n, e, t, r, i, d);
+			if (!zs(e) || typeof e.id != "string") throw new $("BUBBLE-RUNTIME-001", "Bubble actor target is invalid.");
+			return u === "svg-overlay" ? Ms(y, e, t, r, i, d) : rc(n, e, t, r, i, d);
 		},
 		...t.scheduler === void 0 ? {} : { scheduler: t.scheduler },
 		...t.onAnimationError === void 0 ? {} : { onAnimationError: t.onAnimationError }
 	});
 }
 //#endregion
-export { $ as BubbleRuntimeAdapterError, Qo as bubbleRenderBackends, zo as createAssetManagerSvgOverlayImageCapability, xs as createSvgOverlayImageAdapter, js as createSvgOverlaySurface, Ss as createSvgOverlaySurfaceManager, hs as createSvgOverlayTextAdapter, jo as createSvgTextCompositionCapability, Mo as createSvgTextOverlayTextCapability, rc as createTurboWarpBubbleComposition, Ao as createTurboWarpSvgTextCapability, No as createTurboWarpSvgTextOverlayTextCapability, es as defaultBubbleOverlayUnsupportedBehavior, $o as defaultBubbleRenderBackend };
+export { $ as BubbleRuntimeAdapterError, $o as bubbleRenderBackends, Bo as createAssetManagerSvgOverlayImageCapability, Ss as createSvgOverlayImageAdapter, Ms as createSvgOverlaySurface, Cs as createSvgOverlaySurfaceManager, gs as createSvgOverlayTextAdapter, Mo as createSvgTextCompositionCapability, No as createSvgTextOverlayTextCapability, ic as createTurboWarpBubbleComposition, jo as createTurboWarpSvgTextCapability, Po as createTurboWarpSvgTextOverlayTextCapability, ts as defaultBubbleOverlayUnsupportedBehavior, es as defaultBubbleRenderBackend };
