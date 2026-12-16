@@ -22,8 +22,8 @@ importers:
         specifier: ^0.10.3
         version: 0.10.3(@kubohiroya/turbowarp-named-data@0.9.0)
       '@kubohiroya/turbowarp-async-input':
-        specifier: ^0.15.1
-        version: 0.15.1
+        specifier: ^0.16.0
+        version: 0.16.0
       '@kubohiroya/turbowarp-extension-data-editor':
         specifier: ^0.11.9
         version: 0.11.9(react@18.3.1)
@@ -148,12 +148,12 @@ packages:
     peerDependencies:
       '@kubohiroya/turbowarp-named-data': ^0.9.0
 
-  '@kubohiroya/turbowarp-async-input@0.15.1':
-    resolution: {integrity: sha512-9s/9u+Z9X2t2k5ava+O49tt91D6EvkQyOjT1H9z4CuxD28MgtCWVJNxCP9VWr1fN1+f8BjL3tcs8wJu+xCB+DA==}
+  '@kubohiroya/turbowarp-async-input@0.16.0':
+    resolution: {integrity: sha512-O+3pA+HBJ/XRvECx42Rk9P4tDT+NVGD2i0qGiaQRVrcOcQC5slDd1GTWYjrDj6w8L472ldG6icOAYccuDDPEiQ==}
     engines: {node: ^22.18.0 || >=24}
     peerDependencies:
       '@kubohiroya/turbowarp-webusb-pasori': ^0.8.0
-      '@kubohiroya/turbowarp-zxing': ^0.11.0
+      '@kubohiroya/turbowarp-zxing': ^0.12.0
     peerDependenciesMeta:
       '@kubohiroya/turbowarp-webusb-pasori':
         optional: true
@@ -1155,7 +1155,7 @@ snapshots:
     dependencies:
       '@kubohiroya/turbowarp-named-data': 0.9.0
 
-  '@kubohiroya/turbowarp-async-input@0.15.1': {}
+  '@kubohiroya/turbowarp-async-input@0.16.0': {}
 
   '@kubohiroya/turbowarp-extension-data-editor@0.11.9(react@18.3.1)':
     dependencies:

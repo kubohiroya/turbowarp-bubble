@@ -12,7 +12,7 @@
   "companionVersions": {
     "@kubohiroya/turbowarp-svg-text": "0.17.3",
     "@kubohiroya/turbowarp-asset-cache": "0.10.3",
-    "@kubohiroya/turbowarp-async-input": "0.15.1",
+    "@kubohiroya/turbowarp-async-input": "0.16.0",
     "@kubohiroya/turbowarp-runtime-expression": "0.13.2"
   },
   "minimumRuntimeCapabilities": {
