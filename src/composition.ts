@@ -248,6 +248,10 @@ export interface BubbleStyleInput {
   readonly tailLength?: number;
   readonly offset?: BubbleOffsetInput;
   readonly visualStyle?: BubbleVisualStyle;
+  /** Body fill colour; the default is the light yellow of the canonical bubble. */
+  readonly fillColor?: string;
+  /** Body outline colour. */
+  readonly borderColor?: string;
   readonly portrait?: BubblePortraitInput;
   readonly continueIndicator?: BubbleContinueIndicatorInput;
   readonly reveal?: BubbleRevealInput;
@@ -283,6 +287,8 @@ export interface BubbleStyle {
   readonly tailLength: number;
   readonly offset: BubbleOffset;
   readonly visualStyle: BubbleVisualStyle;
+  readonly fillColor?: string;
+  readonly borderColor?: string;
   readonly portrait?: BubblePortrait;
   readonly continueIndicator?: BubbleContinueIndicator;
   readonly reveal?: NormalizedBubbleReveal;
@@ -771,6 +777,23 @@ function normalizeAudio(value: unknown): BubbleAudioInput | undefined {
   return Object.freeze(result);
 }
 
+/** Colours are written into SVG attributes, so only plain CSS colour tokens are accepted. */
+function requireBubbleColor(value: unknown, label: string): string {
+  if (
+    typeof value !== "string" ||
+    !/^(?:#[0-9a-f]{3,8}|[a-z]+|(?:rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/iu.test(
+      value.trim(),
+    ) ||
+    /^url$/iu.test(value.trim())
+  ) {
+    throw new BubbleCompositionError(
+      "BUBBLE-COMPOSITION-001",
+      `${label} must be a CSS colour such as #dbeeff or rgb(219, 238, 255).`,
+    );
+  }
+  return value.trim();
+}
+
 function normalizeStyle(value: unknown): NormalizedStyle {
   if (!isRecord(value)) {
     throw new BubbleCompositionError(
@@ -789,6 +812,8 @@ function normalizeStyle(value: unknown): NormalizedStyle {
       "tailLength",
       "offset",
       "visualStyle",
+      "fillColor",
+      "borderColor",
       "portrait",
       "continueIndicator",
       "reveal",
@@ -885,6 +910,14 @@ function normalizeStyle(value: unknown): NormalizedStyle {
     value.textLocale === undefined
       ? undefined
       : requireName(value.textLocale, "Bubble style text locale");
+  const fillColor =
+    value.fillColor === undefined
+      ? undefined
+      : requireBubbleColor(value.fillColor, "Bubble style fillColor");
+  const borderColor =
+    value.borderColor === undefined
+      ? undefined
+      : requireBubbleColor(value.borderColor, "Bubble style borderColor");
   const layoutProfile = bubbleLayoutProfileForStyleInput(value);
   return Object.freeze({
     name: requireName(value.name, "Bubble style name"),
@@ -897,6 +930,8 @@ function normalizeStyle(value: unknown): NormalizedStyle {
     tailLength,
     offset,
     visualStyle: visualStyle as BubbleVisualStyle,
+    ...(fillColor === undefined ? {} : { fillColor }),
+    ...(borderColor === undefined ? {} : { borderColor }),
     ...(portrait === undefined ? {} : { portrait }),
     ...(continueIndicator === undefined ? {} : { continueIndicator }),
     ...(reveal === undefined ? {} : { reveal }),
