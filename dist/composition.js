@@ -1983,4 +1983,3333 @@ var O = /* @__PURE__ */ o(((e, t) => {
 					for (var s = i.Pts.Prev, c = 0; c < a; c++) o.m_polygon[c] = s.Pt, s = s.Prev;
 				}
 			}
-			for (var n u×ÚŠW¶Š)zvîm¹^ýØ¬·÷(šš,ŠØ¨ž;¢Ëœ…ø¥zŠÝŠ·œ¶Šòu×ÚŠW¶Š)zvîm¹^ýØ¬·÷(šš,ŠØ¨ž;¢Ëœ…ø¥zŠÝŠ·œ¶Šò
+			for (var n = 0, r = this.m_PolyOuts.length; n < r; n++) {
+				var i = this.m_PolyOuts[n];
+				i.PolyNode !== null && (i.IsOpen ? (i.PolyNode.IsOpen = !0, t.AddChild(i.PolyNode)) : i.FirstLeft !== null && i.FirstLeft.PolyNode != null ? i.FirstLeft.PolyNode.AddChild(i.PolyNode) : t.AddChild(i.PolyNode));
+			}
+		}, e.Clipper.prototype.FixupOutPolygon = function(t) {
+			var n = null;
+			t.BottomPt = null;
+			for (var r = t.Pts;;) {
+				if (r.Prev == r || r.Prev == r.Next) {
+					this.DisposeOutPts(r), t.Pts = null;
+					return;
+				}
+				if (e.IntPoint.op_Equality(r.Pt, r.Next.Pt) || e.IntPoint.op_Equality(r.Pt, r.Prev.Pt) || e.ClipperBase.SlopesEqual(r.Prev.Pt, r.Pt, r.Next.Pt, this.m_UseFullRange) && (!this.PreserveCollinear || !this.Pt2IsBetweenPt1AndPt3(r.Prev.Pt, r.Pt, r.Next.Pt))) n = null, r.Prev.Next = r.Next, r.Next.Prev = r.Prev, r = r.Prev;
+				else if (r == n) break;
+				else n === null && (n = r), r = r.Next;
+			}
+			t.Pts = r;
+		}, e.Clipper.prototype.DupOutPt = function(t, n) {
+			var r = new e.OutPt();
+			return r.Pt.X = t.Pt.X, r.Pt.Y = t.Pt.Y, r.Idx = t.Idx, n ? (r.Next = t.Next, r.Prev = t, t.Next.Prev = r, t.Next = r) : (r.Prev = t.Prev, r.Next = t, t.Prev.Next = r, t.Prev = r), r;
+		}, e.Clipper.prototype.GetOverlap = function(e, t, n, r, i) {
+			return e < t ? n < r ? (i.Left = Math.max(e, n), i.Right = Math.min(t, r)) : (i.Left = Math.max(e, r), i.Right = Math.min(t, n)) : n < r ? (i.Left = Math.max(t, n), i.Right = Math.min(e, r)) : (i.Left = Math.max(t, r), i.Right = Math.min(e, n)), i.Left < i.Right;
+		}, e.Clipper.prototype.JoinHorz = function(t, n, r, i, a, o) {
+			var s = t.Pt.X > n.Pt.X ? e.Direction.dRightToLeft : e.Direction.dLeftToRight, c = r.Pt.X > i.Pt.X ? e.Direction.dRightToLeft : e.Direction.dLeftToRight;
+			if (s == c) return !1;
+			if (s == e.Direction.dLeftToRight) {
+				for (; t.Next.Pt.X <= a.X && t.Next.Pt.X >= t.Pt.X && t.Next.Pt.Y == a.Y;) t = t.Next;
+				o && t.Pt.X != a.X && (t = t.Next), n = this.DupOutPt(t, !o), e.IntPoint.op_Inequality(n.Pt, a) && (t = n, t.Pt.X = a.X, t.Pt.Y = a.Y, n = this.DupOutPt(t, !o));
+			} else {
+				for (; t.Next.Pt.X >= a.X && t.Next.Pt.X <= t.Pt.X && t.Next.Pt.Y == a.Y;) t = t.Next;
+				!o && t.Pt.X != a.X && (t = t.Next), n = this.DupOutPt(t, o), e.IntPoint.op_Inequality(n.Pt, a) && (t = n, t.Pt.X = a.X, t.Pt.Y = a.Y, n = this.DupOutPt(t, o));
+			}
+			if (c == e.Direction.dLeftToRight) {
+				for (; r.Next.Pt.X <= a.X && r.Next.Pt.X >= r.Pt.X && r.Next.Pt.Y == a.Y;) r = r.Next;
+				o && r.Pt.X != a.X && (r = r.Next), i = this.DupOutPt(r, !o), e.IntPoint.op_Inequality(i.Pt, a) && (r = i, r.Pt.X = a.X, r.Pt.Y = a.Y, i = this.DupOutPt(r, !o));
+			} else {
+				for (; r.Next.Pt.X >= a.X && r.Next.Pt.X <= r.Pt.X && r.Next.Pt.Y == a.Y;) r = r.Next;
+				!o && r.Pt.X != a.X && (r = r.Next), i = this.DupOutPt(r, o), e.IntPoint.op_Inequality(i.Pt, a) && (r = i, r.Pt.X = a.X, r.Pt.Y = a.Y, i = this.DupOutPt(r, o));
+			}
+			return s == e.Direction.dLeftToRight == o ? (t.Prev = r, r.Next = t, n.Next = i, i.Prev = n) : (t.Next = r, r.Prev = t, n.Prev = i, i.Next = n), !0;
+		}, e.Clipper.prototype.JoinPoints = function(t, n, r) {
+			var i = t.OutPt1, a = new e.OutPt(), o = t.OutPt2, s = new e.OutPt(), c = t.OutPt1.Pt.Y == t.OffPt.Y;
+			if (c && e.IntPoint.op_Equality(t.OffPt, t.OutPt1.Pt) && e.IntPoint.op_Equality(t.OffPt, t.OutPt2.Pt)) {
+				for (a = t.OutPt1.Next; a != i && e.IntPoint.op_Equality(a.Pt, t.OffPt);) a = a.Next;
+				var l = a.Pt.Y > t.OffPt.Y;
+				for (s = t.OutPt2.Next; s != o && e.IntPoint.op_Equality(s.Pt, t.OffPt);) s = s.Next;
+				return l == s.Pt.Y > t.OffPt.Y ? !1 : l ? (a = this.DupOutPt(i, !1), s = this.DupOutPt(o, !0), i.Prev = o, o.Next = i, a.Next = s, s.Prev = a, t.OutPt1 = i, t.OutPt2 = a, !0) : (a = this.DupOutPt(i, !0), s = this.DupOutPt(o, !1), i.Next = o, o.Prev = i, a.Prev = s, s.Next = a, t.OutPt1 = i, t.OutPt2 = a, !0);
+			}
+			if (c) {
+				for (a = i; i.Prev.Pt.Y == i.Pt.Y && i.Prev != a && i.Prev != o;) i = i.Prev;
+				for (; a.Next.Pt.Y == a.Pt.Y && a.Next != i && a.Next != o;) a = a.Next;
+				if (a.Next == i || a.Next == o) return !1;
+				for (s = o; o.Prev.Pt.Y == o.Pt.Y && o.Prev != s && o.Prev != a;) o = o.Prev;
+				for (; s.Next.Pt.Y == s.Pt.Y && s.Next != o && s.Next != i;) s = s.Next;
+				if (s.Next == o || s.Next == i) return !1;
+				var u = {
+					Left: null,
+					Right: null
+				};
+				if (!this.GetOverlap(i.Pt.X, a.Pt.X, o.Pt.X, s.Pt.X, u)) return !1;
+				var d = u.Left, f = u.Right, p = new e.IntPoint(), m;
+				return i.Pt.X >= d && i.Pt.X <= f ? (p.X = i.Pt.X, p.Y = i.Pt.Y, m = i.Pt.X > a.Pt.X) : o.Pt.X >= d && o.Pt.X <= f ? (p.X = o.Pt.X, p.Y = o.Pt.Y, m = o.Pt.X > s.Pt.X) : a.Pt.X >= d && a.Pt.X <= f ? (p.X = a.Pt.X, p.Y = a.Pt.Y, m = a.Pt.X > i.Pt.X) : (p.X = s.Pt.X, p.Y = s.Pt.Y, m = s.Pt.X > o.Pt.X), t.OutPt1 = i, t.OutPt2 = o, this.JoinHorz(i, a, o, s, p, m);
+			}
+			for (a = i.Next; e.IntPoint.op_Equality(a.Pt, i.Pt) && a != i;) a = a.Next;
+			var h = a.Pt.Y > i.Pt.Y || !e.ClipperBase.SlopesEqual(i.Pt, a.Pt, t.OffPt, this.m_UseFullRange);
+			if (h) {
+				for (a = i.Prev; e.IntPoint.op_Equality(a.Pt, i.Pt) && a != i;) a = a.Prev;
+				if (a.Pt.Y > i.Pt.Y || !e.ClipperBase.SlopesEqual(i.Pt, a.Pt, t.OffPt, this.m_UseFullRange)) return !1;
+			}
+			for (s = o.Next; e.IntPoint.op_Equality(s.Pt, o.Pt) && s != o;) s = s.Next;
+			var g = s.Pt.Y > o.Pt.Y || !e.ClipperBase.SlopesEqual(o.Pt, s.Pt, t.OffPt, this.m_UseFullRange);
+			if (g) {
+				for (s = o.Prev; e.IntPoint.op_Equality(s.Pt, o.Pt) && s != o;) s = s.Prev;
+				if (s.Pt.Y > o.Pt.Y || !e.ClipperBase.SlopesEqual(o.Pt, s.Pt, t.OffPt, this.m_UseFullRange)) return !1;
+			}
+			return a == i || s == o || a == s || n == r && h == g ? !1 : h ? (a = this.DupOutPt(i, !1), s = this.DupOutPt(o, !0), i.Prev = o, o.Next = i, a.Next = s, s.Prev = a, t.OutPt1 = i, t.OutPt2 = a, !0) : (a = this.DupOutPt(i, !0), s = this.DupOutPt(o, !1), i.Next = o, o.Prev = i, a.Prev = s, s.Next = a, t.OutPt1 = i, t.OutPt2 = a, !0);
+		}, e.Clipper.GetBounds = function(t) {
+			for (var n = 0, r = t.length; n < r && t[n].length == 0;) n++;
+			if (n == r) return new e.IntRect(0, 0, 0, 0);
+			var i = new e.IntRect();
+			for (i.left = t[n][0].X, i.right = i.left, i.top = t[n][0].Y, i.bottom = i.top; n < r; n++) for (var a = 0, o = t[n].length; a < o; a++) t[n][a].X < i.left ? i.left = t[n][a].X : t[n][a].X > i.right && (i.right = t[n][a].X), t[n][a].Y < i.top ? i.top = t[n][a].Y : t[n][a].Y > i.bottom && (i.bottom = t[n][a].Y);
+			return i;
+		}, e.Clipper.prototype.GetBounds2 = function(t) {
+			var n = t, r = new e.IntRect();
+			for (r.left = t.Pt.X, r.right = t.Pt.X, r.top = t.Pt.Y, r.bottom = t.Pt.Y, t = t.Next; t != n;) t.Pt.X < r.left && (r.left = t.Pt.X), t.Pt.X > r.right && (r.right = t.Pt.X), t.Pt.Y < r.top && (r.top = t.Pt.Y), t.Pt.Y > r.bottom && (r.bottom = t.Pt.Y), t = t.Next;
+			return r;
+		}, e.Clipper.PointInPolygon = function(e, t) {
+			var n = 0, r = t.length;
+			if (r < 3) return 0;
+			for (var i = t[0], a = 1; a <= r; ++a) {
+				var o = a == r ? t[0] : t[a];
+				if (o.Y == e.Y && (o.X == e.X || i.Y == e.Y && o.X > e.X == i.X < e.X)) return -1;
+				if (i.Y < e.Y != o.Y < e.Y) {
+					if (i.X >= e.X) {
+						if (o.X > e.X) n = 1 - n;
+						else {
+							var s = (i.X - e.X) * (o.Y - e.Y) - (o.X - e.X) * (i.Y - e.Y);
+							if (s == 0) return -1;
+							s > 0 == o.Y > i.Y && (n = 1 - n);
+						}
+					} else if (o.X > e.X) {
+						var s = (i.X - e.X) * (o.Y - e.Y) - (o.X - e.X) * (i.Y - e.Y);
+						if (s == 0) return -1;
+						s > 0 == o.Y > i.Y && (n = 1 - n);
+					}
+				}
+				i = o;
+			}
+			return n;
+		}, e.Clipper.prototype.PointInPolygon = function(e, t) {
+			for (var n = 0, r = t;;) {
+				var i = t.Pt.X, a = t.Pt.Y, o = t.Next.Pt.X, s = t.Next.Pt.Y;
+				if (s == e.Y && (o == e.X || a == e.Y && o > e.X == i < e.X)) return -1;
+				if (a < e.Y != s < e.Y) {
+					if (i >= e.X) {
+						if (o > e.X) n = 1 - n;
+						else {
+							var c = (i - e.X) * (s - e.Y) - (o - e.X) * (a - e.Y);
+							if (c == 0) return -1;
+							c > 0 == s > a && (n = 1 - n);
+						}
+					} else if (o > e.X) {
+						var c = (i - e.X) * (s - e.Y) - (o - e.X) * (a - e.Y);
+						if (c == 0) return -1;
+						c > 0 == s > a && (n = 1 - n);
+					}
+				}
+				if (t = t.Next, r == t) break;
+			}
+			return n;
+		}, e.Clipper.prototype.Poly2ContainsPoly1 = function(e, t) {
+			var n = e;
+			do {
+				var r = this.PointInPolygon(n.Pt, t);
+				if (r >= 0) return r != 0;
+				n = n.Next;
+			} while (n != e);
+			return !0;
+		}, e.Clipper.prototype.FixupFirstLefts1 = function(e, t) {
+			for (var n = 0, r = this.m_PolyOuts.length; n < r; n++) {
+				var i = this.m_PolyOuts[n];
+				i.Pts !== null && i.FirstLeft == e && this.Poly2ContainsPoly1(i.Pts, t.Pts) && (i.FirstLeft = t);
+			}
+		}, e.Clipper.prototype.FixupFirstLefts2 = function(e, t) {
+			for (var n = 0, r = this.m_PolyOuts, i = r.length, a = r[n]; n < i; n++, a = r[n]) a.FirstLeft == e && (a.FirstLeft = t);
+		}, e.Clipper.ParseFirstLeft = function(e) {
+			for (; e != null && e.Pts == null;) e = e.FirstLeft;
+			return e;
+		}, e.Clipper.prototype.JoinCommonEdges = function() {
+			for (var t = 0, n = this.m_Joins.length; t < n; t++) {
+				var r = this.m_Joins[t], i = this.GetOutRec(r.OutPt1.Idx), a = this.GetOutRec(r.OutPt2.Idx);
+				if (i.Pts != null && a.Pts != null) {
+					var o = i == a ? i : this.Param1RightOfParam2(i, a) ? a : this.Param1RightOfParam2(a, i) ? i : this.GetLowermostRec(i, a);
+					if (this.JoinPoints(r, i, a)) {
+						if (i == a) {
+							if (i.Pts = r.OutPt1, i.BottomPt = null, a = this.CreateOutRec(), a.Pts = r.OutPt2, this.UpdateOutPtIdxs(a), this.m_UsingPolyTree) for (var s = 0, c = this.m_PolyOuts.length; s < c - 1; s++) {
+								var l = this.m_PolyOuts[s];
+								l.Pts != null && e.Clipper.ParseFirstLeft(l.FirstLeft) == i && l.IsHole != i.IsHole && this.Poly2ContainsPoly1(l.Pts, r.OutPt2) && (l.FirstLeft = a);
+							}
+							this.Poly2ContainsPoly1(a.Pts, i.Pts) ? (a.IsHole = !i.IsHole, a.FirstLeft = i, this.m_UsingPolyTree && this.FixupFirstLefts2(a, i), (a.IsHole ^ this.ReverseSolution) == this.Area(a) > 0 && this.ReversePolyPtLinks(a.Pts)) : this.Poly2ContainsPoly1(i.Pts, a.Pts) ? (a.IsHole = i.IsHole, i.IsHole = !a.IsHole, a.FirstLeft = i.FirstLeft, i.FirstLeft = a, this.m_UsingPolyTree && this.FixupFirstLefts2(i, a), (i.IsHole ^ this.ReverseSolution) == this.Area(i) > 0 && this.ReversePolyPtLinks(i.Pts)) : (a.IsHole = i.IsHole, a.FirstLeft = i.FirstLeft, this.m_UsingPolyTree && this.FixupFirstLefts1(i, a));
+						} else a.Pts = null, a.BottomPt = null, a.Idx = i.Idx, i.IsHole = o.IsHole, o == a && (i.FirstLeft = a.FirstLeft), a.FirstLeft = i, this.m_UsingPolyTree && this.FixupFirstLefts2(a, i);
+					}
+				}
+			}
+		}, e.Clipper.prototype.UpdateOutPtIdxs = function(e) {
+			var t = e.Pts;
+			do
+				t.Idx = e.Idx, t = t.Prev;
+			while (t != e.Pts);
+		}, e.Clipper.prototype.DoSimplePolygons = function() {
+			for (var t = 0; t < this.m_PolyOuts.length;) {
+				var n = this.m_PolyOuts[t++], r = n.Pts;
+				if (r !== null) do {
+					for (var i = r.Next; i != n.Pts;) {
+						if (e.IntPoint.op_Equality(r.Pt, i.Pt) && i.Next != r && i.Prev != r) {
+							var a = r.Prev, o = i.Prev;
+							r.Prev = o, o.Next = r, i.Prev = a, a.Next = i, n.Pts = r;
+							var s = this.CreateOutRec();
+							s.Pts = i, this.UpdateOutPtIdxs(s), this.Poly2ContainsPoly1(s.Pts, n.Pts) ? (s.IsHole = !n.IsHole, s.FirstLeft = n) : this.Poly2ContainsPoly1(n.Pts, s.Pts) ? (s.IsHole = n.IsHole, n.IsHole = !s.IsHole, s.FirstLeft = n.FirstLeft, n.FirstLeft = s) : (s.IsHole = n.IsHole, s.FirstLeft = n.FirstLeft), i = r;
+						}
+						i = i.Next;
+					}
+					r = r.Next;
+				} while (r != n.Pts);
+			}
+		}, e.Clipper.Area = function(e) {
+			var t = e.length;
+			if (t < 3) return 0;
+			for (var n = 0, r = 0, i = t - 1; r < t; ++r) n += (e[i].X + e[r].X) * (e[i].Y - e[r].Y), i = r;
+			return -n * .5;
+		}, e.Clipper.prototype.Area = function(e) {
+			var t = e.Pts;
+			if (t == null) return 0;
+			var n = 0;
+			do
+				n += (t.Prev.Pt.X + t.Pt.X) * (t.Prev.Pt.Y - t.Pt.Y), t = t.Next;
+			while (t != e.Pts);
+			return n * .5;
+		}, e.Clipper.SimplifyPolygon = function(t, n) {
+			var r = [], i = new e.Clipper(0);
+			return i.StrictlySimple = !0, i.AddPath(t, e.PolyType.ptSubject, !0), i.Execute(e.ClipType.ctUnion, r, n, n), r;
+		}, e.Clipper.SimplifyPolygons = function(t, n) {
+			n === void 0 && (n = e.PolyFillType.pftEvenOdd);
+			var r = [], i = new e.Clipper(0);
+			return i.StrictlySimple = !0, i.AddPaths(t, e.PolyType.ptSubject, !0), i.Execute(e.ClipType.ctUnion, r, n, n), r;
+		}, e.Clipper.DistanceSqrd = function(e, t) {
+			var n = e.X - t.X, r = e.Y - t.Y;
+			return n * n + r * r;
+		}, e.Clipper.DistanceFromLineSqrd = function(e, t, n) {
+			var r = t.Y - n.Y, i = n.X - t.X, a = r * t.X + i * t.Y;
+			return a = r * e.X + i * e.Y - a, a * a / (r * r + i * i);
+		}, e.Clipper.SlopesNearCollinear = function(t, n, r, i) {
+			return e.Clipper.DistanceFromLineSqrd(n, t, r) < i;
+		}, e.Clipper.PointsAreClose = function(e, t, n) {
+			var r = e.X - t.X, i = e.Y - t.Y;
+			return r * r + i * i <= n;
+		}, e.Clipper.ExcludeOp = function(e) {
+			var t = e.Prev;
+			return t.Next = e.Next, e.Next.Prev = t, t.Idx = 0, t;
+		}, e.Clipper.CleanPolygon = function(t, n) {
+			n === void 0 && (n = 1.415);
+			var r = t.length;
+			if (r == 0) return [];
+			for (var i = Array(r), a = 0; a < r; ++a) i[a] = new e.OutPt();
+			for (var a = 0; a < r; ++a) i[a].Pt = t[a], i[a].Next = i[(a + 1) % r], i[a].Next.Prev = i[a], i[a].Idx = 0;
+			for (var o = n * n, s = i[0]; s.Idx == 0 && s.Next != s.Prev;) e.Clipper.PointsAreClose(s.Pt, s.Prev.Pt, o) ? (s = e.Clipper.ExcludeOp(s), r--) : e.Clipper.PointsAreClose(s.Prev.Pt, s.Next.Pt, o) ? (e.Clipper.ExcludeOp(s.Next), s = e.Clipper.ExcludeOp(s), r -= 2) : e.Clipper.SlopesNearCollinear(s.Prev.Pt, s.Pt, s.Next.Pt, o) ? (s = e.Clipper.ExcludeOp(s), r--) : (s.Idx = 1, s = s.Next);
+			r < 3 && (r = 0);
+			for (var c = Array(r), a = 0; a < r; ++a) c[a] = new e.IntPoint(s.Pt), s = s.Next;
+			return i = null, c;
+		}, e.Clipper.CleanPolygons = function(t, n) {
+			for (var r = Array(t.length), i = 0, a = t.length; i < a; i++) r[i] = e.Clipper.CleanPolygon(t[i], n);
+			return r;
+		}, e.Clipper.Minkowski = function(t, n, r, i) {
+			var a = +!!i, o = t.length, s = n.length, c = [];
+			if (r) for (var l = 0; l < s; l++) {
+				for (var u = Array(o), d = 0, f = t.length, p = t[d]; d < f; d++, p = t[d]) u[d] = new e.IntPoint(n[l].X + p.X, n[l].Y + p.Y);
+				c.push(u);
+			}
+			else for (var l = 0; l < s; l++) {
+				for (var u = Array(o), d = 0, f = t.length, p = t[d]; d < f; d++, p = t[d]) u[d] = new e.IntPoint(n[l].X - p.X, n[l].Y - p.Y);
+				c.push(u);
+			}
+			for (var m = [], l = 0; l < s - 1 + a; l++) for (var d = 0; d < o; d++) {
+				var h = [];
+				h.push(c[l % s][d % o]), h.push(c[(l + 1) % s][d % o]), h.push(c[(l + 1) % s][(d + 1) % o]), h.push(c[l % s][(d + 1) % o]), e.Clipper.Orientation(h) || h.reverse(), m.push(h);
+			}
+			var g = new e.Clipper(0);
+			return g.AddPaths(m, e.PolyType.ptSubject, !0), g.Execute(e.ClipType.ctUnion, c, e.PolyFillType.pftNonZero, e.PolyFillType.pftNonZero), c;
+		}, e.Clipper.MinkowskiSum = function() {
+			var t = arguments, n = t.length;
+			if (n == 3) {
+				var r = t[0], i = t[1], a = t[2];
+				return e.Clipper.Minkowski(r, i, !0, a);
+			}
+			if (n == 4) {
+				for (var r = t[0], o = t[1], s = t[2], a = t[3], c = new e.Clipper(), l, u = 0, d = o.length; u < d; ++u) {
+					var l = e.Clipper.Minkowski(r, o[u], !0, a);
+					c.AddPaths(l, e.PolyType.ptSubject, !0);
+				}
+				a && c.AddPaths(o, e.PolyType.ptClip, !0);
+				var f = new e.Paths();
+				return c.Execute(e.ClipType.ctUnion, f, s, s), f;
+			}
+		}, e.Clipper.MinkowskiDiff = function(t, n, r) {
+			return e.Clipper.Minkowski(t, n, !1, r);
+		}, e.Clipper.PolyTreeToPaths = function(t) {
+			var n = [];
+			return e.Clipper.AddPolyNodeToPaths(t, e.Clipper.NodeType.ntAny, n), n;
+		}, e.Clipper.AddPolyNodeToPaths = function(t, n, r) {
+			var i = !0;
+			switch (n) {
+				case e.Clipper.NodeType.ntOpen: return;
+				case e.Clipper.NodeType.ntClosed: i = !t.IsOpen;
+			}
+			t.m_polygon.length > 0 && i && r.push(t.m_polygon);
+			for (var a = 0, o = t.Childs(), s = o.length, c = o[a]; a < s; a++, c = o[a]) e.Clipper.AddPolyNodeToPaths(c, n, r);
+		}, e.Clipper.OpenPathsFromPolyTree = function(t) {
+			for (var n = new e.Paths(), r = 0, i = t.ChildCount(); r < i; r++) t.Childs()[r].IsOpen && n.push(t.Childs()[r].m_polygon);
+			return n;
+		}, e.Clipper.ClosedPathsFromPolyTree = function(t) {
+			var n = new e.Paths();
+			return e.Clipper.AddPolyNodeToPaths(t, e.Clipper.NodeType.ntClosed, n), n;
+		}, Ct(e.Clipper, e.ClipperBase), e.Clipper.NodeType = {
+			ntAny: 0,
+			ntOpen: 1,
+			ntClosed: 2
+		}, e.ClipperOffset = function(t, n) {
+			t === void 0 && (t = 2), n === void 0 && (n = e.ClipperOffset.def_arc_tolerance), this.m_destPolys = new e.Paths(), this.m_srcPoly = new e.Path(), this.m_destPoly = new e.Path(), this.m_normals = [], this.m_delta = 0, this.m_sinA = 0, this.m_sin = 0, this.m_cos = 0, this.m_miterLim = 0, this.m_StepsPerRad = 0, this.m_lowest = new e.IntPoint(), this.m_polyNodes = new e.PolyNode(), this.MiterLimit = t, this.ArcTolerance = n, this.m_lowest.X = -1;
+		}, e.ClipperOffset.two_pi = 6.28318530717959, e.ClipperOffset.def_arc_tolerance = .25, e.ClipperOffset.prototype.Clear = function() {
+			e.Clear(this.m_polyNodes.Childs()), this.m_lowest.X = -1;
+		}, e.ClipperOffset.Round = e.Clipper.Round, e.ClipperOffset.prototype.AddPath = function(t, n, r) {
+			var i = t.length - 1;
+			if (!(i < 0)) {
+				var a = new e.PolyNode();
+				if (a.m_jointype = n, a.m_endtype = r, r == e.EndType.etClosedLine || r == e.EndType.etClosedPolygon) for (; i > 0 && e.IntPoint.op_Equality(t[0], t[i]);) i--;
+				a.m_polygon.push(t[0]);
+				for (var o = 0, s = 0, c = 1; c <= i; c++) e.IntPoint.op_Inequality(a.m_polygon[o], t[c]) && (o++, a.m_polygon.push(t[c]), (t[c].Y > a.m_polygon[s].Y || t[c].Y == a.m_polygon[s].Y && t[c].X < a.m_polygon[s].X) && (s = o));
+				if (!(r == e.EndType.etClosedPolygon && o < 2 || r != e.EndType.etClosedPolygon && o < 0) && (this.m_polyNodes.AddChild(a), r == e.EndType.etClosedPolygon)) {
+					if (this.m_lowest.X < 0) this.m_lowest = new e.IntPoint(0, s);
+					else {
+						var l = this.m_polyNodes.Childs()[this.m_lowest.X].m_polygon[this.m_lowest.Y];
+						(a.m_polygon[s].Y > l.Y || a.m_polygon[s].Y == l.Y && a.m_polygon[s].X < l.X) && (this.m_lowest = new e.IntPoint(this.m_polyNodes.ChildCount() - 1, s));
+					}
+				}
+			}
+		}, e.ClipperOffset.prototype.AddPaths = function(e, t, n) {
+			for (var r = 0, i = e.length; r < i; r++) this.AddPath(e[r], t, n);
+		}, e.ClipperOffset.prototype.FixOrientations = function() {
+			if (this.m_lowest.X >= 0 && !e.Clipper.Orientation(this.m_polyNodes.Childs()[this.m_lowest.X].m_polygon)) for (var t = 0; t < this.m_polyNodes.ChildCount(); t++) {
+				var n = this.m_polyNodes.Childs()[t];
+				(n.m_endtype == e.EndType.etClosedPolygon || n.m_endtype == e.EndType.etClosedLine && e.Clipper.Orientation(n.m_polygon)) && n.m_polygon.reverse();
+			}
+			else for (var t = 0; t < this.m_polyNodes.ChildCount(); t++) {
+				var n = this.m_polyNodes.Childs()[t];
+				n.m_endtype == e.EndType.etClosedLine && !e.Clipper.Orientation(n.m_polygon) && n.m_polygon.reverse();
+			}
+		}, e.ClipperOffset.GetUnitNormal = function(t, n) {
+			var r = n.X - t.X, i = n.Y - t.Y;
+			if (r == 0 && i == 0) return new e.DoublePoint(0, 0);
+			var a = 1 / Math.sqrt(r * r + i * i);
+			return r *= a, i *= a, new e.DoublePoint(i, -r);
+		}, e.ClipperOffset.prototype.DoOffset = function(t) {
+			if (this.m_destPolys = [], this.m_delta = t, e.ClipperBase.near_zero(t)) {
+				for (var n = 0; n < this.m_polyNodes.ChildCount(); n++) {
+					var r = this.m_polyNodes.Childs()[n];
+					r.m_endtype == e.EndType.etClosedPolygon && this.m_destPolys.push(r.m_polygon);
+				}
+				return;
+			}
+			this.m_miterLim = this.MiterLimit > 2 ? 2 / (this.MiterLimit * this.MiterLimit) : .5;
+			var i = this.ArcTolerance <= 0 ? e.ClipperOffset.def_arc_tolerance : this.ArcTolerance > Math.abs(t) * e.ClipperOffset.def_arc_tolerance ? Math.abs(t) * e.ClipperOffset.def_arc_tolerance : this.ArcTolerance, a = 3.14159265358979 / Math.acos(1 - i / Math.abs(t));
+			this.m_sin = Math.sin(e.ClipperOffset.two_pi / a), this.m_cos = Math.cos(e.ClipperOffset.two_pi / a), this.m_StepsPerRad = a / e.ClipperOffset.two_pi, t < 0 && (this.m_sin = -this.m_sin);
+			for (var n = 0; n < this.m_polyNodes.ChildCount(); n++) {
+				var r = this.m_polyNodes.Childs()[n];
+				this.m_srcPoly = r.m_polygon;
+				var o = this.m_srcPoly.length;
+				if (!(o == 0 || t <= 0 && (o < 3 || r.m_endtype != e.EndType.etClosedPolygon))) {
+					if (this.m_destPoly = [], o == 1) {
+						if (r.m_jointype == e.JoinType.jtRound) for (var s = 1, c = 0, l = 1; l <= a; l++) {
+							this.m_destPoly.push(new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[0].X + s * t), e.ClipperOffset.Round(this.m_srcPoly[0].Y + c * t)));
+							var u = s;
+							s = s * this.m_cos - this.m_sin * c, c = u * this.m_sin + c * this.m_cos;
+						}
+						else for (var s = -1, c = -1, l = 0; l < 4; ++l) this.m_destPoly.push(new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[0].X + s * t), e.ClipperOffset.Round(this.m_srcPoly[0].Y + c * t))), s < 0 ? s = 1 : c < 0 ? c = 1 : s = -1;
+						this.m_destPolys.push(this.m_destPoly);
+						continue;
+					}
+					this.m_normals.length = 0;
+					for (var l = 0; l < o - 1; l++) this.m_normals.push(e.ClipperOffset.GetUnitNormal(this.m_srcPoly[l], this.m_srcPoly[l + 1]));
+					if (r.m_endtype == e.EndType.etClosedLine || r.m_endtype == e.EndType.etClosedPolygon ? this.m_normals.push(e.ClipperOffset.GetUnitNormal(this.m_srcPoly[o - 1], this.m_srcPoly[0])) : this.m_normals.push(new e.DoublePoint(this.m_normals[o - 2])), r.m_endtype == e.EndType.etClosedPolygon) {
+						for (var d = o - 1, l = 0; l < o; l++) d = this.OffsetPoint(l, d, r.m_jointype);
+						this.m_destPolys.push(this.m_destPoly);
+					} else if (r.m_endtype == e.EndType.etClosedLine) {
+						for (var d = o - 1, l = 0; l < o; l++) d = this.OffsetPoint(l, d, r.m_jointype);
+						this.m_destPolys.push(this.m_destPoly), this.m_destPoly = [];
+						for (var f = this.m_normals[o - 1], l = o - 1; l > 0; l--) this.m_normals[l] = new e.DoublePoint(-this.m_normals[l - 1].X, -this.m_normals[l - 1].Y);
+						this.m_normals[0] = new e.DoublePoint(-f.X, -f.Y), d = 0;
+						for (var l = o - 1; l >= 0; l--) d = this.OffsetPoint(l, d, r.m_jointype);
+						this.m_destPolys.push(this.m_destPoly);
+					} else {
+						for (var d = 0, l = 1; l < o - 1; ++l) d = this.OffsetPoint(l, d, r.m_jointype);
+						var p;
+						if (r.m_endtype == e.EndType.etOpenButt) {
+							var l = o - 1;
+							p = new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[l].X + this.m_normals[l].X * t), e.ClipperOffset.Round(this.m_srcPoly[l].Y + this.m_normals[l].Y * t)), this.m_destPoly.push(p), p = new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[l].X - this.m_normals[l].X * t), e.ClipperOffset.Round(this.m_srcPoly[l].Y - this.m_normals[l].Y * t)), this.m_destPoly.push(p);
+						} else {
+							var l = o - 1;
+							d = o - 2, this.m_sinA = 0, this.m_normals[l] = new e.DoublePoint(-this.m_normals[l].X, -this.m_normals[l].Y), r.m_endtype == e.EndType.etOpenSquare ? this.DoSquare(l, d) : this.DoRound(l, d);
+						}
+						for (var l = o - 1; l > 0; l--) this.m_normals[l] = new e.DoublePoint(-this.m_normals[l - 1].X, -this.m_normals[l - 1].Y);
+						this.m_normals[0] = new e.DoublePoint(-this.m_normals[1].X, -this.m_normals[1].Y), d = o - 1;
+						for (var l = d - 1; l > 0; --l) d = this.OffsetPoint(l, d, r.m_jointype);
+						r.m_endtype == e.EndType.etOpenButt ? (p = new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[0].X - this.m_normals[0].X * t), e.ClipperOffset.Round(this.m_srcPoly[0].Y - this.m_normals[0].Y * t)), this.m_destPoly.push(p), p = new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[0].X + this.m_normals[0].X * t), e.ClipperOffset.Round(this.m_srcPoly[0].Y + this.m_normals[0].Y * t)), this.m_destPoly.push(p)) : (d = 1, this.m_sinA = 0, r.m_endtype == e.EndType.etOpenSquare ? this.DoSquare(0, 1) : this.DoRound(0, 1)), this.m_destPolys.push(this.m_destPoly);
+					}
+				}
+			}
+		}, e.ClipperOffset.prototype.Execute = function() {
+			var t = arguments;
+			if (t[0] instanceof e.PolyTree) {
+				var n = t[0], r = t[1];
+				n.Clear(), this.FixOrientations(), this.DoOffset(r);
+				var i = new e.Clipper(0);
+				if (i.AddPaths(this.m_destPolys, e.PolyType.ptSubject, !0), r > 0) i.Execute(e.ClipType.ctUnion, n, e.PolyFillType.pftPositive, e.PolyFillType.pftPositive);
+				else {
+					var a = e.Clipper.GetBounds(this.m_destPolys), o = new e.Path();
+					if (o.push(new e.IntPoint(a.left - 10, a.bottom + 10)), o.push(new e.IntPoint(a.right + 10, a.bottom + 10)), o.push(new e.IntPoint(a.right + 10, a.top - 10)), o.push(new e.IntPoint(a.left - 10, a.top - 10)), i.AddPath(o, e.PolyType.ptSubject, !0), i.ReverseSolution = !0, i.Execute(e.ClipType.ctUnion, n, e.PolyFillType.pftNegative, e.PolyFillType.pftNegative), n.ChildCount() == 1 && n.Childs()[0].ChildCount() > 0) {
+						var s = n.Childs()[0];
+						n.Childs()[0] = s.Childs()[0];
+						for (var c = 1; c < s.ChildCount(); c++) n.AddChild(s.Childs()[c]);
+					} else n.Clear();
+				}
+			} else {
+				var n = t[0], r = t[1];
+				e.Clear(n), this.FixOrientations(), this.DoOffset(r);
+				var i = new e.Clipper(0);
+				if (i.AddPaths(this.m_destPolys, e.PolyType.ptSubject, !0), r > 0) i.Execute(e.ClipType.ctUnion, n, e.PolyFillType.pftPositive, e.PolyFillType.pftPositive);
+				else {
+					var a = e.Clipper.GetBounds(this.m_destPolys), o = new e.Path();
+					o.push(new e.IntPoint(a.left - 10, a.bottom + 10)), o.push(new e.IntPoint(a.right + 10, a.bottom + 10)), o.push(new e.IntPoint(a.right + 10, a.top - 10)), o.push(new e.IntPoint(a.left - 10, a.top - 10)), i.AddPath(o, e.PolyType.ptSubject, !0), i.ReverseSolution = !0, i.Execute(e.ClipType.ctUnion, n, e.PolyFillType.pftNegative, e.PolyFillType.pftNegative), n.length > 0 && n.splice(0, 1);
+				}
+			}
+		}, e.ClipperOffset.prototype.OffsetPoint = function(t, n, r) {
+			if (this.m_sinA = this.m_normals[n].X * this.m_normals[t].Y - this.m_normals[t].X * this.m_normals[n].Y, this.m_sinA < 5e-5 && this.m_sinA > -5e-5) return n;
+			if (this.m_sinA > 1 ? this.m_sinA = 1 : this.m_sinA < -1 && (this.m_sinA = -1), this.m_sinA * this.m_delta < 0) this.m_destPoly.push(new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[t].X + this.m_normals[n].X * this.m_delta), e.ClipperOffset.Round(this.m_srcPoly[t].Y + this.m_normals[n].Y * this.m_delta))), this.m_destPoly.push(new e.IntPoint(this.m_srcPoly[t])), this.m_destPoly.push(new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[t].X + this.m_normals[t].X * this.m_delta), e.ClipperOffset.Round(this.m_srcPoly[t].Y + this.m_normals[t].Y * this.m_delta)));
+			else switch (r) {
+				case e.JoinType.jtMiter:
+					var i = 1 + (this.m_normals[t].X * this.m_normals[n].X + this.m_normals[t].Y * this.m_normals[n].Y);
+					i >= this.m_miterLim ? this.DoMiter(t, n, i) : this.DoSquare(t, n);
+					break;
+				case e.JoinType.jtSquare:
+					this.DoSquare(t, n);
+					break;
+				case e.JoinType.jtRound:
+					this.DoRound(t, n);
+					break;
+			}
+			return n = t, n;
+		}, e.ClipperOffset.prototype.DoSquare = function(t, n) {
+			var r = Math.tan(Math.atan2(this.m_sinA, this.m_normals[n].X * this.m_normals[t].X + this.m_normals[n].Y * this.m_normals[t].Y) / 4);
+			this.m_destPoly.push(new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[t].X + this.m_delta * (this.m_normals[n].X - this.m_normals[n].Y * r)), e.ClipperOffset.Round(this.m_srcPoly[t].Y + this.m_delta * (this.m_normals[n].Y + this.m_normals[n].X * r)))), this.m_destPoly.push(new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[t].X + this.m_delta * (this.m_normals[t].X + this.m_normals[t].Y * r)), e.ClipperOffset.Round(this.m_srcPoly[t].Y + this.m_delta * (this.m_normals[t].Y - this.m_normals[t].X * r))));
+		}, e.ClipperOffset.prototype.DoMiter = function(t, n, r) {
+			var i = this.m_delta / r;
+			this.m_destPoly.push(new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[t].X + (this.m_normals[n].X + this.m_normals[t].X) * i), e.ClipperOffset.Round(this.m_srcPoly[t].Y + (this.m_normals[n].Y + this.m_normals[t].Y) * i)));
+		}, e.ClipperOffset.prototype.DoRound = function(t, n) {
+			for (var r = Math.atan2(this.m_sinA, this.m_normals[n].X * this.m_normals[t].X + this.m_normals[n].Y * this.m_normals[t].Y), i = e.Cast_Int32(e.ClipperOffset.Round(this.m_StepsPerRad * Math.abs(r))), a = this.m_normals[n].X, o = this.m_normals[n].Y, s, c = 0; c < i; ++c) this.m_destPoly.push(new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[t].X + a * this.m_delta), e.ClipperOffset.Round(this.m_srcPoly[t].Y + o * this.m_delta))), s = a, a = a * this.m_cos - this.m_sin * o, o = s * this.m_sin + o * this.m_cos;
+			this.m_destPoly.push(new e.IntPoint(e.ClipperOffset.Round(this.m_srcPoly[t].X + this.m_normals[t].X * this.m_delta), e.ClipperOffset.Round(this.m_srcPoly[t].Y + this.m_normals[t].Y * this.m_delta)));
+		}, e.Error = function(e) {
+			try {
+				throw Error(e);
+			} catch (e) {
+				alert(e.message);
+			}
+		}, e.JS = {}, e.JS.AreaOfPolygon = function(t, n) {
+			return n ||= 1, e.Clipper.Area(t) / (n * n);
+		}, e.JS.AreaOfPolygons = function(t, n) {
+			n ||= 1;
+			for (var r = 0, i = 0; i < t.length; i++) r += e.Clipper.Area(t[i]);
+			return r / (n * n);
+		}, e.JS.BoundsOfPath = function(t, n) {
+			return e.JS.BoundsOfPaths([t], n);
+		}, e.JS.BoundsOfPaths = function(t, n) {
+			n ||= 1;
+			var r = e.Clipper.GetBounds(t);
+			return r.left /= n, r.bottom /= n, r.right /= n, r.top /= n, r;
+		}, e.JS.Clean = function(t, n) {
+			if (!(t instanceof Array)) return [];
+			var r = t[0] instanceof Array, t = e.JS.Clone(t);
+			if (typeof n != "number" || n === null) return e.Error("Delta is not a number in Clean()."), t;
+			if (t.length === 0 || t.length == 1 && t[0].length === 0 || n < 0) return t;
+			r || (t = [t]);
+			for (var i = t.length, a, o, s, c, l, u, d, f = [], p = 0; p < i; p++) if (o = t[p], a = o.length, a !== 0) {
+				if (a < 3) {
+					s = o, f.push(s);
+					continue;
+				}
+				for (s = o, c = n * n, l = o[0], u = 1, d = 1; d < a; d++) (o[d].X - l.X) * (o[d].X - l.X) + (o[d].Y - l.Y) * (o[d].Y - l.Y) <= c || (s[u] = o[d], l = o[d], u++);
+				l = o[u - 1], (o[0].X - l.X) * (o[0].X - l.X) + (o[0].Y - l.Y) * (o[0].Y - l.Y) <= c && u--, u < a && s.splice(u, a - u), s.length && f.push(s);
+			}
+			return !r && f.length ? f = f[0] : !r && f.length === 0 ? f = [] : r && f.length === 0 && (f = [[]]), f;
+		}, e.JS.Clone = function(e) {
+			if (!(e instanceof Array) || e.length === 0) return [];
+			if (e.length == 1 && e[0].length === 0) return [[]];
+			var t = e[0] instanceof Array;
+			t || (e = [e]);
+			var n = e.length, r, i, a, o, s = Array(n);
+			for (i = 0; i < n; i++) {
+				for (r = e[i].length, o = Array(r), a = 0; a < r; a++) o[a] = {
+					X: e[i][a].X,
+					Y: e[i][a].Y
+				};
+				s[i] = o;
+			}
+			return t || (s = s[0]), s;
+		}, e.JS.Lighten = function(t, n) {
+			if (!(t instanceof Array)) return [];
+			if (typeof n != "number" || n === null) return e.Error("Tolerance is not a number in Lighten()."), e.JS.Clone(t);
+			if (t.length === 0 || t.length == 1 && t[0].length === 0 || n < 0) return e.JS.Clone(t);
+			t[0] instanceof Array || (t = [t]);
+			var r, i, a, o, s, c, l, u, d, f, p, m, h, g, _, v, y, b = t.length, x = n * n, S = [];
+			for (r = 0; r < b; r++) if (a = t[r], c = a.length, c != 0) {
+				for (o = 0; o < 1e6; o++) {
+					for (s = [], c = a.length, a[c - 1].X != a[0].X || a[c - 1].Y != a[0].Y ? (m = 1, a.push({
+						X: a[0].X,
+						Y: a[0].Y
+					}), c = a.length) : m = 0, p = [], i = 0; i < c - 2; i++) l = a[i], d = a[i + 1], u = a[i + 2], v = l.X, y = l.Y, h = u.X - v, g = u.Y - y, (h !== 0 || g !== 0) && (_ = ((d.X - v) * h + (d.Y - y) * g) / (h * h + g * g), _ > 1 ? (v = u.X, y = u.Y) : _ > 0 && (v += h * _, y += g * _)), h = d.X - v, g = d.Y - y, f = h * h + g * g, f <= x && (p[i + 1] = 1, i++);
+					for (s.push({
+						X: a[0].X,
+						Y: a[0].Y
+					}), i = 1; i < c - 1; i++) p[i] || s.push({
+						X: a[i].X,
+						Y: a[i].Y
+					});
+					if (s.push({
+						X: a[c - 1].X,
+						Y: a[c - 1].Y
+					}), m && a.pop(), p.length) a = s;
+					else break;
+				}
+				c = s.length, s[c - 1].X == s[0].X && s[c - 1].Y == s[0].Y && s.pop(), s.length > 2 && S.push(s);
+			}
+			return !t[0] instanceof Array && (S = S[0]), S === void 0 && (S = [[]]), S;
+		}, e.JS.PerimeterOfPath = function(e, t, n) {
+			if (e === void 0) return 0;
+			var r = Math.sqrt, i = 0, a, o, s = 0, c = 0, l = 0, u = 0, d = e.length;
+			if (d < 2) return 0;
+			for (t && (e[d] = e[0], d++); --d;) a = e[d], s = a.X, c = a.Y, o = e[d - 1], l = o.X, u = o.Y, i += r((s - l) * (s - l) + (c - u) * (c - u));
+			return t && e.pop(), i / n;
+		}, e.JS.PerimeterOfPaths = function(t, n, r) {
+			r ||= 1;
+			for (var i = 0, a = 0; a < t.length; a++) i += e.JS.PerimeterOfPath(t[a], n, r);
+			return i;
+		}, e.JS.ScaleDownPath = function(e, t) {
+			var n, r;
+			for (t ||= 1, n = e.length; n--;) r = e[n], r.X /= t, r.Y /= t;
+		}, e.JS.ScaleDownPaths = function(e, t) {
+			var n, r, i;
+			for (t ||= 1, n = e.length; n--;) for (r = e[n].length; r--;) i = e[n][r], i.X /= t, i.Y /= t;
+		}, e.JS.ScaleUpPath = function(e, t) {
+			var n, r, i = Math.round;
+			for (t ||= 1, n = e.length; n--;) r = e[n], r.X = i(r.X * t), r.Y = i(r.Y * t);
+		}, e.JS.ScaleUpPaths = function(e, t) {
+			var n, r, i, a = Math.round;
+			for (t ||= 1, n = e.length; n--;) for (r = e[n].length; r--;) i = e[n][r], i.X = a(i.X * t), i.Y = a(i.Y * t);
+		}, e.ExPolygons = function() {
+			return [];
+		}, e.ExPolygon = function() {
+			this.outer = null, this.holes = null;
+		}, e.JS.AddOuterPolyNodeToExPolygons = function(t, n) {
+			var r = new e.ExPolygon();
+			r.outer = t.Contour();
+			var i = t.Childs(), a = i.length;
+			r.holes = Array(a);
+			var o, s, c, l, u, d;
+			for (c = 0; c < a; c++) for (o = i[c], r.holes[c] = o.Contour(), l = 0, u = o.Childs(), d = u.length; l < d; l++) s = u[l], e.JS.AddOuterPolyNodeToExPolygons(s, n);
+			n.push(r);
+		}, e.JS.ExPolygonsToPaths = function(t) {
+			var n, r, i, a, o = new e.Paths();
+			for (n = 0, i = t.length; n < i; n++) for (o.push(t[n].outer), r = 0, a = t[n].holes.length; r < a; r++) o.push(t[n].holes[r]);
+			return o;
+		}, e.JS.PolyTreeToExPolygons = function(t) {
+			var n = new e.ExPolygons(), r, i, a, o;
+			for (i = 0, a = t.Childs(), o = a.length; i < o; i++) r = a[i], e.JS.AddOuterPolyNodeToExPolygons(r, n);
+			return n;
+		};
+	})();
+})), te = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
+	var n = O(), r = 10 ** 5;
+	function i(e) {
+		return e.map(function(e) {
+			return {
+				X: e[0],
+				Y: e[1]
+			};
+		});
+	}
+	function a(e) {
+		return e.map(function(e) {
+			return [e.X, e.Y];
+		});
+	}
+	function o(e) {
+		return e.map(i);
+	}
+	function s(e) {
+		return e.map(a);
+	}
+	var c = {
+		EVEN_ODD: n.PolyFillType.pftEvenOdd,
+		NON_ZERO: n.PolyFillType.pftNonZero,
+		NEGATIVE: n.PolyFillType.pftNegative,
+		POSITIVE: n.PolyFillType.pftPositive
+	}, l = {
+		INTERSECTION: n.ClipType.ctIntersection,
+		UNION: n.ClipType.ctUnion,
+		DIFFERENCE: n.ClipType.ctDifference,
+		XOR: n.ClipType.ctXor
+	}, u = {
+		ROUND: n.JoinType.jtRound,
+		MITER: n.JoinType.jtMiter,
+		SQUARE: n.JoinType.jtSquare
+	};
+	function d(e, t, i, a, l) {
+		var a = a || r, l = l || c.NON_ZERO;
+		if (!Array.isArray(e)) throw Error("Provide subject polygon as an array of paths.");
+		if (!Array.isArray(t)) throw Error("Provide clip polygons as arrays of paths.");
+		if (t.length == 0) throw Error("Provide at least one clip.");
+		if (typeof i != "number" || !(0 <= i && i < 4)) throw Error("Provide a valid clip type!");
+		var u = o(e), d = t.map(o), f = new n.Clipper();
+		n.JS.ScaleUpPaths(u, a), f.AddPaths(u, n.PolyType.ptSubject, !0), d.forEach(function(e) {
+			n.JS.ScaleUpPaths(e, a), f.AddPaths(e, n.PolyType.ptClip, !0);
+		});
+		var p = [];
+		return f.Execute(i, p, l, l) ? (n.JS.ScaleDownPaths(p, a), s(p)) : !1;
+	}
+	function f(e, t) {
+		return d(e, t, l.INTERSECTION);
+	}
+	function p(e, t) {
+		return d(e, t, l.UNION);
+	}
+	function m(e, t) {
+		return d(e, t, l.DIFFERENCE);
+	}
+	function h(e, t) {
+		return d(e, t, l.XOR);
+	}
+	_.fromVector = function(e, t) {
+		var n = e.map(function(e) {
+			return [e.x, e.y];
+		}), r = void 0;
+		return t && (r = t.map(function(e) {
+			return e.map(function(e) {
+				return [e.x, e.y];
+			});
+		})), new _(n, r);
+	};
+	function g(e, t, i, a, l, d, f, p) {
+		var i = i || r, a = a || c.NON_ZERO, l = l || 1 / i, d = d || 2, f = f || .25, p = p || u.MITER;
+		if (!Array.isArray(e)) throw Error("Provide subject polygon as an array of paths.");
+		var m = o(e);
+		n.JS.ScaleUpPaths(m, i);
+		var h = n.Clipper.SimplifyPolygons(m, a), g = n.JS.Clean(h, l), _ = new n.ClipperOffset();
+		_.AddPaths(g, p, n.EndType.etClosedPolygon);
+		var v = [];
+		return _.Execute(v, t * i), n.JS.ScaleDownPaths(v, i), s(v);
+	}
+	function _(e, t) {
+		if (!Array.isArray(e)) throw Error("Given shape should be an array of points [x,y].");
+		if (t ||= [], !Array.isArray(t)) throw Error("Given holes should be an array of paths.");
+		var n = e.concat(), r = t.concat();
+		_.isCounterClockwise(n) || n.reverse(), r = r.map(function(e) {
+			return _.isCounterClockwise(e) ? e.concat().reverse() : e;
+		}), this._paths = [n].concat(r);
+	}
+	_.prototype.clone = function() {
+		return clonedShape = this.getShape().map(function(e) {
+			return e.concat();
+		}), clonedHoles = this.getHoles().map((function(e) {
+			return e.map(function(e) {
+				return e.concat();
+			});
+		})), new _(clonedShape, clonedHoles);
+	}, _.prototype.getPaths = function() {
+		return this._paths.slice();
+	}, _.prototype.getShape = function() {
+		return this._paths.slice(0, 1)[0];
+	}, _.prototype.getHoles = function() {
+		return this._paths.slice(1);
+	}, _.prototype.clipMultiple = function(e, t) {
+		var n = e.map(function(e) {
+			return e.getPaths();
+		}), r = d(this.getPaths(), n, t);
+		return r ? _.assignShapesAndHoles(r) : !1;
+	}, _.prototype.diffMultiple = function(e) {
+		return this.clipMultiple(e, l.DIFFERENCE);
+	}, _.prototype.intersectMultiple = function(e) {
+		return this.clipMultiple(e, l.INTERSECTION);
+	}, _.prototype.unionMultiple = function(e) {
+		return this.clipMultiple(e, l.UNION);
+	}, _.prototype.xorMultiple = function(e) {
+		return this.clipMultiple(e, l.XOR);
+	}, _.prototype.diff = function(e) {
+		return this.clipMultiple([e], l.DIFFERENCE);
+	}, _.prototype.intersect = function(e) {
+		return this.clipMultiple([e], l.INTERSECTION);
+	}, _.prototype.union = function(e) {
+		return this.clipMultiple([e], l.UNION);
+	}, _.prototype.xor = function(e) {
+		return this.clipMultiple([e], l.XOR);
+	}, _.prototype.offset = function(e, t) {
+		var n = g(this.getPaths(), e, t);
+		return _.assignShapesAndHoles(n)[0];
+	}, _.prototype.area = function(e) {
+		e ||= r;
+		var t = i(this.getShape());
+		return n.JS.ScaleUpPath(t, e), n.Clipper.Area(t) / (e * e);
+	}, _.prototype.containsPoint = function(e, t) {
+		t ||= r;
+		var n = this.getShape(), i = this.getHoles().some(function(n) {
+			return _.containsPoint(n, e, t);
+		});
+		return _.containsPoint(n, e, t) && !i;
+	}, _.assignShapesAndHoles = function(e) {
+		function t(e) {
+			var t = [], n = [];
+			return e.forEach(function(e) {
+				_.isCounterClockwise(e) ? n.push(e) : t.push(e);
+			}), {
+				shapes: n,
+				holes: t
+			};
+		}
+		function n(e) {
+			return function(t) {
+				return new _(t, e.filter(function(e) {
+					return _.contains(t, e);
+				}));
+			};
+		}
+		var r = t(e);
+		return r.shapes.map(n(r.holes));
+	}, _.isCounterClockwise = function(e) {
+		return n.Clipper.Orientation(i(e));
+	}, _.contains = function(e, t) {
+		var r = i(e);
+		return i(t).reduce(function(e, t) {
+			return e && n.Clipper.PointInPolygon(t, r) !== 0;
+		}, !0);
+	}, _.containsPoint = function(e, t, r) {
+		return e = i(e), n.JS.ScaleUpPath(e, r), n.Clipper.PointInPolygon({
+			X: t[0] * r,
+			Y: t[1] * r
+		}, e) !== 0;
+	}, t.exports = {
+		DEFAULT_SCALE: r,
+		arrayToObjectNotation: i,
+		objectToArrayNotation: a,
+		arrayToClipperPaths: o,
+		clipperPathsToArray: s,
+		FillType: c,
+		ClipType: l,
+		JoinType: u,
+		clip: d,
+		intersect: f,
+		union: p,
+		diff: m,
+		xor: h,
+		offset: g,
+		Polygon: _,
+		ClipperLib: n
+	};
+})))(), 1), k = (e, t) => (e.x - t.x) ** 2 + (e.y - t.y) ** 2;
+function A(e, t, n) {
+	let r = k(t, n), i = r === 0 ? 0 : Math.max(0, Math.min(1, ((e.x - t.x) * (n.x - t.x) + (e.y - t.y) * (n.y - t.y)) / r));
+	return {
+		x: t.x + (n.x - t.x) * i,
+		y: t.y + (n.y - t.y) * i
+	};
+}
+function j(e, t) {
+	let n = !1;
+	for (let r = 0, i = t.length - 1; r < t.length; i = r++) {
+		let a = t[r], o = t[i];
+		a.y > e.y != o.y > e.y && e.x < (o.x - a.x) * (e.y - a.y) / (o.y - a.y) + a.x && (n = !n);
+	}
+	return n;
+}
+function M(e, t) {
+	let n = t.bounds;
+	if (!n) return;
+	if (![
+		t.x,
+		t.y,
+		n.left,
+		n.right,
+		n.top,
+		n.bottom,
+		t.clearance ?? 12
+	].every(Number.isFinite) || n.left > n.right || n.top > n.bottom || (t.clearance ?? 12) < 0) throw TypeError("Speaker tail target requires finite coordinates, ordered bounds and nonnegative clearance.");
+	if (e.length < 3 || j(t, e)) return;
+	let r = (e) => ({
+		x: Math.max(n.left, Math.min(n.right, e.x)),
+		y: Math.max(n.top, Math.min(n.bottom, e.y))
+	}), i = [
+		{
+			x: n.left,
+			y: n.top
+		},
+		{
+			x: n.right,
+			y: n.top
+		},
+		{
+			x: n.right,
+			y: n.bottom
+		},
+		{
+			x: n.left,
+			y: n.bottom
+		}
+	], a;
+	for (let o = 0; o < e.length; o++) {
+		let s = e[o], c = e[(o + 1) % e.length], l = [
+			s,
+			c,
+			...i.map((e) => A(e, s, c)),
+			A(t, s, c)
+		];
+		for (let e of [n.left, n.right]) {
+			let t = (e - s.x) / (c.x - s.x);
+			t >= 0 && t <= 1 && l.push({
+				x: e,
+				y: s.y + t * (c.y - s.y)
+			});
+		}
+		for (let e of [n.top, n.bottom]) {
+			let t = (e - s.y) / (c.y - s.y);
+			t >= 0 && t <= 1 && l.push({
+				x: s.x + t * (c.x - s.x),
+				y: e
+			});
+		}
+		for (let e of l) {
+			let n = k(e, r(e));
+			if (n < 1e-12) return;
+			let i = k(e, t);
+			(!a || n < a.distance - 1e-9 || Math.abs(n - a.distance) < 1e-9 && i < a.aimDistance) && (a = {
+				edgeIndex: o,
+				point: e,
+				distance: n,
+				aimDistance: i
+			});
+		}
+	}
+	if (!a) return;
+	let o = a.point, s = Math.hypot(t.x - o.x, t.y - o.y);
+	if (s < 1e-9) return;
+	let c = {
+		x: (t.x - o.x) / s,
+		y: (t.y - o.y) / s
+	}, l = (t.clearance ?? 12) + 2;
+	if (Math.sqrt(a.distance) <= l) return;
+	let u = 0, d = s;
+	if (!(Math.sqrt(k(t, r(t))) > l)) {
+		for (let e = 0; e < 48; e++) {
+			let e = (u + d) / 2, t = {
+				x: o.x + c.x * e,
+				y: o.y + c.y * e
+			};
+			Math.sqrt(k(t, r(t))) > l ? u = e : d = e;
+		}
+		return {
+			edgeIndex: a.edgeIndex,
+			borderPoint: o,
+			tip: {
+				x: o.x + c.x * u,
+				y: o.y + c.y * u
+			}
+		};
+	}
+}
+//#endregion
+//#region src/bubble-svg.ts
+var N = 18, ne = Object.freeze({
+	x: 0,
+	y: 0,
+	scalePercent: 100
+});
+function re(e) {
+	if (typeof e != "number" || !Number.isFinite(e) || e <= 0) throw TypeError("Bubble tail length must be greater than zero.");
+	return e;
+}
+function P(e) {
+	if (e.length !== 2 && e.length !== 3) throw TypeError("Bubble offset must be [x, y] or [x, y, scale].");
+	let [t, n, r = 100] = e;
+	if (![
+		t,
+		n,
+		r
+	].every(Number.isFinite) || r <= 0) throw TypeError("Bubble offset values must be finite and scale positive.");
+	return Object.freeze({
+		x: t,
+		y: n,
+		scalePercent: r
+	});
+}
+var F = Object.freeze([
+	"NORMAL",
+	"THINKING",
+	"DREAMING",
+	"YELLING",
+	"OFF_PANEL",
+	"WAVY",
+	"WHISPERING",
+	"ANNOUNCEMENT",
+	"NARRATION",
+	"NO_BUBBLE"
+]), I = Object.freeze({
+	height: 96,
+	width: 176
+}), ie = Object.freeze({
+	height: 0,
+	width: 0
+});
+function ae(...e) {
+	return e.some((e) => e === "THINKING" || e === "DREAMING") ? I : ie;
+}
+function oe(e) {
+	return e.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;").replaceAll("'", "&apos;");
+}
+function se(e, t) {
+	let n = e ?? t;
+	if (!Number.isFinite(n) || n <= 0) throw TypeError("Bubble SVG dimensions must be positive and finite.");
+	return n;
+}
+function ce(e) {
+	if (e === null) return null;
+	let t = e ?? 180;
+	if (!Number.isFinite(t)) throw TypeError("tailDirection must be finite.");
+	return (t % 360 + 360) % 360;
+}
+function le(e, t, n = 18, r = 24) {
+	let i = r, a = r, o = e - r, s = t - r;
+	return [
+		{
+			centerX: o - n,
+			centerY: a + n,
+			start: -90
+		},
+		{
+			centerX: o - n,
+			centerY: s - n,
+			start: 0
+		},
+		{
+			centerX: i + n,
+			centerY: s - n,
+			start: 90
+		},
+		{
+			centerX: i + n,
+			centerY: a + n,
+			start: 180
+		}
+	].flatMap(({ centerX: e, centerY: t, start: r }) => Array.from({ length: 11 }, (i, a) => {
+		let o = (r + a * 90 / 10) * Math.PI / 180;
+		return {
+			x: e + Math.cos(o) * n,
+			y: t + Math.sin(o) * n
+		};
+	}));
+}
+function L(e, t) {
+	return e.x * t.y - e.y * t.x;
+}
+function ue(e, t) {
+	return {
+		x: e.x - t.x,
+		y: e.y - t.y
+	};
+}
+function de(e, t) {
+	return Math.hypot(e.x - t.x, e.y - t.y);
+}
+function fe(e, t, n, r) {
+	let i = t, a = r;
+	for (; a > 0;) {
+		let t = (i + n + e.length) % e.length, r = e[i], o = e[t];
+		if (!r || !o) throw Error("Bubble border path is invalid.");
+		let s = de(r, o);
+		if (a <= s) {
+			let e = a / s;
+			return {
+				x: r.x + (o.x - r.x) * e,
+				y: r.y + (o.y - r.y) * e
+			};
+		}
+		a -= s, i = t;
+	}
+	let o = e[i];
+	if (!o) throw Error("Bubble border path is empty.");
+	return o;
+}
+function pe(e, t, n, r, i) {
+	let a;
+	for (let r = 0; r < e.length; r += 1) {
+		let i = e[r], o = e[(r + 1) % e.length];
+		if (!i || !o) continue;
+		let s = ue(o, i), c = L(n, s);
+		if (Math.abs(c) < 1e-9) continue;
+		let l = ue(i, t), u = L(l, s) / c, d = L(l, n) / c;
+		u < 0 || d < -1e-9 || d > 1 + 1e-9 || a && u >= a.rayScale || (a = {
+			edgeIndex: r,
+			point: {
+				x: t.x + n.x * u,
+				y: t.y + n.y * u
+			},
+			rayScale: u
+		});
+	}
+	if (!a) throw Error("Tail ray does not intersect Bubble border.");
+	let o = [
+		...e.slice(0, a.edgeIndex + 1),
+		a.point,
+		...e.slice(a.edgeIndex + 1)
+	], s = a.edgeIndex + 1;
+	return {
+		borderPoint: a.point,
+		base: [fe(o, s, -1, 9), fe(o, s, 1, 9)],
+		tip: {
+			x: i?.x ?? t.x + n.x * (a.rayScale + r),
+			y: i?.y ?? t.y + n.y * (a.rayScale + r)
+		}
+	};
+}
+function me(e) {
+	let t = e * Math.PI / 180;
+	return {
+		x: Math.sin(t),
+		y: -Math.cos(t)
+	};
+}
+function he(e, t, n, r) {
+	if (n.bounds) {
+		let t = M(e, n);
+		if (!t) return;
+		let r = [
+			...e.slice(0, t.edgeIndex + 1),
+			t.borderPoint,
+			...e.slice(t.edgeIndex + 1)
+		];
+		return {
+			borderPoint: t.borderPoint,
+			tip: t.tip,
+			base: [fe(r, t.edgeIndex + 1, -1, 9), fe(r, t.edgeIndex + 1, 1, 9)]
+		};
+	}
+	let i = ue(n, t), a = Math.hypot(i.x, i.y);
+	if (a < 1e-9) return;
+	let o = pe(e, t, {
+		x: i.x / a,
+		y: i.y / a
+	}, 0);
+	if (a <= de(t, o.borderPoint)) return;
+	let s = {
+		x: (o.base[0].x + o.base[1].x) / 2,
+		y: (o.base[0].y + o.base[1].y) / 2
+	}, c = ue(n, s), l = Math.hypot(c.x, c.y), u = Math.min(r / l, 1);
+	return {
+		...o,
+		tip: {
+			x: s.x + c.x * u,
+			y: s.y + c.y * u
+		}
+	};
+}
+function ge(e, t, n, r) {
+	return {
+		x: n.x + (e.x - t.x) * r,
+		y: n.y + (e.y - t.y) * r
+	};
+}
+function _e(e, t, n, r, i, a) {
+	let o = {
+		x: t / 2,
+		y: n / 2
+	}, s = me(r), c = pe(e, o, s, i), l = de(o, c.borderPoint), u = a.scalePercent / 100, d = {
+		x: o.x - s.x * l * (u - 1) + a.x,
+		y: o.y - s.y * l * (u - 1) - a.y
+	};
+	return {
+		body: e.map((e) => ge(e, o, d, u)),
+		bodyCenter: d,
+		tip: c.tip
+	};
+}
+function ve(e) {
+	let t = e[0];
+	if (!t) throw Error("Bubble polygon is empty.");
+	return `M ${t.x.toFixed(4)} ${t.y.toFixed(4)} ${e.slice(1).map(({ x: e, y: t }) => `L ${e.toFixed(4)} ${t.toFixed(4)}`).join(" ")} Z`;
+}
+function ye(e) {
+	return Math.abs(e.reduce((t, n, r) => {
+		let i = e[(r + 1) % e.length];
+		return i ? t + n.x * i.y - i.x * n.y : t;
+	}, 0) / 2);
+}
+function be(e, t, n, r = "") {
+	return `<path d="${ve(e)}" fill="${t}" stroke="${n}" stroke-width="3" stroke-linejoin="round" ${r}/>`;
+}
+function xe(e, t, n, r, i, a = "", o, s = N) {
+	let c = ue(n, t), l = Math.hypot(c.x, c.y);
+	if (o === void 0 && !(l > 0)) throw TypeError("Bubble body center and tail tip must differ.");
+	let u = o === void 0 ? pe(e, t, {
+		x: c.x / l,
+		y: c.y / l
+	}, 0, n) : he(e, t, o, s);
+	if (u === void 0) return be(e, r, i, a);
+	let d = (e) => e.map(({ x: e, y: t }) => [e, t]), f = te.default.union([d(e)], [[d([
+		u.base[0],
+		u.tip,
+		u.base[1]
+	])]]);
+	if (!f || f.length === 0) throw Error("JSClipper failed to union Bubble body and tail.");
+	let p = f.map((e) => e.map(([e, t]) => ({
+		x: e,
+		y: t
+	}))).sort((e, t) => ye(t) - ye(e))[0];
+	if (!p) throw Error("JSClipper returned an empty Bubble outline.");
+	return `<path d="${ve(p)}" fill="${r}" stroke="${i}" stroke-width="3" stroke-linejoin="round" data-boolean-operation="union" data-tail-base-on-border="true" ${a}/>`;
+}
+var Se = Object.freeze([
+	1,
+	.78,
+	1.14,
+	.88,
+	1.06,
+	.8,
+	1.2,
+	.92
+]);
+function Ce(e, t) {
+	let n = e - 48, r = t - 48, i = e / 2, a = t / 2, o = Math.min(32, Math.max(22, 20 + Math.min(n, r) * .12 + Math.max(n, r) * .03)), s = o * .34, c = Math.max(1, n / 2 - s), l = Math.max(1, r / 2 - s), u = (e) => {
+		let t = Math.cos(e), n = Math.sin(e);
+		return {
+			x: i + c * Math.sign(t) * Math.abs(t) ** (2 / 12),
+			y: a + l * Math.sign(n) * Math.abs(n) ** (2 / 12)
+		};
+	}, d = [0], f = u(-Math.PI / 2);
+	for (let e = 1; e <= 720; e += 1) {
+		let t = u(-Math.PI / 2 + e * Math.PI * 2 / 720);
+		d.push((d[e - 1] ?? 0) + Math.hypot(t.x - f.x, t.y - f.y)), f = t;
+	}
+	let p = d[720] ?? 0, m = Se.reduce((e, t) => e + t, 0), h = Math.max(8, Math.round(p / (o * m) * Se.length)), g = Array.from({ length: h }, (e, t) => Se[t % Se.length] ?? 1), _ = g.reduce((e, t) => e + t, 0), v = (e) => {
+		let t = 0, n = 720;
+		for (; n - t > 1;) {
+			let r = t + n >> 1;
+			(d[r] ?? 0) <= e ? t = r : n = r;
+		}
+		let r = d[t] ?? 0, i = d[n] ?? r, a = i > r ? (e - r) / (i - r) : 0, o = u(-Math.PI / 2 + t * Math.PI * 2 / 720), s = u(-Math.PI / 2 + n * Math.PI * 2 / 720);
+		return {
+			x: o.x + (s.x - o.x) * a,
+			y: o.y + (s.y - o.y) * a
+		};
+	}, y = 0;
+	return g.map((e) => {
+		let t = v(y / _ * p);
+		return y += e, t;
+	});
+}
+function we(e, t, n, r) {
+	let i = (e) => e.toFixed(4), a = Ce(e, t), o = a[0];
+	if (!o) throw Error("Cloud Bubble path is invalid.");
+	let s = a.map((e, t) => {
+		let n = a[t] ?? o, r = a[(t + 1) % a.length] ?? o, s = Math.hypot(r.x - n.x, r.y - n.y) * .56;
+		return `A ${i(s)} ${i(s)} 0 0 1 ${i(r.x)} ${i(r.y)}`;
+	});
+	return `<path d="M ${i(o.x)} ${i(o.y)} ${s.join(" ")} Z" fill="${n}" stroke="${r}" stroke-width="3" stroke-linejoin="round"/>`;
+}
+function Te(e, t, n, r, i, a, o, s = N) {
+	let c = ue(n, t), l = Math.hypot(c.x, c.y), u = o === void 0 ? pe(e, t, {
+		x: c.x / l,
+		y: c.y / l
+	}, 0, n) : he(e, t, o, s);
+	if (u === void 0) return "";
+	let d = {
+		x: (u.base[0].x + u.base[1].x) / 2,
+		y: (u.base[0].y + u.base[1].y) / 2
+	};
+	return (a ? [
+		{
+			ratio: .45,
+			radius: 7
+		},
+		{
+			ratio: .78,
+			radius: 4.5
+		},
+		{
+			ratio: 1,
+			radius: 3
+		}
+	] : [{
+		ratio: .5,
+		radius: 5
+	}, {
+		ratio: .82,
+		radius: 3.5
+	}]).map(({ ratio: e, radius: t }) => `<circle cx="${d.x + (u.tip.x - d.x) * e}" cy="${d.y + (u.tip.y - d.y) * e}" r="${t}" fill="${r}" stroke="${i}" stroke-width="2"/>`).join("");
+}
+function Ee(e, t) {
+	let n = e / 2, r = t / 2;
+	return Array.from({ length: 28 }, (i, a) => {
+		let o = a * Math.PI * 2 / 28 - Math.PI / 2, s = a % 2 == 0, c = s ? e / 2 - 6 : e / 2 - 22, l = s ? t / 2 - 6 : t / 2 - 22;
+		return {
+			x: n + Math.cos(o) * c,
+			y: r + Math.sin(o) * l
+		};
+	});
+}
+function De(e, t) {
+	let n = e - 24, r = t - 24, i = Array.from({ length: 21 }, (e, t) => {
+		let n = t / 20;
+		return {
+			ratio: n,
+			wave: Math.sin(n * Math.PI * 8) * 4
+		};
+	}), a = Array.from({ length: 9 }, (e, t) => {
+		let n = (t + 1) / 10;
+		return {
+			ratio: n,
+			wave: Math.sin(n * Math.PI * 4) * 4
+		};
+	});
+	return [
+		...i.map(({ ratio: e, wave: t }) => ({
+			x: 24 + e * (n - 24),
+			y: 24 + t
+		})),
+		...a.map(({ ratio: e, wave: t }) => ({
+			x: n + t,
+			y: 24 + e * (r - 24)
+		})),
+		...[...i].reverse().map(({ ratio: e, wave: t }) => ({
+			x: 24 + e * (n - 24),
+			y: r + t
+		})),
+		...[...a].reverse().map(({ ratio: e, wave: t }) => ({
+			x: 24 + t,
+			y: 24 + e * (r - 24)
+		}))
+	];
+}
+function Oe(e, t, n) {
+	return e === "YELLING" ? Ee(t, n) : e === "WAVY" ? De(t, n) : le(t, n);
+}
+function ke(e) {
+	let t = ae(e.style), n = Math.max(se(e.width, 220), t.width), r = Math.max(se(e.height, 112), t.height), i = ce(e.tailDirection);
+	if (i === null) throw TypeError("Bubble body center offset requires a tail direction.");
+	let a = re(e.tailLength ?? N), o = P(e.offset), s = {
+		x: n / 2,
+		y: r / 2
+	}, c = _e(Oe(e.style, n, r), n, r, i, a, o);
+	return Object.freeze({
+		x: c.bodyCenter.x - s.x,
+		y: c.bodyCenter.y - s.y
+	});
+}
+function Ae(e, t, n, r, i, a, o, s, c) {
+	let l = le(t, n), u = (e) => r === null ? e : _e(e, t, n, r, o, s).body, d = (e, l = "") => {
+		if (r === null) return be(e, i, a, l);
+		let u = _e(e, t, n, r, o, s);
+		return xe(u.body, u.bodyCenter, u.tip, i, a, l, c, o);
+	};
+	switch (e) {
+		case "NO_BUBBLE": return "";
+		case "THINKING":
+		case "DREAMING": {
+			if (r === null) return we(t, n, i, a);
+			let u = _e(l, t, n, r, o, s), d = s.scalePercent / 100, f = {
+				x: t / 2,
+				y: n / 2
+			}, p = u.bodyCenter.x - f.x * d, m = u.bodyCenter.y - f.y * d;
+			return `${Te(u.body, u.bodyCenter, u.tip, i, a, e === "DREAMING", c, o)}<g transform="translate(${p} ${m}) scale(${d})">${we(t, n, i, a)}</g>`;
+		}
+		case "YELLING": return d(Ee(t, n));
+		case "WAVY": return d(De(t, n));
+		case "WHISPERING": return d(l, "stroke-dasharray=\"5 5\"");
+		case "ANNOUNCEMENT": {
+			let e = le(t, n, 13, 30), i = r === null ? e : (() => {
+				let { bodyCenter: i } = _e(l, t, n, r, o, s), a = {
+					x: t / 2,
+					y: n / 2
+				}, c = s.scalePercent / 100;
+				return e.map((e) => ge(e, a, i, c));
+			})();
+			return `${d(l)}<path d="${ve(i)}" fill="none" stroke="${a}" stroke-width="1.5" stroke-linejoin="round" data-bubble-inner-frame="true"/>`;
+		}
+		case "NARRATION": return be(u(l), i, a);
+		case "OFF_PANEL": return d(l);
+		case "NORMAL": return d(l);
+	}
+}
+function je(e) {
+	if (!F.includes(e.style)) throw TypeError(`Unsupported Bubble visual style: ${String(e.style)}`);
+	if (!Array.isArray(e.lines) || e.lines.some((e) => typeof e != "string")) throw TypeError("lines must be an array of strings.");
+	let t = se(e.width, 220), n = se(e.height, 112), r = se(e.fontSize, 15), i = ce(e.tailDirection), a = e.tailTarget;
+	if (a !== void 0 && (!Number.isFinite(a.x) || !Number.isFinite(a.y))) throw TypeError("tailTarget coordinates must be finite.");
+	let o = re(e.tailLength ?? N), s = e.offset === void 0 ? ne : P(e.offset), c = e.shapeTransition;
+	if (c !== void 0 && (!F.includes(c.from) || !F.includes(c.to) || !Number.isFinite(c.progress) || c.progress < 0 || c.progress > 1)) throw TypeError("Bubble shape transition is invalid.");
+	let l = ae(e.style, ...c === void 0 ? [] : [c.from, c.to]), u = Math.max(t, l.width), d = Math.max(n, l.height), f = e.fillColor ?? "#fff4cc", p = e.borderColor ?? "#6f5b45", m = e.textColor ?? "#25283a", h = e.fontFamily ?? "Noto Sans JP, sans-serif", g = r * 1.35, _ = d / 2 - (e.lines.length - 1) * g / 2 + r * .35, v = i === null ? 1 : s.scalePercent / 100, y = i === null ? {
+		x: u / 2,
+		y: d / 2
+	} : _e(le(u, d), u, d, i, o, s).bodyCenter, b = e.lines.map((e, t) => `<text x="${y.x}" y="${y.y + (_ + t * g - d / 2) * v}" text-anchor="middle" fill="${oe(m)}" font-family="${oe(h)}" font-size="${r * v}">${oe(e)}</text>`).join(""), x = c === void 0 ? Ae(e.style, u, d, i, f, p, o, s, a) : `<g opacity="${(1 - c.progress).toFixed(4)}">${Ae(c.from, u, d, i, f, p, o, s, a)}</g><g opacity="${c.progress.toFixed(4)}">${Ae(c.to, u, d, i, f, p, o, s, a)}</g>`, S = oe(e.title ?? `${e.style} bubble`), C = c === void 0 ? "" : ` data-bubble-shape-transition-from="${c.from}" data-bubble-shape-transition-to="${c.to}" data-bubble-shape-transition-progress="${c.progress.toFixed(4)}"`;
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${u}" height="${d}" viewBox="0 0 ${u} ${d}" role="img" data-bubble-renderer="canonical" data-bubble-style="${e.style}" data-bubble-body-width="${u}" data-bubble-body-height="${d}"${C}><title>${S}</title>${x}${b}</svg>`;
+}
+//#endregion
+//#region node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/constants.js
+var Me = 2048, Ne = 2112, R = Uint8Array, Pe = Uint16Array, Fe = Int32Array, Ie = new R([
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	1,
+	1,
+	1,
+	1,
+	2,
+	2,
+	2,
+	2,
+	3,
+	3,
+	3,
+	3,
+	4,
+	4,
+	4,
+	4,
+	5,
+	5,
+	5,
+	5,
+	0,
+	0,
+	0,
+	0
+]), Le = new R([
+	0,
+	0,
+	0,
+	0,
+	1,
+	1,
+	2,
+	2,
+	3,
+	3,
+	4,
+	4,
+	5,
+	5,
+	6,
+	6,
+	7,
+	7,
+	8,
+	8,
+	9,
+	9,
+	10,
+	10,
+	11,
+	11,
+	12,
+	12,
+	13,
+	13,
+	0,
+	0
+]), Re = new R([
+	16,
+	17,
+	18,
+	0,
+	8,
+	7,
+	9,
+	6,
+	10,
+	5,
+	11,
+	4,
+	12,
+	3,
+	13,
+	2,
+	14,
+	1,
+	15
+]), ze = function(e, t) {
+	for (var n = new Pe(31), r = 0; r < 31; ++r) n[r] = t += 1 << e[r - 1];
+	for (var i = new Fe(n[30]), r = 1; r < 30; ++r) for (var a = n[r]; a < n[r + 1]; ++a) i[a] = a - n[r] << 5 | r;
+	return {
+		b: n,
+		r: i
+	};
+}, Be = ze(Ie, 2), Ve = Be.b, He = Be.r;
+Ve[28] = 258, He[258] = 28;
+var Ue = ze(Le, 0), We = Ue.b;
+Ue.r;
+for (var Ge = new Pe(32768), z = 0; z < 32768; ++z) {
+	var B = (z & 43690) >> 1 | (z & 21845) << 1;
+	B = (B & 52428) >> 2 | (B & 13107) << 2, B = (B & 61680) >> 4 | (B & 3855) << 4, Ge[z] = ((B & 65280) >> 8 | (B & 255) << 8) >> 1;
+}
+for (var Ke = (function(e, t, n) {
+	for (var r = e.length, i = 0, a = new Pe(t); i < r; ++i) e[i] && ++a[e[i] - 1];
+	var o = new Pe(t);
+	for (i = 1; i < t; ++i) o[i] = o[i - 1] + a[i - 1] << 1;
+	var s;
+	if (n) {
+		s = new Pe(1 << t);
+		var c = 15 - t;
+		for (i = 0; i < r; ++i) if (e[i]) for (var l = i << 4 | e[i], u = t - e[i], d = o[e[i] - 1]++ << u, f = d | (1 << u) - 1; d <= f; ++d) s[Ge[d] >> c] = l;
+	} else for (s = new Pe(r), i = 0; i < r; ++i) e[i] && (s[i] = Ge[o[e[i] - 1]++] >> 15 - e[i]);
+	return s;
+}), qe = new R(288), z = 0; z < 144; ++z) qe[z] = 8;
+for (var z = 144; z < 256; ++z) qe[z] = 9;
+for (var z = 256; z < 280; ++z) qe[z] = 7;
+for (var z = 280; z < 288; ++z) qe[z] = 8;
+for (var Je = new R(32), z = 0; z < 32; ++z) Je[z] = 5;
+var Ye = /*#__PURE__*/ Ke(qe, 9, 1), Xe = /*#__PURE__*/ Ke(Je, 5, 1), Ze = function(e) {
+	for (var t = e[0], n = 1; n < e.length; ++n) e[n] > t && (t = e[n]);
+	return t;
+}, V = function(e, t, n) {
+	var r = t / 8 | 0;
+	return (e[r] | e[r + 1] << 8) >> (t & 7) & n;
+}, Qe = function(e, t) {
+	var n = t / 8 | 0;
+	return (e[n] | e[n + 1] << 8 | e[n + 2] << 16) >> (t & 7);
+}, $e = function(e) {
+	return (e + 7) / 8 | 0;
+}, et = function(e, t, n) {
+	return (t == null || t < 0) && (t = 0), (n == null || n > e.length) && (n = e.length), new R(e.subarray(t, n));
+}, tt = [
+	"unexpected EOF",
+	"invalid block type",
+	"invalid length/literal",
+	"invalid distance",
+	"stream finished",
+	"no stream handler",
+	,
+	"no callback",
+	"invalid UTF-8 data",
+	"extra field too long",
+	"date not in range 1980-2099",
+	"filename too long",
+	"stream finishing",
+	"invalid zip data"
+], H = function(e, t, n) {
+	var r = Error(t || tt[e]);
+	if (r.code = e, Error.captureStackTrace && Error.captureStackTrace(r, H), !n) throw r;
+	return r;
+}, nt = function(e, t, n, r) {
+	var i = e.length, a = r ? r.length : 0;
+	if (!i || t.f && !t.l) return n || new R(0);
+	var o = !n, s = o || t.i != 2, c = t.i;
+	o && (n = new R(i * 3));
+	var l = function(e) {
+		var t = n.length;
+		if (e > t) {
+			var r = new R(Math.max(t * 2, e));
+			r.set(n), n = r;
+		}
+	}, u = t.f || 0, d = t.p || 0, f = t.b || 0, p = t.l, m = t.d, h = t.m, g = t.n, _ = i * 8;
+	do {
+		if (!p) {
+			u = V(e, d, 1);
+			var v = V(e, d + 1, 3);
+			if (d += 3, !v) {
+				var y = $e(d) + 4, b = e[y - 4] | e[y - 3] << 8, x = y + b;
+				if (x > i) {
+					c && H(0);
+					break;
+				}
+				s && l(f + b), n.set(e.subarray(y, x), f), t.b = f += b, t.p = d = x * 8, t.f = u;
+				continue;
+			}
+			if (v == 1) p = Ye, m = Xe, h = 9, g = 5;
+			else if (v == 2) {
+				var S = V(e, d, 31) + 257, C = V(e, d + 10, 15) + 4, w = S + V(e, d + 5, 31) + 1;
+				d += 14;
+				for (var T = new R(w), E = new R(19), D = 0; D < C; ++D) E[Re[D]] = V(e, d + D * 3, 7);
+				d += C * 3;
+				for (var ee = Ze(E), O = (1 << ee) - 1, te = Ke(E, ee, 1), D = 0; D < w;) {
+					var k = te[V(e, d, O)];
+					d += k & 15;
+					var y = k >> 4;
+					if (y < 16) T[D++] = y;
+					else {
+						var A = 0, j = 0;
+						for (y == 16 ? (j = 3 + V(e, d, 3), d += 2, A = T[D - 1]) : y == 17 ? (j = 3 + V(e, d, 7), d += 3) : y == 18 && (j = 11 + V(e, d, 127), d += 7); j--;) T[D++] = A;
+					}
+				}
+				var M = T.subarray(0, S), N = T.subarray(S);
+				h = Ze(M), g = Ze(N), p = Ke(M, h, 1), m = Ke(N, g, 1);
+			} else H(1);
+			if (d > _) {
+				c && H(0);
+				break;
+			}
+		}
+		s && l(f + 131072);
+		for (var ne = (1 << h) - 1, re = (1 << g) - 1, P = d;; P = d) {
+			var A = p[Qe(e, d) & ne], F = A >> 4;
+			if (d += A & 15, d > _) {
+				c && H(0);
+				break;
+			}
+			if (A || H(2), F < 256) n[f++] = F;
+			else if (F == 256) {
+				P = d, p = null;
+				break;
+			} else {
+				var I = F - 254;
+				if (F > 264) {
+					var D = F - 257, ie = Ie[D];
+					I = V(e, d, (1 << ie) - 1) + Ve[D], d += ie;
+				}
+				var ae = m[Qe(e, d) & re], oe = ae >> 4;
+				ae || H(3), d += ae & 15;
+				var N = We[oe];
+				if (oe > 3) {
+					var ie = Le[oe];
+					N += Qe(e, d) & (1 << ie) - 1, d += ie;
+				}
+				if (d > _) {
+					c && H(0);
+					break;
+				}
+				s && l(f + 131072);
+				var se = f + I;
+				if (f < N) {
+					var ce = a - N, le = Math.min(N, se);
+					for (ce + f < 0 && H(3); f < le; ++f) n[f] = r[ce + f];
+				}
+				for (; f < se; ++f) n[f] = n[f - N];
+			}
+		}
+		t.l = p, t.p = P, t.b = f, t.f = u, p && (u = 1, t.m = h, t.d = m, t.n = g);
+	} while (!u);
+	return f != n.length && o ? et(n, 0, f) : n.subarray(0, f);
+}, rt = /*#__PURE__*/ new R(0), it = function(e) {
+	(e[0] != 31 || e[1] != 139 || e[2] != 8) && H(6, "invalid gzip data");
+	var t = e[3], n = 10;
+	t & 4 && (n += (e[10] | e[11] << 8) + 2);
+	for (var r = (t >> 3 & 1) + (t >> 4 & 1); r > 0; r -= !e[n++]);
+	return n + (t & 2);
+}, at = function(e) {
+	var t = e.length;
+	return (e[t - 4] | e[t - 3] << 8 | e[t - 2] << 16 | e[t - 1] << 24) >>> 0;
+};
+function ot(e, t) {
+	var n = it(e);
+	return n + 8 > e.length && H(6, "invalid gzip data"), nt(e.subarray(n, -8), { i: 2 }, t && t.out || new R(at(e)), t && t.dictionary);
+}
+var st = typeof TextDecoder < "u" && /*#__PURE__*/ new TextDecoder();
+try {
+	st.decode(rt, { stream: !0 });
+} catch {}
+//#endregion
+//#region node_modules/.pnpm/@cto.af+unicode-trie-runtime@3.2.9/node_modules/@cto.af/unicode-trie-runtime/swap.js
+var ct = new Uint8Array(new Uint32Array([305419896]).buffer)[0] === 18;
+function lt(e) {
+	let t = e.length;
+	for (let n = 0; n < t; n += 4) [e[n], e[n + 1], e[n + 2], e[n + 3]] = [
+		e[n + 3],
+		e[n + 2],
+		e[n + 1],
+		e[n]
+	];
+}
+function ut(e) {}
+var dt = ct ? lt : ut, ft = new TextDecoder(), pt = class e {
+	constructor(e) {
+		if (e instanceof Uint8Array) {
+			let t = 0, n = new DataView(e.buffer);
+			if (this.highStart = n.getUint32(0, !0), this.errorValue = n.getUint32(4, !0), t = n.getUint32(8, !0), t !== 4294967295) throw Error("Trie created with old version of @cto.af/unicode-trie.");
+			if (t = n.getUint32(12, !0), 16 + t > e.byteLength) throw RangeError("Invalid input length");
+			let r = e.subarray(16 + t);
+			this.values = r.length ? JSON.parse(ft.decode(ot(r))) : [], e = ot(e.subarray(16, 16 + t)), dt(e), this.data = new Int32Array(e.buffer);
+		} else ({data: this.data, highStart: this.highStart, errorValue: this.errorValue, values: this.values = []} = e);
+	}
+	static fromBase64(t) {
+		return new e(new Uint8Array(atob(t).split("").map((e) => e.charCodeAt(0))));
+	}
+	get(e) {
+		let t = this.errorValue;
+		if (e < 0 || e > 1114111) t = this.errorValue;
+		else if (e < 55296 || e > 56319 && e <= 65535) {
+			let n = (this.data[e >> 5] << 2) + (e & 31);
+			t = this.data[n];
+		} else if (e <= 65535) {
+			let n = (this.data[Me + (e - 55296 >> 5)] << 2) + (e & 31);
+			t = this.data[n];
+		} else if (e < this.highStart) {
+			let n = this.data[Ne - 32 + (e >> 11)];
+			n = this.data[n + (e >> 5 & 63)], n = (n << 2) + (e & 31), t = this.data[n];
+		} else t = this.data[this.data.length - 4];
+		return t;
+	}
+	getString(e) {
+		let t = this.get(e);
+		return this.values[t] ?? t;
+	}
+}, mt = pt.fromBase64("AAgOAAEAAAD/////nRQAAB+LCAC4xcFoAgPtnQnwlkUdx1+URLxABcUUghTEEK8Cmwp0LJAa\n   MRrFbBSPSXHSAUYNdFQoBWMKyQrUCo/EyMIjD3TIAxXJM5NBHBm0RDSPzDOVdAz7/nB/07bt\n   s8/e+/zhfef9zD7HPs/e129/u8/yzVutVWANeBl079xq9QJ9wUCwDxjqYQ4DI8BoMBYcBY4D\n   48FEw3NTwDTp/BxwAZgJLgaXgCvAAnADuA3cDe4Hj0rPLQerwLPgJfAaeBe8Az4EnT/Ram0D\n   eoBdwe5gENgX0DsOhHkQGAlGgTHgaHACGA8mgilgGpgBLgJzweVgPlgIbgF3iPOl4BGwAqwG\n   a8Er4C2wDnwEumzRanUDPUFv0B8MBgeAL4BDwNfAN8C3wIngO+A0cCZowd/nwrwA/Eic/wzm\n   L8EMHM+HuRDcDP4g7t8Hk3hYmI8BCv+TwvwLTOZvglfBawKyQ7wrjv8Ns1OXVqsroPNuwuwJ\n   szfoL86JwTgeIp3HYJj0vhE4Hg3GgnHgZMDhnYDjyWCqZP9CHM8Gc8S1y2BeBa4FvweLxPN3\n   wVwq7Dwirp0KVuB4NVgLXgSvg/fA+6C1Jf6gO+gF+oI9wQa3YQ4FwwDlwREwR4Mj+L6GY3Dv\n   eMN9OY7JPAV2Jwn7Z8E8F0wHs8AcMA9cA64Dt4I7wT3gQfA4eAI8DdaKd7wizLdgvg86dUWa\n   g+1BL0D3+sIcAAaLc5X9xfUDYR4EDlUYJR2PAUeCY8FJ4DRwJjgXTAezwBwwD1wDrgO3gjuF\n   G/fAfBA8Js5XwnwaPF/htypeFfbfhvm+w7OdtkL6Axe3thP2uSzuhPM+YICA6tZ9YA4FwwGV\n   55F0XTBGOlY5GhwHxoOJYAqYBn4AfiyOLwVXgvnSc9dKxzeC28XxEoNbbdq0iQvXEe24aNOm\n   TZs2bdq0aePC0ob55yFhPg5IHlI3Rl4Je8+I/vALMN+T7v3DMN5+B/c+BJ23hhwQ0LUeMM+G\n   OQrshuM9AMkJ94b5WfBF8GVwKPg6+CYgOc7xME8BLFsiJuH8LPA9MFO8/yJhMnNxfjm4AlwJ\n   rgK/AleD+e177Xvte+177XvR7/0O3ARuBSQzLcmd8ENJSoe/TZsmE9qfvR9l7FHwhNL3c+Ep\n   zbPP4trz4FXwT/AB2Gyb/7WzJc67g16gLxgIBgOasxkCcxgoXf/c2+1jDu7ean0fLDbwDvjc\n   9pi7Aj8H8r1V4vxlmLvtgLlCMBesBNvs+PG9g2GeBxaB5aB7j1brOczh9UN8nAiuBs8BGg8c\n   BqgP/xOqI2n+VvAQzile53T6L6NwLts5G+eLwSpxfT3M4dtiTg0sAevB8O1wDuT35GZJA9yX\n   461NmzZtNiXWow6cTrpKaCNGU3uhtPNjcW0cOEFq28fjeAI4HUwWz8iQbIvsrYM5VTw3HSbp\n   Fs2EebG4dpnGPYL0hM4n3SfcXyDsLhTmzTBvA3eI86VKn6MK0lshfao/kt9x/pjk7ydFW7lG\n   vIt0rl4W99+EuQ58BEh3jP3bBW1oVxHObjjeCfQB7B7bG8DXYJ5OelYwvwS+Ath9fuY0KT4O\n   E88dKcxjYJIs8NswT5WeVSG/k/0zYOcccL54nuLvh+QHmD8V5jJA8fILnP8Lz10N87eAdMRu\n   grlY9Bfo/AGYfwYrxPl9eOdqHK8l/+D47zDfFv76AOZmyFeTcLwVzB1AL9AXDAT7gSFgGBgB\n   yH87ks4ZjseK86+CcdQ+a8JI90/GvQniPtufjPOp4vkLYc4Gc8Hl4NfgesP7Fin3OE3uwvVl\n   4BGwQrKzGsd/BS+C18Hb4APhdif0J7sC1unbHsf83C7SMd3vh/O9yC4YCoaBQ8Aoyd4YHB8J\n   jgUngVMBlQ8qG2dI9nScg/sXgJngYsnupTi+EvxG+DMnXI7UuCZuNPjn9pqwboxQOeXwc50Q\n   gyUinh8wxPfDFfeW4/qqAvmmaVDb6PvsGiX+XvLM2/1Qb76xEZeLGOlEdTC1i+tEnNMx1Z8f\n   ivPOGJtvDXYEJNfw9eeueL4uHLvDziBA/Rb5+gG4Rvq0n5feQTKJXHp8rlBfaiT8R7KcKnnV\n   4Yb42BQ4wjL9joG9E8Apjul9uBL3TS+/kxC+74LzGpAvTHl7BvznUyYuwnM05iGoLM/F+Tzl\n   XdyHqStbZM4S5/PxjoXgJvEuWqvAdkmuKIeL6hV5TET9e6r/qsJPazHIvBfveQgsF248BXMF\n   1YcOcXGERXv4AslIPeNXhuL3TVFnroO5HmwB2WtT8j21Mdsa/NMT93qDDevFkJ79Fbsb1s7g\n   2hDLMFE/cZh434iAeKD3jDY8T/fHGu5TuMfVuH+y8KeOCeJZPp+cIU1JD4fcmiq5NVvIIaqe\n   oXJyIezPBpeAK8AC8Xxvi/5YXd1+A951C6C1R4uFeTdMurdMmC78Cc+sBM+ANdLzNF/xBlgH\n   PpKud8G8xXagB9gZ9AF0fQ+Yg8QxcQCOh4rz4TBHimM5TQ/HNT5egHDQfdZFOkrcI/nEcTge\n   Dyh+JsKcIt41TZgzYM5S3j9H8gsxD+dXSe4x10rXrleeyc2iwu6XhsJ/F8WBqMeJ/ysfBpaJ\n   PNKReXzzThvYDKd1YFn0hscg/tsALZ21ec4GsTS0hWLZou4kDX9oaELHdI1EeiT24ntUtVGX\n   g0yq7igpbCD7BL2HIXfl89RQWCgMHJ7ckPuUlpj63XBO8Y9pyE2aTf2nK5NQC4hWvuvoKfIl\n   lXkqGwzlz50EfMx1BOVhztP8HNvdWXlWhp6Xz8ndlOWN/V6K0u43Dc4fch7gc9s4U/OU/Azn\n   vZLkKrdNheqTKnzeVxff/FOvc19D/dW9SzZjkuKdMfPmxlrn5Ix3mzzWBKhs9NL4l9rxqj5J\n   06HwcD6W8zQf01iDzLrfLhmpc1vNVza/qvGXnP7UZ2PUcZlLnHOcksk0KZ+nyGe2412KW13c\n   p65rOQ3qwmCyo8afzi7bsY2PmPV4yfYqZl7qKO1F6nhyreNs6rvY+S9XnOjaai7TssxAHqfn\n   8GuV/9XrVfZi5PVcZaXK367u636hfuP8bCtL8u3np+6vURhK9BObUPZjxm+scZ0810DkrFfV\n   8uY6zgotWy5ygSq35DJYlyZqedWVX5s2UTeeqQqT6pZr+vJ4QRc/fF1uj6rCZYprU1hypG/d\n   sRznpnS1Sd+6dKzLa3X5wzZ9dfWEa5/Mtfzq0qRE+vqWX10eqErfkL6tOubxLb8s1zG54RLO\n   nPWzb/3pkl9z1J8ufcQqP9fl9ao6w9Re6cKsS7u6a3Xto2s81NWvpjxqW/5s5IEpxpncTtr2\n   4XPWpbHGWa79Idv0NMWZKR5i1aemn+38oxwum2dKpm+M9jJm+pr6RrHSV9eH9dXnyN0XijEO\n   i5GedX16VzluqvZXHr9UpY1P/9a1zSs176m2kbb+NY13qvKLjYwqtP1V/eLT//5kQ1B/1G8I\n   eZ/LfA3LgUzxw8dVcZYiLuvcjB33IX7wybe6NKM+gox8jfRq+JjSi87l+ViGrut0buvaqdhy\n   QPKj3MawSbqApBfLZoi81kcuXqV3XXc9VHbeBH0L+nF5N7W/Nm2NnBer+rasD9bEute1flTD\n   lst9Ux1vK8PWjZFD+x27Fma3wvQujG/fMFQ/0iX/hD7f9PClnr9OHX8+Mh65PTS1Iyn9UULX\n   M/b8vq9uKf9ID7KkjkvOtOe+om/8cxvu6meXubpY+jcuc0Wx3TeNBVOH33e+LKQ+rZM55pQd\n   cNz3kc4578rygFhy7Fj1H4872f88FpD1hNV1Iy76tbnr35Dyn1v3yCT3KhEnJdpnG1mui46u\n   ryzBNNaiH5eH0HFfbPlWqvouVX0ZKjdW65S68XQqfWC1nJSUO8eoj0OfjxGGUjI1V/erZGIh\n   P507n8qIa7z1tXinLK/sZwnb/7TS7+drNtj43+Y9sttN00121aMOnR+wTb/UuIZ/d4FrfydV\n   PSOXCRmf+jfl/E9KuUMpuVPMfnKMdQIucze69X6m8YPvngAl9yOwqWNt5Wsu+hSp9xRoytr0\n   UN3tunhPHQ91brDsoqqOZSivyed7iDzXX8p/JJ8le2QSA4C8lwntkcP7bvGxfC7bJfaUIDd5\n   j7CqsiCv/dYh+4HcIbkTYdpLgOWwbNdk31R/k/tqnKpy2oGB43o1H9js0cPhk/ebUfegsZVT\n   h8pW5D2aVNQ9nFzQPStf4+MQN4jYfZ4Q+TDndzUNTfqAVfs7uazFtc03KfaP0u3LZYvP877u\n   ++6zpf5SuOfiJ9+w6PylXtPdZ1Pdx80UZ1VxoYahLl/Y7tflUxbqwhyr7OjioCpuTOexymmM\n   99vGWe5960LdoT5PrDlkNn39yrIdFzdTxKkqa0o9n5NyfjbFL6T9i03O9jTEjVT9CZt61qWe\n   DAmTbX1rkw4ubWysflyu/Uh19Utdv8QUb/wevs/vlN3YK0J95hvGWP26FP0CXV0ix6XOfmi8\n   lNw7tlSc284PqXnZlKf5umpfVx7Ue3K5q4onnT9079H5h8ubyX5VGZHfIVOiPynLz2RkPSTV\n   /2p/0NZM2Ufw7dPm3tveJp46kn5prDC7miXDUCoOc7QdKeU9KeZZbNZTsw6ZKjPna6G6jLZ6\n   v6Y9S0rqHMbaN8j3flUbVIdpnonTleaP+JsiapunntfVOer7WUdXNw+jCyvNYxE6P9Ix+7Mu\n   TCa3uM3mb9JUmfLe1q59N19yulXnD5dfU/yRyn/8vR2Cr9H8JB/btsm29undfCw/56tbVmVX\n   d53nXtV0+Iw4rjNTk8udOvdtwl13j1B1YuT5b04HMpsW/7HCr8t/dF0Of846J3W9HPtdNnUf\n   x7UvpdsiV1mJjawiFLWODEm73G1mLF1J2/GB7X7UtvqhJeeTfPc4T7mPtLpuWqWJ66malIZV\n   Oq6uerCp9Oh1dlzCzrpIudKf92/hsZbP+hIbHa0Q/fQYe/v4lmd5T5s6veq6vYViyzJT69KV\n   2t/FlN451zKFrm3i9U0264J0fQOX9U5Vfe6S+xPRL8VaHJe8rK69qpNJqe92jX81XX3X2fr8\n   XPaHsq1PdPWWa12Sag1GaXmwT98pZ/2vy8+h7e8gsHdGcrvn+ou5l5j6K7GfmPobXJiY4xLb\n   d9C3GKnM2H7Xkd7j+z1I03X5ftWxjd9KwDLy0mNPV/fUtSCh4wyeF5DXS8nzWnSd9Jqrfrye\n   UWfa3NP1O131E9TnTDItvs/rn9Qwm9y3lS/yuiSdDK2J32LmH61l4/l7DpMcFl0cy/HpKvNU\n   5Z6yuzmgsPj4PZX78jydfMzx1BFk7Gr61smlU9yXf7w+UL7Pa5Fc9pe3lTntI+YJYvTvQ9Y9\n   x9gbNOU66lxyYJPsuqPtBRpjvW7uX6n9Y3LpfMUe8+fYy6sJ+99x2QyVR1TJrEvlz9Lxmzq8\n   Kct+jO8mpnIrV35pYv3rso+6j2w1RzkxpWeOslpV38Xey7lJ7XVVnDdFVyDn2o2m7A1s871r\n   U3+hbp661LfjbL6l6vL9O5v5uiqdcd/9mG3sVrlrktHl3m+5Ln46Qply/f51rDq2afV3U92P\n   9Z2CVPu71+kExf4uhm265Mpfcrjl9S+p/WGjb9FEeYmrHlhsXTLb772b2v3U8bKvoAk6VaQ3\n   ZdqvWf2FytNd9g1W/c57VNf9+JuMuXT+ZJ1tnZ6T7U+un1PXpSm/BxKiZ+b6nUC5P+bybdoU\n   3wWR9zP1WcOrrtc06dG7rA9gf6lzCCVlQKl1cKvW16r7MjdxPqHue3m55l5M6yRy1q8p6i+d\n   GzbfR5Dtqeeu1D2rulVlp+67ulXfzlDPqS/AP52us+kb5aoetdp226wrqOtHuvxc9InlsMrX\n   5HCkgvtULt80VtPB5tvHlLbU51R1leQ+nW0ftknjClM7Ktf7Pt9n161FKfULHbeU/P5brO/5\n   8PeveZ2l+s31OpmmizxP5z/VrssvNP7Vb9XbUGr+LWSdWKr4c/lemct7U/1KfJcs5nfiXNcz\n   Va3lCf2OXi75c+gaSd/4SyH/pmds+8G2fWCbvmwMeZapf6v2g9hU16vF7l/65K8cc6uh7bIs\n   W8jdLyyxp4BPPOru6+Qx8rd8beIyhew8xjoMtU8l90dcyldseUOJPpPLevpc7ZnvL8f4oaRO\n   ad34WVeefPYVSdG+27T7vPdESj0VV5leyvXoufQvffKZTpZmGy+27UNKfYCc5dWmj2fbp44Z\n   P6G/WN9X1cl8beoieS7ad7+PGP14nz1ATO1q3Xx2jHnpWO1xR1uPovumYQndrFD9uyrdvpD4\n   b9L8Yaz9wxl5bbVu/XlT9j2X/Rr6Hl7brYPd0V1jM5bOk+84oUn7xpeeH7IhVJ7j25+IrU9s\n   ig+XOi7lGMtGj9pGB903/kuMQVPuORpjv7+c35AvvYYkNO1CviFvU4/HkF+qe2ZTG+VTn1bt\n   fV7y5/PtqNR76oeuy4zlH3n/9ND3qPuxu7xb3cuj7heahiXq4ljrC1R5vm5M39HGFz7yzRLr\n   k1PoMMfcPzeGvDPWPssxw6Rzo8QcXmp3XGSSHX2/Et08k67f5dtmuupKN2FvMpOsKObeDnVx\n   k3ofp1h6VrFIVVdV7T2fYm9013l7k/5rbNlKaBuXso7LLV+K1d67uuWiJ19ShhcjvUP97FsO\n   Q+V7pdfDpy5rtv2qEPkU7XFY0v3Q+Oc8FpqHdHV9Xf415XFbPTPfPk7qNWsufow9vkqlz6v+\n   eA4udH9l3XxtiA5ZyN5XpvxSNzdetRdQlWnKjzbP695Xt9+WTz/bJk5y6tDVlYHUe0Crv9Bv\n   vMf+bnzq79DHenfs/ZD3y4TO7b0S7vPM8Z5yL2mTG1XXKcyMLh5093OzvwbVfzr/1hHDby7u\n   ufhH5z/Vrm1YZPsheUtn2pQh+RnfMmCqy3PN7aSeN0oRtrp8m6oONOXflHVfrnj0ccdU1lVS\n   yYu7Ssjz96ZwxEgz13rX1c3Y+Sp2vJve7eN+zP3nYsojYunAhMq1cs2vM1X9J99+Q2g+d+1z\n   5OznpXJD1zcKcc/U33KN39TzgCnr4lz95Fz1cW79kxT6SDF00UruT5ZDZ8Xl9x83MV0I0CwB\n   AB+LCAC4xcFoAgMdjksWhCAMBO/CelYzJ4gMCqiI4t/n/a9hyk29JN3p5DL7bj7GTQrbKypR\n   dDVVywyhZCz4xkUhnSIj5EExoFoQisIfbICE2WJOoAESSK7wecCscDJSxRXMbBAlfLCyIbTh\n   T8tr5/YikvVFSYq3dURbKo/gf+Q3zBCELycCXW/uB2mPjCb8AAAA"), ht = Object.fromEntries(mt.values.map((e, t) => [e, t])), { values: gt } = mt, { AI: _t, AL: vt, CJ: yt, CM: U, NS: bt, SA: xt, SG: St, SP: W, XX: Ct } = ht;
+function wt(e) {
+	switch (e) {
+		case null: return null;
+		case -1: return "sot";
+		case -2: return "eot";
+		default: return gt[e];
+	}
+}
+function Tt(e, t) {
+	switch (e) {
+		case _t:
+		case St:
+		case Ct: return vt;
+		case xt: return /^[\p{gc=Mn}\p{gc=Mc}]$/u.test(t) ? U : vt;
+		case yt: return bt;
+	}
+	return e;
+}
+var Et = class {
+	cp = -Infinity;
+	cls = -1;
+	char = "";
+	len = 0;
+	ignored = !1;
+	constructor(e, t, n, r) {
+		this.cls = e, this.cp = t, this.char = n, this.len = r;
+	}
+	[Symbol.for("nodejs.util.inspect.custom")](e, t, n) {
+		return `${wt(this.cls)}(${this.cp.toString(16).padStart(4, "0")}:${JSON.stringify(this.char)})${this.ignored ? "Ig" : ""}`;
+	}
+}, Dt = class {
+	str = "";
+	len = 0;
+	prevChunk = 0;
+	prev = new Et(-1, -Infinity, "", 0);
+	cur = new Et(-1, -Infinity, "", 0);
+	next = new Et(-1, -Infinity, "", 0);
+	LB8 = !1;
+	spaces = !1;
+	RI = 0;
+	props = void 0;
+	extra = {};
+	constructor(e) {
+		this.str = e, this.len = e.length;
+	}
+	push(e) {
+		this.next.ignored ? this.cur.len = this.next.len : (this.prev = this.cur, this.cur = this.next), this.next = e;
+	}
+	pushEnd() {
+		this.push(new Et(-2, Infinity, "", this.next.len));
+	}
+	*codePoints(e, t = !0) {
+		if (t) for (; e < this.len;) if (e === this.cur.len && this.next.cls >= 0) yield this.next, e += this.next.char.length;
+		else {
+			let t = this.str.codePointAt(e), n = String.fromCodePoint(t), r = mt.get(t);
+			e += n.length, yield new Et(Tt(r, n), t, n, e);
+		}
+		else for (; e > 0;) if (e === this.cur.len) yield this.cur, e -= this.cur.char.length;
+		else if (e === this.prev.len) yield this.prev, e -= this.prev.char.length;
+		else {
+			let t = e - 1, n = this.str.charCodeAt(t);
+			n >= 56320 && n <= 57343 && t--;
+			let r = this.str.codePointAt(t), i = String.fromCodePoint(r);
+			yield new Et(Tt(mt.get(r), i), r, i, e), e = t;
+		}
+	}
+	classAfterSpaces(e) {
+		for (let { cls: t } of this.codePoints(e)) if (t !== W) return t;
+		return -2;
+	}
+	afterNext(e = 1) {
+		for (let t of this.codePoints(this.next.len)) if (--e <= 0) return t;
+		return null;
+	}
+	setProp(e, t) {
+		this.props ||= {}, this.props[e] = t;
+	}
+	[Symbol.for("nodejs.util.inspect.custom")](e, t, n) {
+		let r = `${n(this.prev)} => ${n(this.cur)} => ${n(this.next)}`;
+		return this.LB8 && (r += " LB8"), this.spaces && (r += " spaces"), this.RI > 0 && (r += ` RI: ${this.RI}`), this.props && (r += ` ${JSON.stringify(this.props)}`), r;
+	}
+}, Ot = class {
+	string = void 0;
+	props = void 0;
+	constructor(e, t = !1) {
+		this.position = e, this.required = t;
+	}
+}, kt = pt.fromBase64("AAAEAAAAAAD/////wQIAAB+LCAC1xcFoAgPtmj1IHUEQxzd5FiaEkMLSKqQIViEQCEmTjyqk\n   SUgR7OySTrHxdVoIYqUg2AgqFhYWFhYidpYqKDaClVZaqJWF2qj/xT1cjjtv772Z3T1uHvzY\n   753d2b252ds3+1SpRbAMVkGSrlMo5LNjIfqoB/uEfR2Ao5yy4zb7PgUX4Brcgo6GUi9AF+gG\n   r0EPeAc+AN3mM8KvJu6DH0bWb08yeyEneV77rHia/yjbMvEBxJum7mCqzQjSo1beuBWfRFy3\n   1fHpR2QJgiAIgiAIgiAIQpoZc45c8HhGd2WJYUyy5oIgCP5oRPhuEQQh7vvPVuAe34q5x1lH\n   uJFh15J7HRt9Z7MJ9iKwg1fP72kG4osqz3ynUlNPHjhC2i5/9UypX8DOa6bSa0hfAbsf33zE\n   /EPLr7NtOYj4zlTfD+v7dG0r8uzhXM39qEPH9TtBvTNwUXK9dyv0frzE3DSxje8mZ0yNjuz8\n   zlT+S6T1OnQh7M5oo+f+Bvk67EGY/OfiPeKfTL5+hr6ZuM13k/cT4R/QC86tMfdZbf4a2Un6\n   H9L9OXNIGCoo12yDYdR7mzG+tP8yhjoTpt607tuh/6r7b1VG7yv5ya/OP7iZQXEdYyi9UNel\n   WKM83YTQE/f8qftudz9y7G/OdWlXLxTPYRm9cu+ZMutMaYuK2tnjyqpb5jnPa8+xH7n3eJFO\n   ivRGbTNC6su3PeHYM0V7OxZ/hUtWLP5ZFfzDmMYQSieU8qj78rF3fMsI+axX5fwWYvw+5t9u\n   f0VnNR964yh31bdLOce8qfYb11ndVWeUvibHfCj8tZD2LNZvTRyyW/GfQr1/OM8gob/LcPn8\n   If3iVmVT23Iu/69KaxHzOYn6XenTNw1551DW/3V5X7v6c9Tfh7jPX9TrFtqOhjgPttqeW28u\n   33192kvqs2vW7w7BeyuJcEoAAB+LCAC1xcFoAgOLVvJT0lGKVIoFANHfAiwJAAAA");
+Object.fromEntries(kt.values.map((e, t) => [e, t]));
+var { values: At } = kt, { AK: jt, AL: G, AP: Mt, AS: Nt, B2: Pt, BA: Ft, BB: It, BK: Lt, CB: Rt, CL: zt, CM: Bt, CP: Vt, CR: Ht, EB: Ut, EM: Wt, EX: Gt, GL: Kt, H2: qt, H3: Jt, HH: Yt, HL: K, HY: Xt, ID: Zt, IN: Qt, IS: $t, JL: en, JT: tn, JV: nn, LF: rn, NU: q, OP: an, NL: on, NS: sn, PO: cn, PR: ln, RI: un, SP: J, SY: dn, QU: Y, VF: fn, VI: pn, WJ: mn, ZW: hn, ZWJ: gn } = ht, _n = /* @__PURE__ */ new Set([
+	G,
+	K,
+	q
+]), vn = /* @__PURE__ */ new Set([
+	Lt,
+	Ht,
+	rn,
+	on,
+	J,
+	hn
+]), yn = /* @__PURE__ */ new Set([
+	Zt,
+	Ut,
+	Wt
+]), bn = /* @__PURE__ */ new Set([
+	en,
+	nn,
+	qt,
+	Jt
+]), xn = /* @__PURE__ */ new Set([
+	en,
+	nn,
+	tn,
+	qt,
+	Jt
+]), Sn = /* @__PURE__ */ new Set([nn, tn]), Cn = /* @__PURE__ */ new Set([
+	J,
+	Kt,
+	mn,
+	zt,
+	Y,
+	Vt,
+	Gt,
+	$t,
+	dn,
+	Lt,
+	Ht,
+	rn,
+	on,
+	hn
+]), wn = /* @__PURE__ */ new Set([
+	-1,
+	Lt,
+	Ht,
+	rn,
+	on,
+	an,
+	Y,
+	Kt,
+	J,
+	hn
+]), X = Symbol("PASS"), Z = Symbol("NO_BREAK"), Tn = Symbol("MAY_BREAK"), En = Symbol("MUST_BREAK");
+function Dn(e) {
+	return e.cur.cls === -1 && e.next.cls !== -2 ? Z : X;
+}
+function On(e) {
+	return e.next.cls === -2 && (e.cur.len === 0 || e.cur.len !== e.prevChunk) ? En : X;
+}
+function kn(e) {
+	return e.cur.cls === Lt ? En : X;
+}
+function An(e) {
+	switch (e.cur.cls) {
+		case Ht: return e.next.cls === rn ? Z : En;
+		case rn:
+		case on: return En;
+	}
+	return X;
+}
+function jn(e) {
+	switch (e.next.cls) {
+		case Lt:
+		case Ht:
+		case rn:
+		case on: return Z;
+	}
+	return X;
+}
+function Mn(e) {
+	return e.cur.cls !== un && (e.RI = 0), e.spaces ? (e.next.cls !== J && (e.spaces = !1), Z) : X;
+}
+function Nn(e) {
+	if (e.next.cls === hn) return Z;
+	if (e.next.cls === J) switch (e.cur.cls) {
+		case hn:
+		case an:
+		case Y:
+		case zt:
+		case Vt:
+		case Pt: break;
+		default: return Z;
+	}
+	return X;
+}
+function Pn(e) {
+	return e.LB8 ? (e.LB8 = !1, Tn) : e.cur.cls === hn ? e.next.cls === J ? (e.LB8 = !0, Z) : Tn : X;
+}
+function Fn(e) {
+	return e.cur.cls === gn ? Z : X;
+}
+function In(e) {
+	return !vn.has(e.cur.cls) && (e.next.cls === Bt || e.next.cls === gn) ? (e.next.ignored = !0, Z) : X;
+}
+function Ln(e) {
+	return e.cur.cls === Bt && (e.cur.cls = G), e.next.cls === Bt && (e.next.cls = G), X;
+}
+function Rn(e) {
+	return e.next.cls === mn || e.cur.cls === mn ? Z : X;
+}
+function zn(e) {
+	return e.cur.cls === Kt ? Z : X;
+}
+function Bn(e) {
+	if (e.next.cls === Kt) switch (e.cur.cls) {
+		case J:
+		case Ft:
+		case Xt:
+		case Yt: return X;
+		default: return Z;
+	}
+	return X;
+}
+function Vn(e) {
+	switch (e.next.cls) {
+		case zt:
+		case Vt:
+		case Gt:
+		case dn: return Z;
+	}
+	return X;
+}
+function Hn(e) {
+	return e.cur.cls === an ? (e.next.cls === J && (e.spaces = !0), Z) : X;
+}
+function Un(e) {
+	return wn.has(e.prev.cls) && /^\p{Pi}$/u.test(e.cur.char) && e.cur.cls === Y ? (e.spaces = !0, Z) : X;
+}
+function Wn(e) {
+	if (/^\p{gc=Pf}$/u.test(e.next.char) && e.next.cls === Y) {
+		let t = e.afterNext();
+		if (!t || Cn.has(t.cls)) return Z;
+	}
+	return X;
+}
+function Gn(e) {
+	return e.cur.cls === J && e.next.cls === $t && e.afterNext()?.cls === q ? Tn : X;
+}
+function Kn(e) {
+	return e.next.cls === $t ? Z : X;
+}
+function qn(e) {
+	if (e.cur.cls === zt || e.cur.cls === Vt) {
+		if (e.classAfterSpaces(e.cur.len) === sn) return e.next.cls === J && (e.spaces = !0), Z;
+		if (e.next.cls === J) return Z;
+	}
+	return X;
+}
+function Jn(e) {
+	if (e.cur.cls === Pt) {
+		if (e.classAfterSpaces(e.cur.len) === Pt) return e.next.cls === J && (e.spaces = !0), Z;
+		if (e.next.cls === J) return Z;
+	}
+	return X;
+}
+function Yn(e) {
+	return e.cur.cls === J ? Tn : X;
+}
+function Xn(e) {
+	return e.next.cls === Y && !/^\p{Pi}$/u.test(e.next.char) || e.cur.cls === Y && !/^\p{Pf}$/u.test(e.cur.char) ? Z : X;
+}
+function Zn(e) {
+	if (!kt.get(e.cur.cp) && e.next.cls === Y) return Z;
+	if (e.next.cls === Y) {
+		let t = e.afterNext();
+		if (!t || !kt.get(t.cp)) return Z;
+	}
+	return e.cur.cls === Y && !kt.get(e.next.cp) || (e.prev.cls === -1 || !kt.get(e.prev.cp)) && e.cur.cls === Y ? Z : X;
+}
+function Qn(e) {
+	return e.cur.cls === Rt || e.next.cls === Rt ? Tn : X;
+}
+var $n = /* @__PURE__ */ new Set([
+	-1,
+	Lt,
+	Ht,
+	rn,
+	on,
+	J,
+	hn,
+	Rt,
+	Kt
+]);
+function er(e) {
+	return $n.has(e.prev.cls) && (e.cur.cls === Xt || e.cur.cls === Yt) && (e.next.cls === G || e.next.cls === K) ? Z : X;
+}
+function tr(e) {
+	if (e.cur.cls === It) return Z;
+	switch (e.next.cls) {
+		case Ft:
+		case Yt:
+		case Xt:
+		case sn: return Z;
+	}
+	return X;
+}
+function nr(e) {
+	return e.prev.cls === K && (e.cur.cls === Xt || e.cur.cls === Yt) && e.next.cls !== K ? Z : X;
+}
+function rr(e) {
+	return e.cur.cls === dn && e.next.cls === K ? Z : X;
+}
+function ar(e) {
+	return e.next.cls === Qt ? Z : X;
+}
+function or(e) {
+	switch (e.cur.cls) {
+		case G:
+		case K:
+			if (e.next.cls === q) return Z;
+			break;
+		case q: if (e.next.cls === G || e.next.cls === K) return Z;
+	}
+	return X;
+}
+function sr(e) {
+	return e.cur.cls === ln && yn.has(e.next.cls) || e.next.cls === cn && yn.has(e.cur.cls) ? Z : X;
+}
+function cr(e) {
+	return (e.cur.cls === ln || e.cur.cls === cn) && (e.next.cls === G || e.next.cls === K) || (e.cur.cls === G || e.cur.cls === K) && (e.next.cls === ln || e.next.cls === cn) ? Z : X;
+}
+var lr = /* @__PURE__ */ new Set([cn, ln]), ur = /* @__PURE__ */ new Set([zt, Vt]);
+function dr(e) {
+	let t = null;
+	if (lr.has(e.next.cls) ? t = ur.has(e.cur.cls) ? e.prev.len : e.cur.len : e.next.cls === q && (t = e.cur.len), t !== null) SyIsLoop: for (let { cls: n } of e.codePoints(t, !1)) switch (n) {
+		case dn:
+		case $t: continue;
+		case q: return Z;
+		default: break SyIsLoop;
+	}
+	if (e.cur.cls === cn || e.cur.cls === ln) {
+		if (e.next.cls === an) {
+			let t = e.afterNext();
+			if (t && (t.cls === q || t.cls === $t && e.afterNext(2)?.cls === q)) return Z;
+		} else if (e.next.cls === q) return Z;
+	}
+	return e.cur.cls === Xt && e.next.cls === q || e.cur.cls === $t && e.next.cls === q ? Z : X;
+}
+function fr(e) {
+	switch (e.cur.cls) {
+		case en:
+			if (bn.has(e.next.cls)) return Z;
+			break;
+		case nn:
+		case qt:
+			if (Sn.has(e.next.cls)) return Z;
+			break;
+		case tn:
+		case Jt: if (e.next.cls === tn) return Z;
+	}
+	return X;
+}
+function pr(e) {
+	switch (e.cur.cls) {
+		case en:
+		case nn:
+		case tn:
+		case qt:
+		case Jt:
+			if (e.next.cls === cn) return Z;
+			break;
+		case ln: if (xn.has(e.next.cls)) return Z;
+	}
+	return X;
+}
+function mr(e) {
+	return (e.cur.cls === G || e.cur.cls === K) && (e.next.cls === G || e.next.cls === K) ? Z : X;
+}
+function hr(e) {
+	let { prev: t, cur: n, next: r } = e;
+	function i(e) {
+		return e.cls === jt || e.char === "â—Œ" || e.cls === Nt;
+	}
+	return n.cls === Mt && i(r) || i(n) && (r.cls === fn || r.cls === pn) || i(t) && n.cls === pn && (r.cls === jt || r.char === "â—Œ") || i(n) && i(r) && e.afterNext()?.cls === fn ? Z : X;
+}
+function gr(e) {
+	return e.cur.cls === $t && (e.next.cls === G || e.next.cls === K) ? Z : X;
+}
+function _r(e) {
+	switch (e.cur.cls) {
+		case G:
+		case K:
+		case q:
+			if (e.next.cls === an && !kt.get(e.next.cp)) return Z;
+			break;
+		case Vt: if (!kt.get(e.cur.cp) && _n.has(e.next.cls)) return Z;
+	}
+	return X;
+}
+function vr(e) {
+	if (e.cur.cls === un) {
+		if (e.next.cls === un && ++e.RI % 2 != 0) return Z;
+	} else e.RI = 0;
+	return X;
+}
+function yr(e) {
+	return e.cur.cls === Ut && e.next.cls === Wt || e.next.cls === Wt && /^\p{ExtPict}$/u.test(e.cur.char) && /^\p{gc=Cn}$/u.test(e.cur.char) ? Z : X;
+}
+function br() {
+	return Tn;
+}
+var xr = [
+	Dn,
+	On,
+	kn,
+	An,
+	jn,
+	Mn,
+	Nn,
+	Pn,
+	Fn,
+	In,
+	Ln,
+	Rn,
+	zn,
+	Bn,
+	Vn,
+	Hn,
+	Un,
+	Wn,
+	Gn,
+	Kn,
+	qn,
+	Jn,
+	Yn,
+	Xn,
+	Zn,
+	Qn,
+	er,
+	nr,
+	tr,
+	rr,
+	ar,
+	or,
+	sr,
+	cr,
+	dr,
+	fr,
+	pr,
+	mr,
+	hr,
+	gr,
+	_r,
+	vr,
+	yr,
+	br
+], Sr = class {
+	#e;
+	constructor(e = {}) {
+		if (this.#e = {
+			string: !1,
+			example7: !1,
+			verbose: !1,
+			...e
+		}, this.rules = [...xr], this.#e.example7) throw Error("'example7' flag deprecated");
+		this.#e.verbose && this.rules.unshift((e) => (console.log(e.cur.len, e), X));
+	}
+	removeRule(...e) {
+		let t = [];
+		return this.rules = this.rules.filter((n) => !e.includes(n.name) || (t.push(n), !1)), t;
+	}
+	addRuleAfter(e, ...t) {
+		let n = this.rules.findIndex((t) => t.name === e);
+		if (n === -1) throw Error(`Rule not found: "${e}"`);
+		return this.rules.splice(n + 1, 0, ...t), n + 1;
+	}
+	addRuleBefore(e, ...t) {
+		let n = this.rules.findIndex((t) => t.name === e);
+		if (n === -1) throw Error(`Rule not found: "${e}"`);
+		return this.rules.splice(n, 0, ...t), n;
+	}
+	replaceRule(e, ...t) {
+		let n = this.rules.findIndex((t) => t.name === e);
+		if (n === -1) throw Error(`Rule not found: "${e}"`);
+		return this.rules.splice(n, 1, ...t);
+	}
+	#t(e) {
+		for (let t of this.rules) {
+			let n = t.call(this, e);
+			switch (n) {
+				case X: break;
+				case Z: return this.#e.verbose && console.log(`  ${t.name}: NO_BREAK`), null;
+				case Tn: return this.#e.verbose && console.log(`  ${t.name}: MAY_BREAK`), new Ot(e.cur.len);
+				case En: return this.#e.verbose && console.log(`  ${t.name}: MUST_BREAK`), new Ot(e.cur.len, !0);
+				default: throw Error(`Invalid state: "${n}"`);
+			}
+		}
+		return null;
+	}
+	*#n(e) {
+		let t = this.#t(e);
+		t && (this.#e.string && (t.string = e.str.slice(e.prevChunk, e.cur.len)), e.props &&= (t.props = e.props, void 0), yield t, e.prevChunk = e.cur.len);
+	}
+	*breaks(e) {
+		let t = new Dt(e);
+		for (let e of t.codePoints(0)) t.push(e), yield* this.#n(t);
+		t.pushEnd(), yield* this.#n(t);
+	}
+};
+//#endregion
+//#region src/text-layout.ts
+function Cr(e, t) {
+	let n = new Intl.Segmenter(t, { granularity: "grapheme" }), r = /* @__PURE__ */ new Set([0]);
+	for (let t of n.segment(e)) r.add(t.index + t.segment.length);
+	return r;
+}
+var wr = class {
+	#e = new Sr();
+	#t;
+	constructor(e = "ja") {
+		this.#t = e;
+	}
+	getBreakOpportunities(e) {
+		let t = Cr(e, this.#t), n = /* @__PURE__ */ new Map();
+		for (let r of this.#e.breaks(e)) t.has(r.position) && n.set(r.position, (n.get(r.position) ?? !1) || r.required);
+		return Object.freeze([...n].sort(([e], [t]) => e - t).map(([e, t]) => Object.freeze({
+			position: e,
+			required: t
+		})));
+	}
+}, Tr = /* @__PURE__ */ new Map(), Er = /\r\n|[\n\r\v\f\u0085\u2028\u2029]/gu;
+function Dr(e) {
+	let t = Tr.get(e);
+	if (t) return t;
+	let n = new wr(e);
+	return Tr.set(e, n), n;
+}
+function Or(e, t) {
+	if (!Number.isFinite(e) || e < 0) throw TypeError(`${t} must return a non-negative finite number.`);
+	return e;
+}
+function kr(e, t, n) {
+	let r = /* @__PURE__ */ new Map();
+	for (let i of t.getBreakOpportunities(e)) {
+		let { position: t, required: a } = i;
+		!Number.isInteger(t) || t <= 0 || t > e.length || !n.has(t) || r.set(t, (r.get(t) ?? !1) || a);
+	}
+	return r.set(e.length, !0), [...r].sort(([e], [t]) => e - t).map(([e, t]) => ({
+		position: e,
+		required: t
+	}));
+}
+function Ar(e, t, n, r, i) {
+	if (e.length === 0) return [{
+		text: "",
+		start: t,
+		end: t,
+		width: 0
+	}];
+	let a = Cr(e, i), o = [...a].sort((e, t) => e - t), s = kr(e, r, a), c = [], l = 0;
+	for (; l < e.length;) {
+		let r = s.find((e) => e.position > l && e.required)?.position ?? e.length, i, a = 0;
+		for (let t of s) {
+			if (t.position <= l || t.position > r) continue;
+			let o = e.slice(l, t.position), s = Or(n.measureText(o), "measureText");
+			s <= n.maxWidth && (i = t.position, a = s);
+		}
+		if (i === void 0) {
+			let t = o.filter((e) => e > l && e <= r);
+			for (let r of t) {
+				let t = e.slice(l, r), o = Or(n.measureText(t), "measureText");
+				o <= n.maxWidth && (i = r, a = o);
+			}
+			i === void 0 && (i = t[0] ?? r, a = Or(n.measureText(e.slice(l, i)), "measureText"));
+		}
+		c.push({
+			text: e.slice(l, i),
+			start: t + l,
+			end: t + i,
+			width: a
+		}), l = i;
+	}
+	return c;
+}
+function jr(e) {
+	if (typeof e.text != "string") throw TypeError("text must be a string.");
+	if (!Number.isFinite(e.maxWidth) || e.maxWidth <= 0) throw TypeError("maxWidth must be a positive finite number.");
+	if (typeof e.measureText != "function") throw TypeError("measureText must be a function.");
+	let t = e.locale ?? "ja", n = e.lineBreakProvider ?? Dr(t), r = [], i = 0;
+	for (let a of e.text.matchAll(Er)) {
+		let o = a.index;
+		r.push(...Ar(e.text.slice(i, o), i, e, n, t)), i = o + a[0].length;
+	}
+	return r.push(...Ar(e.text.slice(i), i, e, n, t)), Object.freeze({
+		lines: Object.freeze(r.map((e) => Object.freeze(e))),
+		maxLineWidth: Math.max(0, ...r.map((e) => e.width))
+	});
+}
+//#endregion
+//#region src/inline-appearance.ts
+function Mr(e) {
+	if (e === void 0) return;
+	if (typeof e != "object" || !e || Array.isArray(e)) throw TypeError("Invalid inline appearance");
+	let t = e;
+	if (Object.keys(t).some((e) => e !== "color" && e !== "fontWeight") || t.color !== void 0 && (typeof t.color != "string" || !/^#[0-9a-f]{6}$/iu.test(t.color)) || t.fontWeight !== void 0 && t.fontWeight !== "normal" && t.fontWeight !== "bold") throw TypeError("Invalid inline appearance");
+	return Object.freeze({
+		...typeof t.color == "string" ? { color: t.color } : {},
+		...t.fontWeight === "normal" || t.fontWeight === "bold" ? { fontWeight: t.fontWeight } : {}
+	});
+}
+//#endregion
+//#region src/content-run.ts
+function Nr(e) {
+	return typeof e == "object" && !!e && !Array.isArray(e);
+}
+function Pr(e, t) {
+	let n = /* @__PURE__ */ new Set(["type", ...t]), r = Object.keys(e).filter((e) => !n.has(e));
+	if (r.length > 0) throw TypeError(`Bubble content run has unknown properties: ${r.join(", ")}.`);
+	for (let n of t) if (typeof e[n] != "string") throw TypeError(`Bubble content run ${n} must be a string.`);
+}
+function Fr(e) {
+	if (!Nr(e)) throw TypeError("Bubble content run must be an object.");
+	if (e.type === "text") {
+		let { appearance: t, ...n } = e;
+		Pr(n, ["text"]);
+		let r = Mr(t);
+		return Object.freeze({
+			text: e.text,
+			type: "text",
+			...r === void 0 ? {} : { appearance: r }
+		});
+	}
+	if (e.type === "ruby") {
+		Pr(e, ["base", "reading"]);
+		let t = e.base, n = e.reading;
+		if (t.length === 0) throw TypeError("Bubble ruby run base must not be empty.");
+		if (n.length === 0) throw TypeError("Bubble ruby run reading must not be empty.");
+		return Object.freeze({
+			base: t,
+			reading: n,
+			type: "ruby"
+		});
+	}
+	throw TypeError("Bubble content run type must be text or ruby.");
+}
+function Ir(e) {
+	if (typeof e == "string") return Object.freeze([Object.freeze({
+		text: e,
+		type: "text"
+	})]);
+	if (!Array.isArray(e)) throw TypeError("Bubble text must be a string or content run array.");
+	let t = e.map((e) => Fr(e)).filter((e) => e.type !== "text" || e.text.length > 0);
+	return t.length === 0 ? Object.freeze([Object.freeze({
+		text: "",
+		type: "text"
+	})]) : Object.freeze(t);
+}
+function Lr(e) {
+	return e.every((e) => e.type === "text" && e.appearance === void 0);
+}
+function Rr(e) {
+	return e.map((e) => e.type === "ruby" ? e.base : e.text).join("");
+}
+function zr(e) {
+	return e.map((e) => e.type === "ruby" ? e.reading : "").join("");
+}
+function Br(e) {
+	let t = [];
+	for (let n of e) {
+		let e = t[t.length - 1];
+		if (n.type === "text" && e?.type === "text" && n.appearance?.color === e.appearance?.color && n.appearance?.fontWeight === e.appearance?.fontWeight) {
+			t[t.length - 1] = Object.freeze({
+				...e,
+				text: `${e.text}${n.text}`,
+				type: "text"
+			});
+			continue;
+		}
+		t.push(n);
+	}
+	return Object.freeze(t);
+}
+//#endregion
+//#region src/reveal.ts
+var Vr = Object.freeze([
+	"CHARACTER",
+	"WORD",
+	"LINE",
+	"BLOCK"
+]);
+function Hr(e) {
+	let t = globalThis.Intl?.Segmenter;
+	return typeof t == "function" ? [...new t(void 0, { granularity: "grapheme" }).segment(e)].map(({ segment: e }) => e) : Array.from(e);
+}
+function Ur(e) {
+	if (typeof e != "string" || !Vr.includes(e)) throw TypeError("Bubble reveal unit must be CHARACTER, WORD, LINE, or BLOCK.");
+	return e;
+}
+function Wr(e) {
+	if (typeof e != "object" || !e || Array.isArray(e)) throw TypeError("Bubble reveal must be an object.");
+	let t = e, n = /* @__PURE__ */ new Set([
+		"unit",
+		"delimiters",
+		"showDelimiters",
+		"layout",
+		"intervalSeconds",
+		"sound"
+	]);
+	if (Object.keys(t).filter((e) => !n.has(e)).length > 0 || t.unit === void 0) throw TypeError("Bubble reveal has unknown or missing properties.");
+	let r = Ur(t.unit), i = t.delimiters ?? " 	\r\n";
+	if (typeof i != "string" || i.length === 0) throw TypeError("Bubble WORD delimiters must be a non-empty string.");
+	let a = t.showDelimiters ?? !1;
+	if (typeof a != "boolean") throw TypeError("Bubble reveal showDelimiters must be boolean.");
+	let o = t.layout ?? "DYNAMIC";
+	if (o !== "DYNAMIC" && o !== "RESERVED") throw TypeError("Bubble reveal layout must be DYNAMIC or RESERVED.");
+	let s = t.intervalSeconds ?? 0;
+	if (typeof s != "number" || !Number.isFinite(s) || s < 0) throw TypeError("Bubble reveal intervalSeconds must be zero or greater.");
+	let c = t.sound;
+	if (c !== void 0 && (typeof c != "string" || c.length === 0)) throw TypeError("Bubble reveal sound must be a non-empty asset name.");
+	return Object.freeze({
+		unit: r,
+		delimiters: i,
+		showDelimiters: a,
+		layout: o,
+		intervalSeconds: s,
+		...c === void 0 ? {} : { sound: c }
+	});
+}
+function Gr(e, t, n) {
+	let r = new Set(Array.from(t)), i = [], a = "";
+	for (let t of Hr(e)) a += t, r.has(t) && ((n || a.slice(0, -t.length).length > 0) && i.push(n ? a : a.slice(0, -t.length)), a = "");
+	return a.length > 0 && i.push(a), i.filter((e) => e.length > 0);
+}
+function Kr(e, t) {
+	if (e.length === 0) return Object.freeze([""]);
+	if (t.unit === "CHARACTER") return Object.freeze(Hr(e));
+	if (t.unit === "WORD") {
+		let n = Gr(e, t.delimiters, t.showDelimiters);
+		if (t.showDelimiters) return Object.freeze(n);
+		let r = [], i = 0;
+		for (let a of n) {
+			let n = e.indexOf(a, i);
+			if (n < 0) r.push(a);
+			else for (r.push(a), i = n + a.length; i < e.length && t.delimiters.includes(e[i] ?? "");) i += 1;
+		}
+		return Object.freeze(r);
+	}
+	let n = t.unit === "LINE" ? /(?<=\n)/u : /\n{2,}/u, r = e.split(n).filter((e) => e.length > 0);
+	if (t.unit === "BLOCK") {
+		let t = [...e.matchAll(/\n{2,}/gu)].map(([e]) => e), n = r.map((e, n) => n < t.length ? `${e}${t[n] ?? ""}` : e);
+		return Object.freeze(n.length > 0 ? n : [e]);
+	}
+	let i = r;
+	return Object.freeze(i.length > 0 ? i : [e]);
+}
+function qr(e, t) {
+	return e.slice(0, Math.max(0, Math.min(t, e.length))).join("");
+}
+function Jr(e) {
+	return Object.freeze(Br(Object.freeze([...e])));
+}
+function Yr(e, t) {
+	return Object.freeze({
+		text: e,
+		type: "text",
+		...t?.type === "text" && t.appearance !== void 0 ? { appearance: t.appearance } : {}
+	});
+}
+function Xr(e, t) {
+	let n = [], r = [], i = () => {
+		r.length !== 0 && (n.push(Jr(r)), r = []);
+	};
+	for (let n of e) {
+		if (n.type === "ruby") {
+			r.push(n);
+			continue;
+		}
+		if (t === "LINE") {
+			for (let e of n.text.split(/(?<=\n)/u)) e.length !== 0 && (r.push(Yr(e, n)), e.endsWith("\n") && i());
+			continue;
+		}
+		let e = n.text.split(/(\n{2,})/u);
+		for (let [t, a] of e.entries()) a.length !== 0 && (r.push(Yr(a, n)), t % 2 == 1 && i());
+	}
+	return i(), Object.freeze(n.length > 0 ? n : [Jr(e)]);
+}
+function Zr(e, t) {
+	if (Lr(e)) return Object.freeze(Kr(Rr(e), t).map((e) => Object.freeze([Yr(e)])));
+	if (t.unit === "LINE" || t.unit === "BLOCK") return Xr(e, t.unit);
+	let n = [];
+	for (let r of e) {
+		if (r.type === "ruby") {
+			n.push(Object.freeze([r]));
+			continue;
+		}
+		let e = t.unit === "CHARACTER" ? Hr(r.text) : Gr(r.text, t.delimiters, t.showDelimiters);
+		for (let t of e) n.push(Object.freeze([Yr(t, r)]));
+	}
+	return Object.freeze(n.length > 0 ? n : [Object.freeze([Yr("")])]);
+}
+function Qr(e, t) {
+	let n = e.slice(0, Math.max(0, Math.min(t, e.length)));
+	return Br(Object.freeze(n.flat()));
+}
+//#endregion
+//#region src/portrait-layout.ts
+var $r = Object.freeze([
+	"left",
+	"right",
+	"top-left",
+	"top-right",
+	"bottom-left",
+	"bottom-right"
+]), ei = "left", ti = Object.freeze({
+	x: 0,
+	y: 0,
+	zoomPercent: 100
+}), ni = 0;
+function ri(e) {
+	if (typeof e != "string") throw TypeError("Bubble portrait placement must be a string.");
+	let t = e.trim().toLowerCase().replaceAll("_", "-");
+	if (!$r.includes(t)) throw TypeError(`Unsupported Bubble portrait placement: ${e}`);
+	return t;
+}
+function ii(e) {
+	if (!Array.isArray(e) || e.length !== 2 && e.length !== 3) throw TypeError("Bubble portrait offset must be [x, y] or [x, y, zoom].");
+	let [t, n, r = 100] = e;
+	if (![
+		t,
+		n,
+		r
+	].every(Number.isFinite) || r <= 0) throw TypeError("Bubble portrait offset values must be finite and zoom positive.");
+	return Object.freeze({
+		x: t,
+		y: n,
+		zoomPercent: r
+	});
+}
+function ai(e) {
+	if (typeof e != "number" || !Number.isFinite(e) || e < 0) throw TypeError("Bubble portrait corner radius must be zero or greater.");
+	return e;
+}
+//#endregion
+//#region src/scratch-default.ts
+var oi = 330, si = 170, ci = 50, li = 4, ui = 10, di = 16, fi = 12, pi = 14, mi = 16, hi = Object.freeze([
+	"placement",
+	"maxWidth",
+	"textLocale",
+	"distance",
+	"tailLength",
+	"offset",
+	"visualStyle",
+	"fillColor",
+	"borderColor",
+	"portrait",
+	"continueIndicator",
+	"reveal",
+	"audio",
+	"showAnimation",
+	"hideAnimation"
+]);
+function gi(e) {
+	return typeof e == "object" && !!e && !Array.isArray(e);
+}
+function _i(e) {
+	return !gi(e) || typeof e.textStyle != "string" || e.textStyle.trim() !== "default" ? "custom" : hi.every((t) => e[t] === void 0) ? "scratch-default" : "custom";
+}
+function vi(e) {
+	return _i(e) === "scratch-default";
+}
+function yi(e) {
+	let t = e;
+	return typeof e == "number" && Math.abs(e) >= .01 && e % 1 != 0 && (t = e.toFixed(2)), String(t).slice(0, 330);
+}
+function bi(e) {
+	let t = 0;
+	for (let n of e) if (!/\p{Mark}/u.test(n)) {
+		if (/\s/u.test(n)) {
+			t += .35;
+			continue;
+		}
+		t += (n.codePointAt(0) ?? 0) <= 127 ? .62 : 1;
+	}
+	return t * 14;
+}
+function xi(e, t = bi) {
+	let n = jr({
+		text: e.slice(0, 330),
+		maxWidth: 170,
+		measureText: (e) => {
+			let n;
+			try {
+				n = t(e);
+			} catch {
+				return bi(e);
+			}
+			return Number.isFinite(n) && n >= 0 ? n : bi(e);
+		}
+	}), r = Object.freeze(n.lines.map((e) => Object.freeze({
+		text: e.text,
+		width: e.width
+	})));
+	return Object.freeze({
+		lines: r,
+		maxLineWidth: Math.max(0, ...r.map((e) => e.width)),
+		text: r.map((e) => e.text).join("\n")
+	});
+}
+function Si(e) {
+	let t = Math.max(1, e.lines.length), n = Math.max(e.maxLineWidth, 50) + 20, r = 16 * t + 20;
+	return Object.freeze({
+		bodyHeight: r + 4,
+		bodyWidth: n + 4,
+		height: r + 4 + 12,
+		paddedHeight: r,
+		paddedWidth: n,
+		width: n + 4
+	});
+}
+function Ci(e) {
+	let t = {
+		...e.bounds,
+		left: e.bounds.left - (e.gap ?? 0),
+		right: e.bounds.right + (e.gap ?? 0)
+	}, n = -e.stageWidth / 2, r = e.stageWidth / 2, i = e.stageHeight / 2, a = e.pointsLeft;
+	!a && e.width + t.right > r && t.left - e.width > n ? a = !0 : a && t.left - e.width < n && e.width + t.right < r && (a = !1);
+	let o = a ? Math.min(r - e.width, Math.max(n, t.left - e.width)) : Math.max(n, Math.min(r - e.width, t.right)), s = Math.min(i, e.bounds.bottom + e.height);
+	return Object.freeze({
+		centerX: o + e.width / 2,
+		centerY: s - e.height / 2,
+		left: o,
+		pointsLeft: a,
+		top: s
+	});
+}
+function wi(e) {
+	return e.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;").replaceAll("'", "&apos;");
+}
+function Ti(e) {
+	let { paddedHeight: t, paddedWidth: n } = e, r = Math.min(16, n / 2, t / 2);
+	return [
+		`M ${r} ${t}`,
+		`Q 0 ${t} 0 ${t - r}`,
+		`L 0 ${r}`,
+		`Q 0 0 ${r} 0`,
+		`L ${n - r} 0`,
+		`Q ${n} 0 ${n} ${r}`,
+		`L ${n} ${t - r}`,
+		`Q ${n} ${t} ${n - r} ${t}`
+	].join(" ");
+}
+function Ei(e) {
+	let { paddedHeight: t, paddedWidth: n } = e;
+	return `<path d="${`${Ti(e)} C ${n - 16} ${t + 4} ${n - 12} ${t + 8} ${n - 12} ${t + 10} Q ${n - 12} ${t + 12} ${n - 14} ${t + 12} C ${n - 17} ${t + 12} ${n - 27} ${t + 8} ${n - 32} ${t} Z`}" fill="white" stroke="rgba(0, 0, 0, 0.15)" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill"/>`;
+}
+function Di(e) {
+	let { paddedHeight: t, paddedWidth: n } = e;
+	return `<path d="${`${Ti(e)} L ${n - 28} ${t} A 4 4 0 0 1 ${n - 36} ${t} Z`}" fill="white" stroke="rgba(0, 0, 0, 0.15)" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill"/><circle cx="${n - 25.25}" cy="${t + 7.25}" r="2.25" fill="white" stroke="rgba(0, 0, 0, 0.15)" stroke-width="4" paint-order="stroke fill"/><circle cx="${n - 17.5}" cy="${t + 9.5}" r="1.5" fill="white" stroke="rgba(0, 0, 0, 0.15)" stroke-width="4" paint-order="stroke fill"/>`;
+}
+function Oi(e) {
+	let t = Si(e.layout), n = e.kind === "say" && e.tailTarget !== void 0, r = n ? xe(le(t.width, t.bodyHeight, Math.min(16, t.paddedWidth / 2, t.paddedHeight / 2), 2), {
+		x: t.width / 2,
+		y: t.bodyHeight / 2
+	}, e.tailTarget, "white", "rgba(0, 0, 0, 0.15)", "paint-order=\"stroke fill\"", e.tailTarget).replace("stroke-width=\"3\"", "stroke-width=\"4\"") : e.kind === "say" ? Ei(t) : Di(t), i = n ? "translate(0 0)" : e.pointsLeft ? "translate(2 2)" : `translate(${t.width} 0) scale(-1 1) translate(2 2)`, a = e.layout.lines.map((e, t) => `<text x="12" y="${24.6 + 16 * t}" fill="#575E75" font-family="Helvetica, sans-serif" font-size="14" xml:space="preserve">${wi(e.text)}</text>`).join(""), o = wi(e.title ?? `${e.kind} bubble`);
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${t.width}" height="${t.height}" viewBox="0 0 ${t.width} ${t.height}" role="img" data-bubble-profile="scratch-default" data-bubble-kind="${e.kind}"><title>${o}</title><g transform="${i}">${r}</g>${a}</svg>`;
+}
+//#endregion
+//#region src/composition.ts
+var Q = class extends Error {
+	code;
+	constructor(e, t) {
+		super(t), this.name = "BubbleCompositionError", this.code = e;
+	}
+}, ki = /* @__PURE__ */ new Set(["say", "think"]), Ai = /* @__PURE__ */ new Set([
+	"idle",
+	"talking",
+	"awaiting-continue"
+]), ji = /* @__PURE__ */ new Set([
+	"fadeIn",
+	"fadeOut",
+	"floatIn",
+	"floatOut",
+	"zoomIn",
+	"zoomOut",
+	"riseUp",
+	"sink",
+	"shake",
+	"explode",
+	"animateBubbleShape"
+]), Mi = /* @__PURE__ */ new Set([
+	"linear",
+	"easeIn",
+	"easeOut",
+	"easeInOut"
+]);
+function $(e) {
+	return typeof e == "object" && !!e && !Array.isArray(e);
+}
+function Ni(e, t, n, r) {
+	let i = /* @__PURE__ */ new Set([...t, ...n]), a = t.filter((t) => !Object.prototype.hasOwnProperty.call(e, t)), o = Object.keys(e).filter((e) => !i.has(e));
+	if (a.length > 0 || o.length > 0) throw new Q("BUBBLE-COMPOSITION-001", `${r} has missing or unknown properties.`);
+}
+function Pi(e, t) {
+	if (typeof e != "string" || e.trim().length === 0) throw new Q("BUBBLE-COMPOSITION-001", `${t} must be a non-empty string.`);
+	return e.trim();
+}
+function Fi(e, t) {
+	if (typeof e != "string" || e.length === 0) throw new Q("BUBBLE-COMPOSITION-001", `${t} must be a non-empty string.`);
+	return e;
+}
+function Ii(e, t, n) {
+	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", `${t} must be an object.`);
+	if (Ni(e, ["frames", "frameIntervalSeconds"], [], t), !Array.isArray(e.frames) || e.frames.length < n) throw new Q("BUBBLE-COMPOSITION-001", `${t}.frames must contain at least ${n} image asset name${n === 1 ? "" : "s"}.`);
+	let r = Object.freeze(e.frames.map((e, n) => Fi(e, `${t}.frames[${n}]`))), i = e.frameIntervalSeconds;
+	if (typeof i != "number" || !Number.isFinite(i) || i <= 0) throw new Q("BUBBLE-COMPOSITION-001", `${t}.frameIntervalSeconds must be a positive finite number.`);
+	return Object.freeze({
+		frames: r,
+		frameIntervalSeconds: i
+	});
+}
+function Li(e) {
+	let t = "Bubble continue indicator";
+	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", `${t} must be an object.`);
+	Ni(e, ["frames"], [
+		"frameIntervalSeconds",
+		"periodSeconds",
+		"mode"
+	], t);
+	for (let n of ["periodSeconds", "frameIntervalSeconds"]) {
+		let r = e[n];
+		if (r !== void 0 && (typeof r != "number" || !Number.isFinite(r) || r <= 0)) throw new Q("BUBBLE-COMPOSITION-001", `${t}.${n} must be a positive finite number.`);
+	}
+	let n = e.mode ?? "crossfade";
+	if (n !== "crossfade" && n !== "blink") throw new Q("BUBBLE-COMPOSITION-001", `${t}.mode must be crossfade or blink.`);
+	let r = Array.isArray(e.frames) ? e.frames.length : 0, i = e.periodSeconds ?? (e.frameIntervalSeconds === void 0 ? 2 : Number(e.frameIntervalSeconds) * r), a = Ii({
+		frames: e.frames,
+		frameIntervalSeconds: Number(i) / r
+	}, t, 2);
+	return Object.freeze({
+		...a,
+		periodSeconds: Number(i),
+		mode: n
+	});
+}
+function Ri(e) {
+	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", "Bubble portrait must be an object.");
+	Ni(e, ["base"], [
+		"blink",
+		"lipSync",
+		"placement",
+		"offset",
+		"cornerRadius"
+	], "Bubble portrait");
+	let t = e.blink === void 0 ? void 0 : Ii(e.blink, "Bubble portrait blink", 1), n = e.lipSync === void 0 ? void 0 : Ii(e.lipSync, "Bubble portrait lip-sync", 1), r, i, a;
+	try {
+		r = ri(e.placement ?? "left"), i = e.offset === void 0 ? ti : ii(e.offset), a = ai(e.cornerRadius ?? 0);
+	} catch (e) {
+		throw new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble portrait layout is invalid.");
+	}
+	return Object.freeze({
+		base: Fi(e.base, "Bubble portrait base"),
+		...t === void 0 ? {} : { blink: t },
+		...n === void 0 ? {} : { lipSync: n },
+		placement: r,
+		offset: i,
+		cornerRadius: a
+	});
+}
+function zi(e, t) {
+	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", `${t} must be an object.`);
+	if (Ni(e, ["name"], [
+		"durationSeconds",
+		"ease",
+		"direction",
+		"count",
+		"relativeScale",
+		"speed",
+		"visualStyle"
+	], t), !ji.has(e.name)) throw new Q("BUBBLE-COMPOSITION-001", `${t}.name is not a supported Bubble motion.`);
+	let n = (n, r, i = !1) => {
+		let a = e[n];
+		if (a !== void 0) {
+			if (typeof a != "number" || !Number.isFinite(a) || a < r || i && !Number.isInteger(a)) throw new Q("BUBBLE-COMPOSITION-001", `${t}.${n} is invalid.`);
+			return a;
+		}
+	}, r = n("durationSeconds", 0), i = n("count", 1, !0), a = n("relativeScale", 0), o = n("speed", 0), s = e.direction;
+	if (s !== void 0 && typeof s != "number" && typeof s != "string") throw new Q("BUBBLE-COMPOSITION-001", `${t}.direction is invalid.`);
+	let c = e.ease ?? "easeInOut";
+	if (typeof c != "string" || !Mi.has(c)) throw new Q("BUBBLE-COMPOSITION-001", `${t}.ease is invalid.`);
+	let l = e.visualStyle;
+	if (l !== void 0 && (typeof l != "string" || !F.includes(l))) throw new Q("BUBBLE-COMPOSITION-001", `${t}.visualStyle is invalid.`);
+	return Object.freeze({
+		name: e.name,
+		...r === void 0 ? {} : { durationSeconds: r },
+		ease: c,
+		...s === void 0 ? {} : { direction: s },
+		...i === void 0 ? {} : { count: i },
+		...a === void 0 ? {} : { relativeScale: a },
+		...o === void 0 ? {} : { speed: o },
+		...l === void 0 ? {} : { visualStyle: l }
+	});
+}
+function Bi(e) {
+	if (e === void 0) return;
+	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", "Bubble audio must be an object.");
+	Ni(e, [], [
+		"voice",
+		"reveal",
+		"finish"
+	], "Bubble audio");
+	let t = {};
+	for (let n of [
+		"voice",
+		"reveal",
+		"finish"
+	]) {
+		let r = e[n];
+		r !== void 0 && (t[n] = Fi(r, `Bubble audio ${n}`));
+	}
+	return Object.freeze(t);
+}
+function Vi(e, t) {
+	if (typeof e != "string" || !/^(?:#[0-9a-f]{3,8}|[a-z]+|(?:rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/iu.test(e.trim()) || /^url$/iu.test(e.trim())) throw new Q("BUBBLE-COMPOSITION-001", `${t} must be a CSS colour such as #dbeeff or rgb(219, 238, 255).`);
+	return e.trim();
+}
+function Hi(e) {
+	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", "Bubble style must be an object.");
+	Ni(e, ["name", "textStyle"], [
+		"placement",
+		"maxWidth",
+		"textLocale",
+		"distance",
+		"tailLength",
+		"offset",
+		"visualStyle",
+		"fillColor",
+		"borderColor",
+		"portrait",
+		"continueIndicator",
+		"reveal",
+		"audio",
+		"showAnimation",
+		"hideAnimation"
+	], "Bubble style");
+	let t = e.portrait === void 0 ? void 0 : Ri(e.portrait), n = e.continueIndicator === void 0 ? void 0 : Li(e.continueIndicator), r;
+	if (e.reveal !== void 0) try {
+		r = Wr(e.reveal);
+	} catch (e) {
+		throw new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble reveal is invalid.");
+	}
+	let i = Bi(e.audio), a = e.showAnimation === void 0 ? void 0 : zi(e.showAnimation, "Bubble showAnimation"), o = e.hideAnimation === void 0 ? void 0 : zi(e.hideAnimation, "Bubble hideAnimation"), s;
+	try {
+		s = y(e.placement ?? "up-right");
+	} catch (e) {
+		throw new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble placement is invalid.");
+	}
+	let c, l, u;
+	try {
+		c = T(e.distance ?? 12), l = E(e.tailLength ?? 18), u = e.offset === void 0 ? C : D(e.offset);
+	} catch (e) {
+		throw new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble actor-relative transform is invalid.");
+	}
+	let d = e.visualStyle ?? "NORMAL";
+	if (typeof d != "string" || !F.includes(d)) throw new Q("BUBBLE-COMPOSITION-001", `Unsupported Bubble visual style: ${String(d)}`);
+	let f;
+	if (e.maxWidth !== void 0) {
+		if (typeof e.maxWidth != "number" || !Number.isFinite(e.maxWidth) || e.maxWidth <= 0) throw new Q("BUBBLE-COMPOSITION-001", "Bubble style maxWidth must be a positive finite number.");
+		f = e.maxWidth;
+	}
+	let p = e.textLocale === void 0 ? void 0 : Pi(e.textLocale, "Bubble style text locale"), m = e.fillColor === void 0 ? void 0 : Vi(e.fillColor, "Bubble style fillColor"), h = e.borderColor === void 0 ? void 0 : Vi(e.borderColor, "Bubble style borderColor"), g = _i(e);
+	return Object.freeze({
+		name: Pi(e.name, "Bubble style name"),
+		textStyle: Pi(e.textStyle, "Bubble text style name"),
+		layoutProfile: g,
+		...f === void 0 ? {} : { maxWidth: f },
+		...p === void 0 ? {} : { textLocale: p },
+		placement: s,
+		distance: c,
+		tailLength: l,
+		offset: u,
+		visualStyle: d,
+		...m === void 0 ? {} : { fillColor: m },
+		...h === void 0 ? {} : { borderColor: h },
+		...t === void 0 ? {} : { portrait: t },
+		...n === void 0 ? {} : { continueIndicator: n },
+		...r === void 0 ? {} : { reveal: r },
+		...i === void 0 ? {} : { audio: i },
+		...a === void 0 ? {} : { showAnimation: a },
+		...o === void 0 ? {} : { hideAnimation: o }
+	});
+}
+function Ui(e) {
+	if (e !== void 0) {
+		if (!$(e) || typeof e.applyToTarget != "function" || typeof e.getMimeType != "function" || typeof e.isRegistered != "function") throw TypeError("Bubble image capability must provide applyToTarget, getMimeType, and isRegistered.");
+		return e;
+	}
+}
+function Wi(e) {
+	if (e !== void 0) {
+		if (!$(e) || typeof e.playSound != "function") throw TypeError("Bubble audio capability must provide playSound.");
+		if (e.isRegistered !== void 0 && typeof e.isRegistered != "function") throw TypeError("Bubble audio capability isRegistered must be a function.");
+		if (e.getMimeType !== void 0 && typeof e.getMimeType != "function") throw TypeError("Bubble audio capability getMimeType must be a function.");
+		return e;
+	}
+}
+function Gi(e) {
+	if (e === void 0) throw new Q("BUBBLE-COMPOSITION-006", "Bubble image assets require an image capability. Provide options.imageResolver.");
+	return e;
+}
+function Ki(e) {
+	if (!$(e) || typeof e.setText != "function" || typeof e.releaseTarget != "function") throw TypeError("Bubble text capability must provide setText and releaseTarget.");
+	return e;
+}
+function qi() {
+	return Object.freeze({
+		setTimeout: (e, t) => globalThis.setTimeout(e, t),
+		clearTimeout: (e) => globalThis.clearTimeout(e)
+	});
+}
+function Ji(e) {
+	if (!$(e) || typeof e.setTimeout != "function" || typeof e.clearTimeout != "function") throw TypeError("Bubble scheduler must provide setTimeout and clearTimeout.");
+	return e;
+}
+function Yi(e, t) {
+	if (!$(e) || typeof e.id != "string" || e.id.length === 0 || typeof e.isStage != "boolean") throw new Q("BUBBLE-COMPOSITION-004", `${t} must provide id and isStage.`);
+	return e;
+}
+function Xi(e) {
+	if (typeof e != "object" || !e) throw new Q("BUBBLE-COMPOSITION-004", "Bubble text target must be a non-null object.");
+	return e;
+}
+function Zi(e, t) {
+	if (!$(e) || !$(e.targets) || typeof e.setLayerVisible != "function" || typeof e.updateStyle != "function" || typeof e.show != "function" || typeof e.hide != "function" || typeof e.dispose != "function") throw new Q("BUBBLE-COMPOSITION-004", "Bubble surface is invalid.");
+	let n = e.targets;
+	Xi(n.text);
+	let r = /* @__PURE__ */ new Set(), i = (e, t) => {
+		let i = n[e];
+		if (!t && i === void 0) return;
+		let a = Yi(i, `Bubble surface ${e}`);
+		if (r.has(a.id)) throw new Q("BUBBLE-COMPOSITION-004", "Bubble image layers must use distinct target IDs.");
+		r.add(a.id);
+	};
+	return i("portraitBase", t.portrait !== void 0), i("portraitBlink", t.portrait?.blink !== void 0), i("portraitLipSync", t.portrait?.lipSync !== void 0), i("continueIndicator", t.continueIndicator !== void 0), i("continueIndicatorNext", !1), e;
+}
+function Qi(e, t) {
+	if (e === void 0) throw new Q("BUBBLE-COMPOSITION-006", `Bubble image capability is required for: ${t}. Provide options.imageResolver.`);
+	if (!e.isRegistered(t)) throw new Q("BUBBLE-COMPOSITION-003", `Bubble image asset is not registered: ${t}`);
+	if (!e.getMimeType(t).startsWith("image/")) throw new Q("BUBBLE-COMPOSITION-003", `Bubble asset is not an image: ${t}`);
+}
+function $i(e, t) {
+	if (e === void 0) throw new Q("BUBBLE-COMPOSITION-006", `Bubble audio assets require an audio capability: ${t}. Provide options.audio.`);
+	if (e.isRegistered?.(t) === !1) throw new Q("BUBBLE-COMPOSITION-003", `Bubble audio asset is not registered: ${t}`);
+	let n = e.getMimeType?.(t);
+	if (n !== void 0 && !n.startsWith("audio/")) throw new Q("BUBBLE-COMPOSITION-003", `Bubble asset is not audio: ${t}`);
+}
+function ea(e) {
+	return [...e.portrait === void 0 ? [] : [
+		e.portrait.base,
+		...e.portrait.blink?.frames ?? [],
+		...e.portrait.lipSync?.frames ?? []
+	], ...e.continueIndicator?.frames ?? []];
+}
+function ta(e) {
+	let t = e.setRichText;
+	if (typeof t != "function") throw new Q("BUBBLE-COMPOSITION-007", "Bubble ruby content requires the text capability setRichText method.");
+	return t;
+}
+function na(e, t, n, r) {
+	return !Lr(e) && typeof r.splitRichText == "function" ? r.splitRichText({
+		reveal: t,
+		runs: e,
+		styleName: n
+	}) : Zr(e, t);
+}
+function ra(e, t, n) {
+	if (t.layoutProfile === "scratch-default") return xi(e, (e) => typeof n.measureText == "function" ? n.measureText({
+		styleName: t.textStyle,
+		text: e
+	}) : NaN).text;
+	if (t.maxWidth === void 0) return e;
+	if (typeof n.measureText != "function") throw new Q("BUBBLE-COMPOSITION-007", "Bubble style maxWidth requires the text capability measureText method.");
+	return jr({
+		text: e,
+		maxWidth: t.maxWidth,
+		...t.textLocale === void 0 ? {} : { locale: t.textLocale },
+		measureText: (e) => n.measureText?.({
+			styleName: t.textStyle,
+			text: e
+		}) ?? 0
+	}).lines.map(({ text: e }) => e).join("\n");
+}
+function ia(e, t) {
+	if (e.length === 1) throw e[0];
+	if (e.length > 1) throw AggregateError(e, t);
+}
+function aa(e) {
+	let t = !1, n = 0, r = 0, i, a = Promise.resolve(), o = 0, s = !0, c = e.animation.frameIntervalSeconds * 1e3, l = async (t) => {
+		let n = e.animation.frames[t];
+		n !== void 0 && await e.imageResolver.applyToTarget(n, e.target);
+	}, u = (t, n) => {
+		e.onError?.(t, Object.freeze({
+			actorKey: e.actorKey,
+			layer: e.layer,
+			assetName: n
+		}));
+	}, d = (o) => {
+		i = e.scheduler.setTimeout(() => {
+			if (i = void 0, !t || n !== o) return;
+			r = (r + 1) % e.animation.frames.length;
+			let s = e.animation.frames[r];
+			a = a.then(() => l(r)).catch((e) => {
+				t = !1, n += 1, u(e, s ?? "");
+			}).then(() => {
+				t && n === o && d(o);
+			});
+		}, c);
+	}, f = (l) => {
+		let d = Math.min(16, c - o);
+		i = e.scheduler.setTimeout(() => {
+			i = void 0, a = a.then(async () => {
+				if (!t || n !== l) return;
+				o += d;
+				let i = Math.min(1, o / c);
+				if (e.crossfade.setMix(s ? i : 1 - i), i === 1 && (r = (r + 1) % e.animation.frames.length, s = !s, o = 0, e.animation.frames.length > 2)) {
+					let t = e.animation.frames[(r + 1) % e.animation.frames.length];
+					await e.imageResolver.applyToTarget(t, s ? e.crossfade.target : e.target);
+				}
+				t && n === l && f(l);
+			}).catch((i) => {
+				t = !1, n += 1, u(i, e.animation.frames[r] ?? "");
+			});
+		}, d);
+	};
+	return Object.freeze({
+		async start(i = {}) {
+			if (t) return;
+			t = !0, n += 1;
+			let a = n;
+			r = 0, e.crossfade ? (o = 0, s = !0, e.crossfade.setMix(0), await l(0), await e.imageResolver.applyToTarget(e.animation.frames[1], e.crossfade.target)) : (i.primed ?? !1) || await l(r), !(!t || n !== a) && (e.crossfade ? f(a) : d(a));
+		},
+		async stop(o = {}) {
+			let s = t;
+			t = !1, n += 1, i !== void 0 && e.scheduler.clearTimeout(i), i = void 0, await a, (o.reset ?? !1) && (s || r !== 0) && (r = 0, await l(r));
+		}
+	});
+}
+function oa(e) {
+	if (!$(e)) throw new Q("BUBBLE-COMPOSITION-001", "Show bubble input must be an object.");
+	if (Ni(e, [
+		"actor",
+		"actorKey",
+		"kind",
+		"text",
+		"styleName"
+	], ["animationMode", "reveal"], "Show bubble input"), !ki.has(e.kind)) throw new Q("BUBBLE-COMPOSITION-001", "Bubble kind must be say or think.");
+	let t;
+	try {
+		t = Ir(e.text);
+	} catch (e) {
+		throw new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble text is invalid.");
+	}
+	let n = e.animationMode ?? "talking";
+	if (!Ai.has(n)) throw new Q("BUBBLE-COMPOSITION-001", "Bubble animation mode is invalid.");
+	let r;
+	if (e.reveal !== void 0) try {
+		r = Wr(e.reveal);
+	} catch (e) {
+		throw new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble reveal is invalid.");
+	}
+	return {
+		actor: e.actor,
+		actorKey: Pi(e.actorKey, "Bubble actor key"),
+		kind: e.kind,
+		content: t,
+		styleName: Pi(e.styleName, "Bubble style name"),
+		animationMode: n,
+		...r === void 0 ? {} : { reveal: r }
+	};
+}
+function sa(e) {
+	if (!$(e)) throw TypeError("Bubble composition options must be an object.");
+	let t = Ui(e.imageResolver), n = Wi(e.audio), r = Ki(e.textCapability);
+	if (typeof e.createSurface != "function") throw TypeError("Bubble composition createSurface must be a function.");
+	if (e.onAnimationError !== void 0 && typeof e.onAnimationError != "function") throw TypeError("Bubble composition onAnimationError must be a function.");
+	let i = Ji(e.scheduler ?? qi()), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), c = !1, l = () => {
+		if (c) throw new Q("BUBBLE-COMPOSITION-005", "Bubble composition has been disposed.");
+	}, u = async (e, t) => {
+		let n = (s.get(e) ?? Promise.resolve()).catch(() => void 0).then(t);
+		s.set(e, n);
+		try {
+			return await n;
+		} finally {
+			s.get(e) === n && s.delete(e);
+		}
+	}, d = async (s) => {
+		l();
+		let c = a.get(s.styleName);
+		if (!c) throw new Q("BUBBLE-COMPOSITION-002", `Bubble style is not defined: ${s.styleName}`);
+		let u = c;
+		s.reveal !== void 0 && (u = Object.freeze({
+			...c,
+			layoutProfile: "custom",
+			reveal: s.reveal
+		}));
+		let d = s.content, f = (e) => {
+			let n = new Set(ea(e)), r = n.size === 0 ? void 0 : Gi(t);
+			for (let e of n) Qi(r, e);
+			return r;
+		}, p = f(u);
+		for (let e of [
+			u.audio?.voice,
+			u.audio?.reveal,
+			u.audio?.finish,
+			u.reveal?.sound
+		]) e !== void 0 && $i(n, e);
+		let m = async (e, t = !1) => {
+			e !== void 0 && n !== void 0 && await n.playSound(e, { untilDone: t });
+		}, h = async (e, t, n) => {
+			let r = ea(e).length === 0 ? void 0 : Gi(t), i = [];
+			if (e.portrait) {
+				let t = Gi(r);
+				i.push(Promise.resolve(t.applyToTarget(e.portrait.base, n.targets.portraitBase)));
+				let a = e.portrait.blink?.frames[0];
+				a !== void 0 && i.push(Promise.resolve(t.applyToTarget(a, n.targets.portraitBlink)));
+				let o = e.portrait.lipSync?.frames[0];
+				o !== void 0 && i.push(Promise.resolve(t.applyToTarget(o, n.targets.portraitLipSync)));
+			}
+			n.setContinueIndicatorMix?.(0);
+			let a = e.continueIndicator?.frames[0];
+			if (a !== void 0) {
+				let e = Gi(r);
+				i.push(Promise.resolve(e.applyToTarget(a, n.targets.continueIndicator)));
+			}
+			await Promise.all(i);
+		}, g = (t, n, r) => {
+			x = t.portrait?.blink === void 0 ? void 0 : aa({
+				actorKey: s.actorKey,
+				layer: "portraitBlink",
+				animation: t.portrait.blink,
+				target: r.targets.portraitBlink,
+				imageResolver: Gi(n),
+				scheduler: i,
+				...e.onAnimationError === void 0 ? {} : { onError: e.onAnimationError }
+			}), S = t.portrait?.lipSync === void 0 ? void 0 : aa({
+				actorKey: s.actorKey,
+				layer: "portraitLipSync",
+				animation: t.portrait.lipSync,
+				target: r.targets.portraitLipSync,
+				imageResolver: Gi(n),
+				scheduler: i,
+				...e.onAnimationError === void 0 ? {} : { onError: e.onAnimationError }
+			}), C = t.continueIndicator === void 0 ? void 0 : aa({
+				actorKey: s.actorKey,
+				layer: "continueIndicator",
+				animation: t.continueIndicator,
+				...t.continueIndicator.mode === "crossfade" && r.targets.continueIndicatorNext && r.setContinueIndicatorMix ? { crossfade: {
+					target: r.targets.continueIndicatorNext,
+					setMix: (e) => r.setContinueIndicatorMix(e)
+				} } : {},
+				target: r.targets.continueIndicator,
+				imageResolver: Gi(n),
+				scheduler: i,
+				...e.onAnimationError === void 0 ? {} : { onError: e.onAnimationError }
+			});
+		}, _ = o.get(s.actorKey);
+		_ && await _.close();
+		let v, y = !1, b = !1, x, S, C, w = u.reveal, T = w ? na(s.content, w, u.textStyle, r) : Object.freeze([s.content]), E = w ? Math.min(1, T.length) : 1, D, ee = 0;
+		try {
+			v = Zi(await e.createSurface(Object.freeze({
+				actor: s.actor,
+				actorKey: s.actorKey,
+				kind: s.kind,
+				style: u
+			})), u);
+			let t = (e, t, n) => {
+				ta(r)({
+					runs: e,
+					styleName: t.textStyle,
+					target: n,
+					...t.maxWidth === void 0 ? {} : { maxWidth: t.maxWidth }
+				}), y = !0;
+			}, a = () => !Lr(d), c = (t, n) => {
+				let i = e.getMaxTextWidth?.(n);
+				if (i === void 0) return n;
+				if (!Number.isFinite(i) || i <= 0) throw new Q("BUBBLE-COMPOSITION-007", "Host text width must be positive and finite.");
+				return n.maxWidth === void 0 && a() && (r.measureRichText?.({
+					runs: t,
+					styleName: n.textStyle
+				}) ?? Infinity) <= i ? n : {
+					...n,
+					maxWidth: Math.min(n.maxWidth ?? Infinity, i)
+				};
+			}, l = (e, t) => {
+				if (!v) return;
+				let n = ra(e, t, r);
+				v.setTextLineCount?.(n.split("\n").length), r.setText({
+					styleName: t.textStyle,
+					target: v.targets.text,
+					text: n
+				}), y = !0;
+			}, _ = async (e, n = u) => {
+				if (n = c(e, n), a()) {
+					if (!v) return;
+					if (n.layoutProfile === "scratch-default" && v.renderScratchText) throw new Q("BUBBLE-COMPOSITION-007", "Bubble ruby content requires a rich text capability; the scratch-default surface renders plain text only.");
+					t(e, n, v.targets.text);
+					return;
+				}
+				let i = Rr(e);
+				if (n.layoutProfile === "scratch-default" && v?.renderScratchText) {
+					let e = xi(i, (e) => typeof r.measureText == "function" ? r.measureText({
+						styleName: n.textStyle,
+						text: e
+					}) : NaN);
+					await v.renderScratchText(e);
+					return;
+				}
+				l(i, n);
+			}, O = (e, n = u) => {
+				v && (n = c(e, n), a() ? t(e, n, v.targets.text) : l(Rr(e), n), v.captureTextLayout?.());
+			};
+			w?.layout === "RESERVED" && O(s.content), await _(w ? Qr(T, E) : s.content), await h(u, p, v), g(u, p, v);
+			let te = "idle", k = !1, A = Promise.resolve(), j = async () => {
+				if (!v) return;
+				let e = w ? Qr(T, E) : d;
+				await _(e), await v.show();
+			}, M = () => {
+				ee += 1, D !== void 0 && i.clearTimeout(D), D = void 0;
+			}, N = async () => !w || E >= T.length ? !1 : (E += 1, await j(), await m(w.sound ?? u.audio?.reveal), E >= T.length && M(), !0), ne = () => {
+				if (!w || w.intervalSeconds <= 0 || E >= T.length) return;
+				let e = ee;
+				D = i.setTimeout(() => {
+					D = void 0, !(k || e !== ee) && (A = A.then(() => N()).then(() => ne()));
+				}, w.intervalSeconds * 1e3);
+			}, re = async (e) => {
+				e !== te && (e === "talking" ? (await C?.stop(), await v?.setLayerVisible("continueIndicator", !1), await v?.setLayerVisible("portraitLipSync", S !== void 0), await S?.start({ primed: !0 })) : e === "awaiting-continue" ? (await S?.stop({ reset: !0 }), await v?.setLayerVisible("portraitLipSync", !1), await v?.setLayerVisible("continueIndicator", C !== void 0), await C?.start({ primed: !0 })) : (await Promise.all([S?.stop({ reset: !0 }), C?.stop()]), await Promise.all([v?.setLayerVisible("portraitLipSync", !1), v?.setLayerVisible("continueIndicator", !1)])), te = e);
+			};
+			await Promise.all([
+				v.setLayerVisible("portraitBase", u.portrait !== void 0),
+				v.setLayerVisible("portraitBlink", u.portrait?.blink !== void 0),
+				v.setLayerVisible("portraitLipSync", !1),
+				v.setLayerVisible("continueIndicator", !1)
+			]), await v.show(), b = !0, await m(u.audio?.voice), w !== void 0 && await m(w.sound ?? u.audio?.reveal), await x?.start({ primed: !0 }), await re(s.animationMode);
+			let P = Object.freeze({
+				actorKey: s.actorKey,
+				kind: s.kind,
+				get animationMode() {
+					return te;
+				},
+				setFigure(e) {
+					if (k || !v?.setFigure) return !1;
+					if (e && (!e.url.startsWith("blob:") || !e.alt.trim() || typeof e.onOpen != "function")) throw TypeError("Invalid bubble figure");
+					return v.setFigure(e), !0;
+				},
+				setText(e) {
+					if (k) return Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`));
+					let t;
+					try {
+						t = Ir(e);
+					} catch (e) {
+						return Promise.reject(new Q("BUBBLE-COMPOSITION-001", e instanceof Error ? e.message : "Bubble text is invalid."));
+					}
+					return A = A.then(async () => {
+						v && (M(), d = t, w ? (T = na(t, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && O(t), await j(), ne()) : await j());
+					}), A;
+				},
+				updateStyle(e) {
+					if (k) return Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`));
+					let t;
+					try {
+						t = Hi(e);
+					} catch (e) {
+						return Promise.reject(e);
+					}
+					return A = A.then(async () => {
+						if (!v) return;
+						Zi(v, t);
+						let e = f(t);
+						for (let e of [
+							t.audio?.voice,
+							t.audio?.reveal,
+							t.audio?.finish,
+							t.reveal?.sound
+						]) e !== void 0 && $i(n, e);
+						await Promise.all([
+							x?.stop(),
+							S?.stop(),
+							C?.stop()
+						]), await h(t, e, v), await v.updateStyle(t), u = t, w = t.reveal, T = w ? na(d, w, t.textStyle, r) : Object.freeze([d]), E = w ? Math.min(1, T.length) : 1, M(), w?.layout === "RESERVED" && O(d, t), await _(d, t), g(t, e, v), await Promise.all([
+							v.setLayerVisible("portraitBase", t.portrait !== void 0),
+							v.setLayerVisible("portraitBlink", t.portrait?.blink !== void 0),
+							v.setLayerVisible("portraitLipSync", !1),
+							v.setLayerVisible("continueIndicator", !1)
+						]);
+						let i = te;
+						te = "idle", await x?.start({ primed: !0 }), await re(i), await j(), ne(), await m(u.audio?.voice);
+					}), A;
+				},
+				setAnimationMode(e) {
+					return k ? Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`)) : Ai.has(e) ? (A = A.then(() => re(e)), A) : Promise.reject(new Q("BUBBLE-COMPOSITION-001", "Bubble animation mode is invalid."));
+				},
+				revealNext() {
+					if (k) return Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`));
+					let e = !1;
+					return A = A.then(async () => {
+						e = await N(), e && ne();
+					}), A.then(() => e);
+				},
+				revealAll() {
+					return k ? Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`)) : (A = A.then(async () => {
+						if (M(), w) for (; await N(););
+					}), A);
+				},
+				finish(e = {}) {
+					if (k) return Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`));
+					let t = e.timeoutSeconds ?? 0;
+					return !Number.isFinite(t) || t < 0 ? Promise.reject(new Q("BUBBLE-COMPOSITION-001", "Bubble finish timeoutSeconds must be zero or greater.")) : e.condition !== void 0 && typeof e.condition != "function" ? Promise.reject(new Q("BUBBLE-COMPOSITION-001", "Bubble finish condition must be a function.")) : (A = A.then(async () => {
+						if (M(), e.unit !== void 0 && (w = Wr({
+							...w ?? {},
+							unit: e.unit
+						}), T = na(d, w, u.textStyle, r), E = Math.min(1, T.length), w.layout === "RESERVED" && v && O(d)), w) for (; await N(););
+						let n = e.condition;
+						if (n === void 0 && t === 0) {
+							await m(u.audio?.finish);
+							return;
+						}
+						await new Promise((e, r) => {
+							let a = !1, o, s, c = () => {
+								a || (a = !0, o !== void 0 && i.clearTimeout(o), s !== void 0 && i.clearTimeout(s), m(u.audio?.finish).then(e, r));
+							};
+							if (t > 0 && (o = i.setTimeout(c, t * 1e3)), !n) return;
+							let l = () => {
+								let e;
+								try {
+									e = n();
+								} catch (e) {
+									a || (a = !0, o !== void 0 && i.clearTimeout(o), s !== void 0 && i.clearTimeout(s), r(e));
+									return;
+								}
+								Promise.resolve(e).then((e) => {
+									e ? c() : a || (s = i.setTimeout(l, 16));
+								}, (e) => {
+									a || (a = !0, o !== void 0 && i.clearTimeout(o), s !== void 0 && i.clearTimeout(s), r(e));
+								});
+							};
+							l();
+						});
+					}), A);
+				},
+				animate(e) {
+					if (k) return Promise.reject(new Q("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${s.actorKey}`));
+					let t;
+					try {
+						t = zi(e, "Bubble motion");
+					} catch (e) {
+						return Promise.reject(e);
+					}
+					return A = A.then(async () => {
+						if (t.name === "animateBubbleShape" && t.visualStyle) {
+							let e = Object.freeze({
+								...u,
+								layoutProfile: "custom"
+							}), n = Object.freeze({
+								...e,
+								visualStyle: t.visualStyle
+							});
+							u.layoutProfile === "scratch-default" && (await v?.updateStyle(e), await _(d, e), await v?.show()), await v?.animate?.(t), u = n, await v?.updateStyle(u);
+							return;
+						}
+						await v?.animate?.(t);
+					}), A;
+				},
+				async close() {
+					if (k) return;
+					k = !0;
+					let e = [];
+					M();
+					try {
+						await A;
+					} catch (t) {
+						e.push(t);
+					}
+					for (let t of [
+						() => u.hideAnimation === void 0 ? void 0 : v?.animate?.(u.hideAnimation),
+						() => x?.stop(),
+						() => S?.stop(),
+						() => C?.stop(),
+						async () => {
+							b && await v?.hide();
+						},
+						async () => {
+							y && v && r.releaseTarget(v.targets.text);
+						},
+						async () => v?.dispose()
+					]) try {
+						await t();
+					} catch (t) {
+						e.push(t);
+					}
+					o.get(s.actorKey) === P && o.delete(s.actorKey), ia(e, `Failed to close bubble: ${s.actorKey}`);
+				}
+			});
+			return o.set(s.actorKey, P), ne(), u.showAnimation !== void 0 && await P.animate(u.showAnimation), P;
+		} catch (e) {
+			o.delete(s.actorKey);
+			let t = [], n = await Promise.allSettled([
+				x?.stop(),
+				S?.stop(),
+				C?.stop()
+			]);
+			if (t.push(...n.flatMap((e) => e.status === "rejected" ? [e.reason] : [])), b && v) try {
+				await v.hide();
+			} catch (e) {
+				t.push(e);
+			}
+			if (y && v) try {
+				r.releaseTarget(v.targets.text);
+			} catch (e) {
+				t.push(e);
+			}
+			if (v) try {
+				await v.dispose();
+			} catch (e) {
+				t.push(e);
+			}
+			throw t.length > 0 ? AggregateError([e, ...t], `Failed to show and clean up bubble: ${s.actorKey}`, { cause: e }) : e;
+		}
+	};
+	return Object.freeze({
+		defineStyle(e) {
+			l();
+			let t = Hi(e);
+			a.set(t.name, t);
+		},
+		hasActiveBubble(e) {
+			return o.has(Pi(e, "Bubble actor key"));
+		},
+		async show(e) {
+			l();
+			let t = oa(e);
+			return u(t.actorKey, () => d(t));
+		},
+		releaseTarget(e) {
+			l();
+			let t = Pi(e, "Bubble actor key");
+			return u(t, async () => {
+				await o.get(t)?.close();
+			});
+		},
+		async releaseAll() {
+			l(), await Promise.allSettled([...s.values()]), ia((await Promise.allSettled([...o.values()].map((e) => e.close()))).flatMap((e) => e.status === "rejected" ? [e.reason] : []), "Failed to release all bubbles");
+		},
+		async dispose() {
+			if (c) return;
+			c = !0, await Promise.allSettled([...s.values()]);
+			let e = await Promise.allSettled([...o.values()].map((e) => e.close()));
+			a.clear(), ia(e.flatMap((e) => e.status === "rejected" ? [e.reason] : []), "Failed to dispose bubble composition");
+		}
+	});
+}
+//#endregion
+export { Q as BubbleCompositionError, wr as UnicodeLineBreakProvider, ee as actorRelativeBubbleCenter, d as bubbleBackgroundRegions, ke as bubbleBodyCenterOffset, Rr as bubbleContentPlainText, zr as bubbleContentReadingText, u as bubbleDirectionAliases, l as bubbleDirectionNames, _i as bubbleLayoutProfileForStyleInput, $r as bubblePortraitPlacements, Vr as bubbleRevealUnits, F as bubbleVisualStyles, sa as createBubbleComposition, x as defaultBubbleDistance, C as defaultBubbleOffset, f as defaultBubblePlacementInput, ni as defaultBubblePortraitCornerRadius, ti as defaultBubblePortraitOffset, ei as defaultBubblePortraitPlacement, S as defaultBubbleTailLength, yi as formatScratchBubbleArgument, Lr as isPlainBubbleContent, vi as isScratchDefaultBubbleStyleInput, xi as layoutScratchBubbleText, Br as mergeBubbleContent, Ir as normalizeBubbleContent, T as normalizeBubbleDistance, D as normalizeBubbleOffset, y as normalizeBubblePlacement, ai as normalizeBubblePortraitCornerRadius, ii as normalizeBubblePortraitOffset, ri as normalizeBubblePortraitPlacement, Wr as normalizeBubbleReveal, E as normalizeBubbleTailLength, Ci as positionScratchBubble, je as renderBubbleSvg, Oi as renderScratchBubbleSvg, Qr as revealedBubbleContent, qr as revealedBubbleText, di as scratchBubbleCornerRadius, pi as scratchBubbleFontSize, mi as scratchBubbleLineHeight, si as scratchBubbleMaximumLineWidth, Si as scratchBubbleMetrics, ci as scratchBubbleMinimumTextWidth, ui as scratchBubblePadding, li as scratchBubbleStrokeWidth, fi as scratchBubbleTailHeight, oi as scratchBubbleTextLimit, Zr as splitBubbleContent, Kr as splitBubbleText, jr as wrapText };
