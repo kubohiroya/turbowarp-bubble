@@ -1,3 +1,7 @@
+import {
+  normalizeInlineAppearance,
+  type BubbleInlineAppearance,
+} from "./inline-appearance.js";
 /**
  * Content runs carry rich text structure between a host DSL and a text
  * capability. A run is either plain text or a ruby annotation whose base and
@@ -7,6 +11,7 @@
  * so a rich adapter can forward runs without converting them.
  */
 export interface BubbleContentTextRun {
+  readonly appearance?: BubbleInlineAppearance;
   readonly text: string;
   readonly type: "text";
 }
@@ -52,8 +57,14 @@ function normalizeRun(value: unknown): BubbleContentRun {
     throw new TypeError("Bubble content run must be an object.");
   }
   if (value.type === "text") {
-    requireExactRunKeys(value, ["text"]);
-    return Object.freeze({ text: value.text as string, type: "text" as const });
+    const { appearance: rawAppearance, ...plain } = value;
+    requireExactRunKeys(plain, ["text"]);
+    const appearance = normalizeInlineAppearance(rawAppearance);
+    return Object.freeze({
+      text: value.text as string,
+      type: "text" as const,
+      ...(appearance === undefined ? {} : { appearance }),
+    });
   }
   if (value.type === "ruby") {
     requireExactRunKeys(value, ["base", "reading"]);
@@ -94,7 +105,9 @@ export function normalizeBubbleContent(value: unknown): BubbleContent {
 
 /** True when the content carries no ruby run and can use the string path. */
 export function isPlainBubbleContent(content: BubbleContent): boolean {
-  return content.every((run) => run.type === "text");
+  return content.every(
+    (run) => run.type === "text" && run.appearance === undefined,
+  );
 }
 
 /**
@@ -119,8 +132,14 @@ export function mergeBubbleContent(content: BubbleContent): BubbleContent {
   const runs: BubbleContentRun[] = [];
   for (const run of content) {
     const previous = runs[runs.length - 1];
-    if (run.type === "text" && previous?.type === "text") {
+    if (
+      run.type === "text" &&
+      previous?.type === "text" &&
+      run.appearance?.color === previous.appearance?.color &&
+      run.appearance?.fontWeight === previous.appearance?.fontWeight
+    ) {
       runs[runs.length - 1] = Object.freeze({
+        ...previous,
         text: `${previous.text}${run.text}`,
         type: "text" as const,
       });

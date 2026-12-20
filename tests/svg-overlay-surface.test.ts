@@ -1448,3 +1448,91 @@ it("crossfades both SVG indicator layers without moving the text", async () => {
     vi.useRealTimers();
   }
 });
+
+it("renders named-host appearance on ordinary bubble fragments through reveal and wrapping", async () => {
+  const harness = createHarness();
+  const composition = createTurboWarpBubbleComposition(harness.runtime, {
+    document: harness.window.document as unknown as Document,
+  });
+  composition.defineStyle({
+    name: "speech",
+    textStyle: "default",
+    visualStyle: "NORMAL",
+  });
+  const handle = await composition.show({
+    actor: actor("speaker", 140, -75),
+    actorKey: "speaker",
+    kind: "say",
+    styleName: "speech",
+    reveal: { unit: "CHARACTER", intervalSeconds: 0 },
+    text: [
+      {
+        type: "text",
+        text: "保存",
+        appearance: { color: "#1d4ed8", fontWeight: "bold" },
+      },
+      { type: "text", text: "と" },
+      { type: "ruby", base: "履歴", reading: "りれき" },
+    ],
+  });
+  const styled = () =>
+    [
+      ...harness.window.document.querySelectorAll(
+        'tspan[fill="#1d4ed8"][font-weight="bold"]',
+      ),
+    ]
+      .map((node) => node.textContent)
+      .join("");
+  expect(styled()).toBe("保");
+  await handle.revealAll();
+  expect(styled()).toBe("保存");
+  expect(rubyTspans(harness.window, "reading")).toHaveLength(1);
+  await handle.close();
+});
+
+it("places an interactive figure inside the ordinary speech body without consuming stage taps", async () => {
+  const harness = createHarness();
+  const composition = createTurboWarpBubbleComposition(harness.runtime, {
+    document: harness.window.document as unknown as Document,
+  });
+  composition.defineStyle({
+    name: "speech",
+    textStyle: "default",
+    visualStyle: "NORMAL",
+  });
+  const handle = await composition.show({
+    actor: actor("speaker", 100, -30),
+    actorKey: "speaker",
+    kind: "say",
+    styleName: "speech",
+    text: "図を見てね",
+  });
+  const doc = harness.window.document;
+  const body = doc.querySelector('[data-bubble-layer="body"]')!;
+  const before = Number(body.getAttribute("data-bubble-body-height"));
+  let opened = 0,
+    propagated = 0;
+  doc.addEventListener("click", () => propagated++);
+  expect(
+    handle.setFigure?.({
+      url: "blob:figure-test",
+      alt: "図版",
+      onOpen: () => opened++,
+    }),
+  ).toBe(true);
+  const figure = doc.querySelector('[data-bubble-layer="figure"]')!;
+  expect(figure.getAttribute("visibility")).toBe("visible");
+  expect(figure.querySelector("image")?.getAttribute("href")).toBe(
+    "blob:figure-test",
+  );
+  expect(Number(body.getAttribute("data-bubble-body-height"))).toBeGreaterThan(
+    before,
+  );
+  figure.dispatchEvent(
+    new harness.window.Event("click", { bubbles: true, cancelable: true }),
+  );
+  expect(opened).toBe(1);
+  expect(propagated).toBe(0);
+  await handle.close();
+  expect(doc.querySelector('[data-bubble-layer="figure"]')).toBeNull();
+});

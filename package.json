@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-bubble",
-  "version": "0.25.1",
+  "version": "0.26.0",
   "description": "Composable say and think bubbles with portrait layers and animated continue indicators for TurboWarp.",
   "author": {
     "name": "Hiroya Kubo",
@@ -135,7 +135,7 @@
   ],
   "dependencies": {
     "@cto.af/linebreak": "4.0.3",
-    "@kubohiroya/turbowarp-svg-text": "^0.17.3"
+    "@kubohiroya/turbowarp-svg-text": "^0.18.0"
   },
   "turbowarpExtension": {
     "resourceDeclaration": {

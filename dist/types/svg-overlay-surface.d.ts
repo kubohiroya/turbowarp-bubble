@@ -1,3 +1,4 @@
+import { type BubbleInlineAppearance } from "./inline-appearance.js";
 import { type BubbleImageCapability, type BubbleKind, type BubbleScheduler, type BubbleStyle, type BubbleSurface, type BubbleTextCapability } from "./composition.js";
 import type { BubbleContent } from "./content-run.js";
 export type BubbleRenderBackend = "scratch-render" | "svg-overlay";
@@ -29,6 +30,7 @@ export interface BubbleSvgOverlayTextLayout {
 }
 /** A run of plain text placed by a rich layout. */
 export interface BubbleSvgOverlayRichTextTextFragment {
+    readonly appearance?: BubbleInlineAppearance;
     /** Baseline relative to the center of the text layout. */
     readonly baseline: number;
     readonly text: string;
@@ -135,6 +137,7 @@ export interface BubbleSvgOverlaySurfaceManager {
     readonly renderer: BubbleSvgOverlayRenderer;
     acquire(group: SVGGElement): void;
     release(group: SVGGElement): void;
+    setInteractive(group: SVGGElement, interactive: boolean): void;
     updateNativeSize(): Readonly<{
         height: number;
         width: number;

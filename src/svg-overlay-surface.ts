@@ -1,3 +1,7 @@
+import {
+  normalizeInlineAppearance,
+  type BubbleInlineAppearance,
+} from "./inline-appearance.js";
 import { actorRelativeBubbleCenter } from "./actor-transform.js";
 import { speakerTailTarget } from "./speaker-tail.js";
 import {
@@ -15,6 +19,7 @@ import {
   type BubbleScheduler,
   type BubbleStyle,
   type BubbleSurface,
+  type BubbleFigureAttachment,
   type BubbleSurfaceTargets,
   type BubbleTextCapability,
   type BubbleVisualStyle,
@@ -83,6 +88,7 @@ export interface BubbleSvgOverlayTextLayout {
 
 /** A run of plain text placed by a rich layout. */
 export interface BubbleSvgOverlayRichTextTextFragment {
+  readonly appearance?: BubbleInlineAppearance;
   /** Baseline relative to the center of the text layout. */
   readonly baseline: number;
   readonly text: string;
@@ -261,6 +267,7 @@ export interface BubbleSvgOverlaySurfaceManager {
   readonly renderer: BubbleSvgOverlayRenderer;
   acquire(group: SVGGElement): void;
   release(group: SVGGElement): void;
+  setInteractive(group: SVGGElement, interactive: boolean): void;
   updateNativeSize(): Readonly<{ height: number; width: number }>;
 }
 
@@ -450,7 +457,9 @@ function normalizeRichTextFragment(
     if (typeof value.text !== "string") {
       throw new TypeError("SVG overlay rich text fragment text is invalid.");
     }
+    const appearance = normalizeInlineAppearance(value.appearance);
     return Object.freeze({
+      ...(appearance === undefined ? {} : { appearance }),
       baseline: requireFiniteCoordinate(
         value.baseline,
         "SVG overlay rich text fragment baseline",
@@ -585,6 +594,7 @@ function createTextTarget(
       baseline: number,
       fontSize?: number,
       rubyPart?: "base" | "reading",
+      appearance?: BubbleInlineAppearance,
     ): void => {
       const tspan = document.createElementNS(svgNamespace, "tspan");
       tspan.setAttribute("x", String(x));
@@ -593,13 +603,23 @@ function createTextTarget(
         tspan.setAttribute("font-size", String(fontSize));
       if (rubyPart !== undefined)
         tspan.setAttribute("data-bubble-ruby", rubyPart);
+      if (appearance?.color) tspan.setAttribute("fill", appearance.color);
+      if (appearance?.fontWeight)
+        tspan.setAttribute("font-weight", appearance.fontWeight);
       tspan.textContent = content;
       text.appendChild(tspan);
     };
     for (const line of layout.lines) {
       for (const fragment of line.fragments) {
         if (fragment.type === "text") {
-          appendTspan(fragment.text, fragment.x, fragment.baseline);
+          appendTspan(
+            fragment.text,
+            fragment.x,
+            fragment.baseline,
+            undefined,
+            undefined,
+            fragment.appearance,
+          );
           continue;
         }
         const { base, reading } = fragment;
@@ -998,6 +1018,9 @@ export function createSvgOverlaySurfaceManager(
   root.style.overflow = "hidden";
   root.style.pointerEvents = "none";
   const groups = new Set<SVGGElement>();
+  const interactiveGroups = new Set<SVGGElement>();
+  const updateAccessibility = () =>
+    root.setAttribute("aria-hidden", interactiveGroups.size ? "false" : "true");
   let attached = false;
 
   const updateNativeSize = (): Readonly<{ height: number; width: number }> => {
@@ -1026,7 +1049,14 @@ export function createSvgOverlaySurfaceManager(
       root.appendChild(group);
       groups.add(group);
     },
+    setInteractive(group: SVGGElement, interactive: boolean) {
+      if (interactive) interactiveGroups.add(group);
+      else interactiveGroups.delete(group);
+      updateAccessibility();
+    },
     release(group: SVGGElement): void {
+      interactiveGroups.delete(group);
+      updateAccessibility();
       if (!groups.delete(group)) return;
       group.remove();
       if (groups.size === 0 && attached) {
@@ -1208,6 +1238,31 @@ export function createSvgOverlaySurface(
   );
   const textGroup = createLayerGroup("text");
   const text = createTextTarget(document, textGroup);
+  const figureGroup = createLayerGroup("figure");
+  figureGroup.setAttribute("data-kamishibai-keymap-ignore", "");
+  figureGroup.setAttribute("role", "button");
+  figureGroup.setAttribute("tabindex", "-1");
+  figureGroup.style.pointerEvents = "none";
+  let figure: BubbleFigureAttachment | undefined;
+  const openFigure = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    figure?.onOpen();
+  };
+  figureGroup.addEventListener("click", openFigure);
+  for (const eventName of [
+    "pointerdown",
+    "pointerup",
+    "mousedown",
+    "mouseup",
+    "touchstart",
+    "touchend",
+  ]) {
+    figureGroup.addEventListener(eventName, (event) => event.stopPropagation());
+  }
+  figureGroup.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") openFigure(event);
+  });
   const continueIndicator = createImageTarget(
     document,
     `bubble:${actorKey}:${sequence}:continue-indicator`,
@@ -1303,6 +1358,13 @@ export function createSvgOverlaySurface(
       "visibility",
       visible && !scratchDefaultRendered ? "visible" : "hidden",
     );
+    figureGroup.setAttribute(
+      "visibility",
+      visible && figure ? "visible" : "hidden",
+    );
+    figureGroup.setAttribute("tabindex", visible && figure ? "0" : "-1");
+    figureGroup.style.pointerEvents = visible && figure ? "auto" : "none";
+    manager.setInteractive(surfaceGroup, Boolean(visible && figure));
     for (const [layer, target] of layerTargets) {
       target.setVisible(
         visible &&
@@ -1418,8 +1480,15 @@ export function createSvgOverlaySurface(
       ? indicatorBoxSize * scaleMultiplier
       : 0;
     const indicatorGap = indicatorSlot > 0 ? contentGap * scaleMultiplier : 0;
-    const textColumnWidth = textSize.width + indicatorGap + indicatorSlot;
-    const textColumnHeight = Math.max(textSize.height, indicatorSlot);
+    const figureWidth = figure
+      ? Math.min(128 * scaleMultiplier, native.width * 0.32)
+      : 0;
+    const figureHeight = figure ? figureWidth * 0.68 : 0;
+    const figureGap = figure ? contentGap * scaleMultiplier : 0;
+    const textRowWidth = textSize.width + indicatorGap + indicatorSlot;
+    const textRowHeight = Math.max(textSize.height, indicatorSlot);
+    const textColumnWidth = Math.max(textRowWidth, figureWidth);
+    const textColumnHeight = textRowHeight + figureGap + figureHeight;
     const totalWidth =
       portraitSize.width +
       (hasPortrait ? contentGap * scaleMultiplier : 0) +
@@ -1626,12 +1695,13 @@ export function createSvgOverlaySurface(
       portraitY = centerY - contentHeight / 2 + portraitSize.height / 2;
     }
     portraitY += portraitOffsetY;
-    const textX =
-      (portraitOnRight || !hasPortrait
+    const columnLeft =
+      portraitOnRight || !hasPortrait
         ? left
-        : left + portraitSize.width + contentGap * scaleMultiplier) +
-      textSize.width / 2;
-    const textY = centerY;
+        : left + portraitSize.width + contentGap * scaleMultiplier;
+    const textX =
+      columnLeft + (textColumnWidth - textRowWidth) / 2 + textSize.width / 2;
+    const textY = centerY + (figureGap + figureHeight) / 2;
     const toDomTransform = (x: number, y: number): string =>
       `translate(${native.width / 2 + x} ${native.height / 2 - y})`;
     for (const target of [portraitBase, portraitBlink, portraitLipSync]) {
@@ -1646,10 +1716,18 @@ export function createSvgOverlaySurface(
       "transform",
       `${toDomTransform(visibleTextX, textY)} scale(${scaleMultiplier})`,
     );
+    if (figure) {
+      const figureX = columnLeft + (textColumnWidth - figureWidth) / 2;
+      const figureY = textY - textRowHeight / 2 - figureGap;
+      figureGroup.setAttribute("transform", toDomTransform(figureX, figureY));
+      for (const element of figureGroup.querySelectorAll("rect, image")) {
+        element.setAttribute("width", String(figureWidth));
+        element.setAttribute("height", String(figureHeight));
+      }
+    }
     const indicatorX =
       textX + textSize.width / 2 + indicatorGap + indicatorSlot / 2;
-    const indicatorY =
-      centerY - nativeTextSize.lastLineOffset * scaleMultiplier;
+    const indicatorY = textY - nativeTextSize.lastLineOffset * scaleMultiplier;
     const indicatorTransform = toDomTransform(indicatorX, indicatorY);
     continueIndicator.group.setAttribute("transform", indicatorTransform);
     continueIndicatorNext.group.setAttribute("transform", indicatorTransform);
@@ -1688,6 +1766,26 @@ export function createSvgOverlaySurface(
 
   return Object.freeze({
     targets,
+    setFigure(next: BubbleFigureAttachment | undefined): void {
+      if (disposed) return;
+      figure = next;
+      figureGroup.replaceChildren();
+      if (next) {
+        figureGroup.setAttribute("aria-label", next.alt);
+        figureGroup.style.cursor = "zoom-in";
+        const title = document.createElementNS(svgNamespace, "title");
+        title.textContent = next.alt;
+        const background = document.createElementNS(svgNamespace, "rect");
+        background.setAttribute("fill", "#ffffff");
+        background.setAttribute("stroke", "#64748b");
+        background.setAttribute("rx", "4");
+        const image = document.createElementNS(svgNamespace, "image");
+        image.setAttribute("href", next.url);
+        image.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        figureGroup.append(title, background, image);
+      }
+      position();
+    },
     setContinueIndicatorMix(progress: number): void {
       if (disposed) return;
       const atFrameBoundary = indicatorMix === 0 || indicatorMix === 1;

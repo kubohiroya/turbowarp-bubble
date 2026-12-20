@@ -329,9 +329,17 @@ export interface BubbleSurfaceTargets {
   readonly continueIndicatorNext?: BubbleAssetTarget;
 }
 
+/** Host-owned safe URL. The host retains/releases the image resource. */
+export interface BubbleFigureAttachment {
+  readonly url: string;
+  readonly alt: string;
+  readonly onOpen: () => void;
+}
+
 export interface BubbleSurface {
   readonly targets: BubbleSurfaceTargets;
   setLayerVisible(layer: BubbleLayer, visible: boolean): void | Promise<void>;
+  setFigure?(figure: BubbleFigureAttachment | undefined): void;
   /** Blend the two indicator targets. Older custom surfaces fall back to blink. */
   setContinueIndicatorMix?(progress: number): void;
   updateStyle(style: BubbleStyle): void | Promise<void>;
@@ -401,6 +409,8 @@ export interface BubbleHandle {
   readonly kind: BubbleKind;
   readonly animationMode: BubbleAnimationMode;
   setText(text: BubbleContentInput): Promise<void>;
+  /** False for a surface that cannot display an interactive figure. */
+  setFigure?(figure: BubbleFigureAttachment | undefined): boolean;
   updateStyle(style: BubbleStyleInput): Promise<void>;
   setAnimationMode(mode: BubbleAnimationMode): Promise<void>;
   revealNext(): Promise<boolean>;
@@ -1916,6 +1926,19 @@ export function createBubbleComposition(
         kind: input.kind,
         get animationMode(): BubbleAnimationMode {
           return currentAnimationMode;
+        },
+        setFigure(figure: BubbleFigureAttachment | undefined): boolean {
+          if (closed || !surface?.setFigure) return false;
+          if (
+            figure &&
+            (!figure.url.startsWith("blob:") ||
+              !figure.alt.trim() ||
+              typeof figure.onOpen !== "function")
+          ) {
+            throw new TypeError("Invalid bubble figure");
+          }
+          surface.setFigure(figure);
+          return true;
         },
         setText(text: BubbleContentInput): Promise<void> {
           if (closed) {

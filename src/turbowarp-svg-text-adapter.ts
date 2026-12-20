@@ -1,3 +1,4 @@
+import { normalizeInlineAppearance } from "./inline-appearance.js";
 import type {
   BubbleContent,
   BubbleTextCapability,
@@ -253,7 +254,9 @@ function adaptSvgTextRichLayout(
     if (fragment.type !== "text" || typeof fragment.text !== "string") {
       throw new TypeError("SVG Text rich layout fragment is invalid.");
     }
+    const appearance = normalizeInlineAppearance(fragment.appearance);
     return Object.freeze({
+      ...(appearance === undefined ? {} : { appearance }),
       baseline:
         requireFiniteNumber(fragment.baseline, "SVG Text fragment baseline") -
         offsetY,

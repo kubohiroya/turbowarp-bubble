@@ -9374,6 +9374,18 @@ function wrapText(input) {
   });
 }
 //#endregion
+//#region src/inline-appearance.ts
+function normalizeInlineAppearance$1(value) {
+  if (value === void 0) return void 0;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new TypeError("Invalid inline appearance");
+  const spec = value;
+  if (Object.keys(spec).some((key) => key !== "color" && key !== "fontWeight") || spec.color !== void 0 && (typeof spec.color !== "string" || !/^#[0-9a-f]{6}$/iu.test(spec.color)) || spec.fontWeight !== void 0 && spec.fontWeight !== "normal" && spec.fontWeight !== "bold") throw new TypeError("Invalid inline appearance");
+  return Object.freeze({
+    ...typeof spec.color === "string" ? { color: spec.color } : {},
+    ...spec.fontWeight === "normal" || spec.fontWeight === "bold" ? { fontWeight: spec.fontWeight } : {}
+  });
+}
+//#endregion
 //#region src/content-run.ts
 function isRecord$7(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -9387,10 +9399,13 @@ function requireExactRunKeys(run, keys) {
 function normalizeRun(value) {
   if (!isRecord$7(value)) throw new TypeError("Bubble content run must be an object.");
   if (value.type === "text") {
-    requireExactRunKeys(value, ["text"]);
+    const { appearance: rawAppearance, ...plain } = value;
+    requireExactRunKeys(plain, ["text"]);
+    const appearance = normalizeInlineAppearance$1(rawAppearance);
     return Object.freeze({
       text: value.text,
-      type: "text"
+      type: "text",
+      ...appearance === void 0 ? {} : { appearance }
     });
   }
   if (value.type === "ruby") {
@@ -9426,7 +9441,7 @@ function normalizeBubbleContent(value) {
 }
 /** True when the content carries no ruby run and can use the string path. */
 function isPlainBubbleContent(content) {
-  return content.every((run) => run.type === "text");
+  return content.every((run) => run.type === "text" && run.appearance === void 0);
 }
 /**
 * Projects content to plain text. Ruby runs contribute their base only, so the
@@ -9440,8 +9455,9 @@ function mergeBubbleContent(content) {
   const runs = [];
   for (const run of content) {
     const previous = runs[runs.length - 1];
-    if (run.type === "text" && previous?.type === "text") {
+    if (run.type === "text" && previous?.type === "text" && run.appearance?.color === previous.appearance?.color && run.appearance?.fontWeight === previous.appearance?.fontWeight) {
       runs[runs.length - 1] = Object.freeze({
+        ...previous,
         text: `${previous.text}${run.text}`,
         type: "text"
       });
@@ -9547,10 +9563,11 @@ function splitBubbleText(text, reveal) {
 function contentChunk(runs) {
   return Object.freeze(mergeBubbleContent(Object.freeze([...runs])));
 }
-function textRun(text) {
+function textRun(text, source) {
   return Object.freeze({
     text,
-    type: "text"
+    type: "text",
+    ...source?.type === "text" && source.appearance !== void 0 ? { appearance: source.appearance } : {}
   });
 }
 /**
@@ -9573,7 +9590,7 @@ function splitContentByBoundary(content, unit) {
     if (unit === "LINE") {
       for (const part of run.text.split(/(?<=\n)/u)) {
         if (part.length === 0) continue;
-        current.push(textRun(part));
+        current.push(textRun(part, run));
         if (part.endsWith("\n")) closeChunk();
       }
       continue;
@@ -9581,7 +9598,7 @@ function splitContentByBoundary(content, unit) {
     const parts = run.text.split(/(\n{2,})/u);
     for (const [index, part] of parts.entries()) {
       if (part.length === 0) continue;
-      current.push(textRun(part));
+      current.push(textRun(part, run));
       if (index % 2 === 1) closeChunk();
     }
   }
@@ -9604,7 +9621,7 @@ function splitBubbleContent(content, reveal) {
       continue;
     }
     const parts = reveal.unit === "CHARACTER" ? graphemes(run.text) : splitWords(run.text, reveal.delimiters, reveal.showDelimiters);
-    for (const part of parts) chunks.push(Object.freeze([textRun(part)]));
+    for (const part of parts) chunks.push(Object.freeze([textRun(part, run)]));
   }
   return Object.freeze(chunks.length > 0 ? chunks : [Object.freeze([textRun("")])]);
 }
@@ -10567,6 +10584,12 @@ function createBubbleComposition(options) {
         get animationMode() {
           return currentAnimationMode;
         },
+        setFigure(figure) {
+          if (closed || !surface?.setFigure) return false;
+          if (figure && (!figure.url.startsWith("blob:") || !figure.alt.trim() || typeof figure.onOpen !== "function")) throw new TypeError("Invalid bubble figure");
+          surface.setFigure(figure);
+          return true;
+        },
         setText(text) {
           if (closed) return Promise.reject(new BubbleCompositionError("BUBBLE-COMPOSITION-005", `Bubble is already closed: ${input.actorKey}`));
           let nextContent;
@@ -10859,7 +10882,17 @@ function createBubbleComposition(options) {
   });
 }
 //#endregion
-//#region node_modules/.pnpm/@kubohiroya+turbowarp-svg-text@0.17.3/node_modules/@kubohiroya/turbowarp-svg-text/dist/composition.js
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-svg-text@0.18.0/node_modules/@kubohiroya/turbowarp-svg-text/dist/composition.js
+function normalizeInlineAppearance(value) {
+  if (value === void 0) return void 0;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new TypeError("Invalid inline appearance");
+  const spec = value;
+  if (Object.keys(spec).some((key) => key !== "color" && key !== "fontWeight") || spec.color !== void 0 && (typeof spec.color !== "string" || !/^#[0-9a-f]{6}$/iu.test(spec.color)) || spec.fontWeight !== void 0 && spec.fontWeight !== "normal" && spec.fontWeight !== "bold") throw new TypeError("Invalid inline appearance");
+  return Object.freeze({
+    ...typeof spec.color === "string" ? { color: spec.color } : {},
+    ...spec.fontWeight === "normal" || spec.fontWeight === "bold" ? { fontWeight: spec.fontWeight } : {}
+  });
+}
 var block_definitions_default = {
   extensionName: "SVG Text",
   blocks: [{
@@ -11223,6 +11256,7 @@ function createSvgTextRichLayout(runs, definition, nativeSize, maxWidth) {
       });
       continue;
     }
+    const appearance = normalizeInlineAppearance(run.appearance);
     for (const grapheme of segmentGraphemes(run.text)) {
       if (grapheme.segment === "\n") {
         items.push("break");
@@ -11240,7 +11274,8 @@ function createSvgTextRichLayout(runs, definition, nativeSize, maxWidth) {
         reveal,
         text: grapheme.segment,
         type: "text",
-        width: measureTextWidth(grapheme.segment, metrics.fontSize)
+        width: measureTextWidth(grapheme.segment, metrics.fontSize, appearance?.fontWeight),
+        ...appearance === void 0 ? {} : { appearance }
       });
     }
   }
@@ -11285,6 +11320,7 @@ function createSvgTextRichLayout(runs, definition, nativeSize, maxWidth) {
           baseline,
           revealIndex: unit.reveal.index,
           text: unit.text,
+          ...unit.appearance === void 0 ? {} : { appearance: unit.appearance },
           type: "text",
           width: unit.width,
           x: fragmentX
@@ -11354,7 +11390,7 @@ function renderSvgTextLayout(layout) {
 }
 function renderSvgTextRichLayout(layout) {
   const tspans = layout.lines.flatMap((line) => line.fragments.flatMap((fragment) => {
-    if (fragment.type === "text") return [`<tspan x="${formatSvgNumber(fragment.x)}" y="${formatSvgNumber(fragment.baseline)}" font-size="${formatSvgNumber(layout.style.fontSize)}">${escapeXml(fragment.text)}</tspan>`];
+    if (fragment.type === "text") return [`<tspan x="${formatSvgNumber(fragment.x)}" y="${formatSvgNumber(fragment.baseline)}" font-size="${formatSvgNumber(layout.style.fontSize)}"${fragment.appearance?.color ? ` fill="${escapeXml(fragment.appearance.color)}"` : ""}${fragment.appearance?.fontWeight ? ` font-weight="${escapeXml(fragment.appearance.fontWeight)}"` : ""}>${escapeXml(fragment.text)}</tspan>`];
     return [`<tspan x="${formatSvgNumber(fragment.reading.x)}" y="${formatSvgNumber(fragment.reading.baseline)}" font-size="${formatSvgNumber(fragment.reading.fontSize)}">${escapeXml(fragment.reading.text)}</tspan>`, `<tspan x="${formatSvgNumber(fragment.base.x)}" y="${formatSvgNumber(fragment.base.baseline)}" font-size="${formatSvgNumber(fragment.base.fontSize)}">${escapeXml(fragment.base.text)}</tspan>`];
   })).join("");
   const whitespaceAttribute = layout.preserveWhitespace ? " xml:space=\"preserve\"" : "";
@@ -11433,7 +11469,7 @@ function isGraphemeExtender(character) {
   const codePoint = character.codePointAt(0) ?? 0;
   return codePoint >= 65024 && codePoint <= 65039 || codePoint >= 917760 && codePoint <= 917999 || codePoint >= 127995 && codePoint <= 127999;
 }
-function measureTextWidth(text, fontSize) {
+function measureTextWidth(text, fontSize, fontWeight) {
   let units = 0;
   for (const character of text) {
     if (/\p{Mark}/u.test(character)) continue;
@@ -11442,7 +11478,7 @@ function measureTextWidth(text, fontSize) {
       continue;
     }
     const codePoint = character.codePointAt(0) ?? 0;
-    units += codePoint <= 127 ? .62 : 1;
+    units += codePoint <= 127 ? fontWeight === "bold" ? .68 : .62 : 1;
   }
   return units * fontSize;
 }
@@ -11768,15 +11804,17 @@ function validateContentRuns(value) {
   const runs = value.map((candidate, runIndex) => {
     if (!isRecord$4(candidate)) throw compositionError("SVG-TEXT-COMPOSITION-001", `SVG Text rich content run ${runIndex} must be an object.`);
     if (candidate.type === "text") {
-      requireExactKeys(candidate, ["type", "text"], [], `SVG Text rich content run ${runIndex}`);
+      requireExactKeys(candidate, ["type", "text"], ["appearance"], `SVG Text rich content run ${runIndex}`);
       if (typeof candidate.text !== "string") throw compositionError("SVG-TEXT-COMPOSITION-001", `SVG Text rich content run ${runIndex} text must be a string.`);
       const text = normalizeRichText(candidate.text);
       characterCount += text.length;
       lineCount += text.split("\n").length - 1;
       fragmentCount += [...text.replace(/\n/gu, "")].length;
+      const appearance = normalizeInlineAppearance(candidate.appearance);
       return Object.freeze({
         text,
-        type: "text"
+        type: "text",
+        ...appearance === void 0 ? {} : { appearance }
       });
     }
     if (candidate.type === "ruby") {
@@ -12054,7 +12092,9 @@ function adaptSvgTextRichLayout(value) {
       type: "ruby"
     });
     if (fragment.type !== "text" || typeof fragment.text !== "string") throw new TypeError("SVG Text rich layout fragment is invalid.");
+    const appearance = normalizeInlineAppearance$1(fragment.appearance);
     return Object.freeze({
+      ...appearance === void 0 ? {} : { appearance },
       baseline: requireFiniteNumber(fragment.baseline, "SVG Text fragment baseline") - offsetY,
       text: fragment.text,
       type: "text",
@@ -12393,7 +12433,9 @@ function normalizeRichTextFragment(value) {
   if (!isRecord$1(value)) throw new TypeError("SVG overlay rich text fragment is invalid.");
   if (value.type === "text") {
     if (typeof value.text !== "string") throw new TypeError("SVG overlay rich text fragment text is invalid.");
+    const appearance = normalizeInlineAppearance$1(value.appearance);
     return Object.freeze({
+      ...appearance === void 0 ? {} : { appearance },
       baseline: requireFiniteCoordinate(value.baseline, "SVG overlay rich text fragment baseline"),
       text: value.text,
       type: "text",
@@ -12473,18 +12515,20 @@ function createTextTarget(document, group) {
     const background = createBackground(layout);
     if (background !== void 0) children.push(background);
     const text = createTextElement(layout, "start");
-    const appendTspan = (content, x, baseline, fontSize, rubyPart) => {
+    const appendTspan = (content, x, baseline, fontSize, rubyPart, appearance) => {
       const tspan = document.createElementNS(svgNamespace, "tspan");
       tspan.setAttribute("x", String(x));
       tspan.setAttribute("y", String(baseline));
       if (fontSize !== void 0) tspan.setAttribute("font-size", String(fontSize));
       if (rubyPart !== void 0) tspan.setAttribute("data-bubble-ruby", rubyPart);
+      if (appearance?.color) tspan.setAttribute("fill", appearance.color);
+      if (appearance?.fontWeight) tspan.setAttribute("font-weight", appearance.fontWeight);
       tspan.textContent = content;
       text.appendChild(tspan);
     };
     for (const line of layout.lines) for (const fragment of line.fragments) {
       if (fragment.type === "text") {
-        appendTspan(fragment.text, fragment.x, fragment.baseline);
+        appendTspan(fragment.text, fragment.x, fragment.baseline, void 0, void 0, fragment.appearance);
         continue;
       }
       const { base, reading } = fragment;
@@ -12757,6 +12801,8 @@ function createSvgOverlaySurfaceManager(renderer, documentInput) {
   root.style.overflow = "hidden";
   root.style.pointerEvents = "none";
   const groups = /* @__PURE__ */ new Set();
+  const interactiveGroups = /* @__PURE__ */ new Set();
+  const updateAccessibility = () => root.setAttribute("aria-hidden", interactiveGroups.size ? "false" : "true");
   let attached = false;
   const updateNativeSize = () => {
     const size = readNativeSize(renderer);
@@ -12781,7 +12827,14 @@ function createSvgOverlaySurfaceManager(renderer, documentInput) {
       root.appendChild(group);
       groups.add(group);
     },
+    setInteractive(group, interactive) {
+      if (interactive) interactiveGroups.add(group);
+      else interactiveGroups.delete(group);
+      updateAccessibility();
+    },
     release(group) {
+      interactiveGroups.delete(group);
+      updateAccessibility();
       if (!groups.delete(group)) return;
       group.remove();
       if (groups.size === 0 && attached) {
@@ -12905,6 +12958,29 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
   const portraitLipSync = createImageTarget(document, `bubble:${actorKey}:${sequence}:portrait-lip-sync`, createLayerGroup("portrait-lip-sync"));
   const textGroup = createLayerGroup("text");
   const text = createTextTarget(document, textGroup);
+  const figureGroup = createLayerGroup("figure");
+  figureGroup.setAttribute("data-kamishibai-keymap-ignore", "");
+  figureGroup.setAttribute("role", "button");
+  figureGroup.setAttribute("tabindex", "-1");
+  figureGroup.style.pointerEvents = "none";
+  let figure;
+  const openFigure = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    figure?.onOpen();
+  };
+  figureGroup.addEventListener("click", openFigure);
+  for (const eventName of [
+    "pointerdown",
+    "pointerup",
+    "mousedown",
+    "mouseup",
+    "touchstart",
+    "touchend"
+  ]) figureGroup.addEventListener(eventName, (event) => event.stopPropagation());
+  figureGroup.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") openFigure(event);
+  });
   const continueIndicator = createImageTarget(document, `bubble:${actorKey}:${sequence}:continue-indicator`, createLayerGroup("continue-indicator"));
   const continueIndicatorNext = createImageTarget(document, `bubble:${actorKey}:${sequence}:continue-indicator-next`, createLayerGroup("continue-indicator-next"));
   let indicatorMix = 0;
@@ -12963,6 +13039,10 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
     surfaceGroup.setAttribute("visibility", visible ? "visible" : "hidden");
     bodyGroup.setAttribute("visibility", visible && (scratchDefaultRendered || currentStyle.visualStyle !== "NO_BUBBLE") ? "visible" : "hidden");
     textGroup.setAttribute("visibility", visible && !scratchDefaultRendered ? "visible" : "hidden");
+    figureGroup.setAttribute("visibility", visible && figure ? "visible" : "hidden");
+    figureGroup.setAttribute("tabindex", visible && figure ? "0" : "-1");
+    figureGroup.style.pointerEvents = visible && figure ? "auto" : "none";
+    manager.setInteractive(surfaceGroup, Boolean(visible && figure));
     for (const [layer, target] of layerTargets) target.setVisible(visible && layerAllowedByStyle(layer) && (layerVisibility.get(layer) ?? false));
     continueIndicator.group.setAttribute("opacity", String(1 - indicatorMix));
     continueIndicatorNext.group.setAttribute("opacity", String(indicatorMix));
@@ -13033,8 +13113,13 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
     fitImage(continueIndicatorNext, indicatorBoxSize$1, scaleMultiplier);
     const indicatorSlot = currentStyle.continueIndicator ? indicatorBoxSize$1 * scaleMultiplier : 0;
     const indicatorGap = indicatorSlot > 0 ? contentGap$1 * scaleMultiplier : 0;
-    const textColumnWidth = textSize.width + indicatorGap + indicatorSlot;
-    const textColumnHeight = Math.max(textSize.height, indicatorSlot);
+    const figureWidth = figure ? Math.min(128 * scaleMultiplier, native.width * .32) : 0;
+    const figureHeight = figure ? figureWidth * .68 : 0;
+    const figureGap = figure ? contentGap$1 * scaleMultiplier : 0;
+    const textRowWidth = textSize.width + indicatorGap + indicatorSlot;
+    const textRowHeight = Math.max(textSize.height, indicatorSlot);
+    const textColumnWidth = Math.max(textRowWidth, figureWidth);
+    const textColumnHeight = textRowHeight + figureGap + figureHeight;
     const totalWidth = portraitSize.width + (hasPortrait ? contentGap$1 * scaleMultiplier : 0) + textColumnWidth;
     const contentHeight = Math.max(portraitSize.height, textColumnHeight);
     const { width: baseBubbleWidth, height: baseBubbleHeight } = bubbleBodySizeForContent({
@@ -13156,8 +13241,9 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
     if (portraitPlacement.startsWith("top-")) portraitY = centerY + contentHeight / 2 - portraitSize.height / 2;
     else if (portraitPlacement.startsWith("bottom-")) portraitY = centerY - contentHeight / 2 + portraitSize.height / 2;
     portraitY += portraitOffsetY;
-    const textX = (portraitOnRight || !hasPortrait ? left : left + portraitSize.width + contentGap$1 * scaleMultiplier) + textSize.width / 2;
-    const textY = centerY;
+    const columnLeft = portraitOnRight || !hasPortrait ? left : left + portraitSize.width + contentGap$1 * scaleMultiplier;
+    const textX = columnLeft + (textColumnWidth - textRowWidth) / 2 + textSize.width / 2;
+    const textY = centerY + (figureGap + figureHeight) / 2;
     const toDomTransform = (x, y) => `translate(${native.width / 2 + x} ${native.height / 2 - y})`;
     for (const target of [
       portraitBase,
@@ -13166,7 +13252,16 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
     ]) target.group.setAttribute("transform", toDomTransform(portraitX, portraitY));
     const visibleTextX = textX + text.getReservedHorizontalOffset() * scaleMultiplier;
     textGroup.setAttribute("transform", `${toDomTransform(visibleTextX, textY)} scale(${scaleMultiplier})`);
-    const indicatorTransform = toDomTransform(textX + textSize.width / 2 + indicatorGap + indicatorSlot / 2, centerY - nativeTextSize.lastLineOffset * scaleMultiplier);
+    if (figure) {
+      const figureX = columnLeft + (textColumnWidth - figureWidth) / 2;
+      const figureY = textY - textRowHeight / 2 - figureGap;
+      figureGroup.setAttribute("transform", toDomTransform(figureX, figureY));
+      for (const element of figureGroup.querySelectorAll("rect, image")) {
+        element.setAttribute("width", String(figureWidth));
+        element.setAttribute("height", String(figureHeight));
+      }
+    }
+    const indicatorTransform = toDomTransform(textX + textSize.width / 2 + indicatorGap + indicatorSlot / 2, textY - nativeTextSize.lastLineOffset * scaleMultiplier);
     continueIndicator.group.setAttribute("transform", indicatorTransform);
     continueIndicatorNext.group.setAttribute("transform", indicatorTransform);
     const radius = Math.min(currentStyle.portrait?.cornerRadius ?? 0, portraitSize.width / 2, portraitSize.height / 2);
@@ -13197,6 +13292,26 @@ function createSvgOverlaySurface(manager, actor, actorKey, kind, style, schedule
   renderer.on?.("NativeSizeChanged", nativeSizeHook);
   return Object.freeze({
     targets,
+    setFigure(next) {
+      if (disposed) return;
+      figure = next;
+      figureGroup.replaceChildren();
+      if (next) {
+        figureGroup.setAttribute("aria-label", next.alt);
+        figureGroup.style.cursor = "zoom-in";
+        const title = document.createElementNS(svgNamespace, "title");
+        title.textContent = next.alt;
+        const background = document.createElementNS(svgNamespace, "rect");
+        background.setAttribute("fill", "#ffffff");
+        background.setAttribute("stroke", "#64748b");
+        background.setAttribute("rx", "4");
+        const image = document.createElementNS(svgNamespace, "image");
+        image.setAttribute("href", next.url);
+        image.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        figureGroup.append(title, background, image);
+      }
+      position();
+    },
     setContinueIndicatorMix(progress) {
       if (disposed) return;
       const atFrameBoundary = indicatorMix === 0 || indicatorMix === 1;
@@ -14327,7 +14442,7 @@ var builtInBubbleStyles = Object.freeze([Object.freeze({
   textStyle: "default"
 })]);
 var EXTENSION_DOCS_URI = "https://kubohiroya.github.io/turbowarp-bubble/";
-var EXTENSION_VERSION = "0.25.1";
+var EXTENSION_VERSION = "0.26.0";
 var BLOCK_ICON_URI = extensionConfig$1.blockIconURI;
 function extensionError(message) {
   const error = /* @__PURE__ */ new Error(`[Bubble] ${message}`);
