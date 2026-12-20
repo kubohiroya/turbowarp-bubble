@@ -10,7 +10,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 	enumerable: !0
 }) : o, n));
 //#endregion
-//#region node_modules/.pnpm/@kubohiroya+turbowarp-svg-text@0.17.3/node_modules/@kubohiroya/turbowarp-svg-text/dist/composition.js
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-svg-text@0.18.0/node_modules/@kubohiroya/turbowarp-svg-text/dist/composition.js
 function l(e) {
 	if (e === void 0) return;
 	if (typeof e != "object" || !e || Array.isArray(e)) throw TypeError("Invalid inline appearance");

@@ -12,8 +12,8 @@ importers:
         specifier: 4.0.3
         version: 4.0.3
       '@kubohiroya/turbowarp-svg-text':
-        specifier: ^0.17.3
-        version: 0.17.3
+        specifier: ^0.18.0
+        version: 0.18.0
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -184,8 +184,8 @@ packages:
     resolution: {integrity: sha512-2v9z8Ft5wgUKrimc1U0NmnQUQjxv7KvkbMCjp6UmKX1kV0nCuE8Dbm+amGaE0mrFXh+Jh2Be+/F+Pz6BTkIXDg==}
     engines: {node: ^22.18.0 || >=24}
 
-  '@kubohiroya/turbowarp-svg-text@0.17.3':
-    resolution: {integrity: sha512-762++zDrWJgLBXByQqIM3gB6SMahnkV77i1SoyM7Tv28MYzfQMTLSeESHugiKd+qVKhuh/3fSXEpYpY692HAtQ==}
+  '@kubohiroya/turbowarp-svg-text@0.18.0':
+    resolution: {integrity: sha512-GQdgyS0PLzazE2MwqQaRy12JiPziUg9JTI3Lr/rXJaRLgcUhQ1xAhta/GRA2uujDrytNaeyDeolRF35fjlmFag==}
     engines: {node: ^22.18.0 || >=24}
 
   '@kubohiroya/vite-plugin-turbowarp-extension@1.0.2':
@@ -1175,7 +1175,7 @@ snapshots:
 
   '@kubohiroya/turbowarp-runtime-expression@0.13.2': {}
 
-  '@kubohiroya/turbowarp-svg-text@0.17.3': {}
+  '@kubohiroya/turbowarp-svg-text@0.18.0': {}
 
   '@kubohiroya/vite-plugin-turbowarp-extension@1.0.2(vite@8.2.1(@types/node@26.1.2)(yaml@2.9.1))':
     dependencies:

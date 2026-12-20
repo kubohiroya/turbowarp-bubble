@@ -10882,7 +10882,7 @@ function createBubbleComposition(options) {
   });
 }
 //#endregion
-//#region node_modules/.pnpm/@kubohiroya+turbowarp-svg-text@0.17.3/node_modules/@kubohiroya/turbowarp-svg-text/dist/composition.js
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-svg-text@0.18.0/node_modules/@kubohiroya/turbowarp-svg-text/dist/composition.js
 function normalizeInlineAppearance(value) {
   if (value === void 0) return void 0;
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new TypeError("Invalid inline appearance");
@@ -14442,7 +14442,7 @@ var builtInBubbleStyles = Object.freeze([Object.freeze({
   textStyle: "default"
 })]);
 var EXTENSION_DOCS_URI = "https://kubohiroya.github.io/turbowarp-bubble/";
-var EXTENSION_VERSION = "0.25.1";
+var EXTENSION_VERSION = "0.26.0";
 var BLOCK_ICON_URI = extensionConfig$1.blockIconURI;
 function extensionError(message) {
   const error = /* @__PURE__ */ new Error(`[Bubble] ${message}`);
