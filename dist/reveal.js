@@ -1,6 +1,6 @@
 //#region src/content-run.ts
 function e(e) {
-	return e.every((e) => e.type === "text");
+	return e.every((e) => e.type === "text" && e.appearance === void 0);
 }
 function t(e) {
 	return e.map((e) => e.type === "ruby" ? e.base : e.text).join("");
@@ -9,8 +9,9 @@ function n(e) {
 	let t = [];
 	for (let n of e) {
 		let e = t[t.length - 1];
-		if (n.type === "text" && e?.type === "text") {
+		if (n.type === "text" && e?.type === "text" && n.appearance?.color === e.appearance?.color && n.appearance?.fontWeight === e.appearance?.fontWeight) {
 			t[t.length - 1] = Object.freeze({
+				...e,
 				text: `${e.text}${n.text}`,
 				type: "text"
 			});
@@ -99,10 +100,11 @@ function l(e, t) {
 function u(e) {
 	return Object.freeze(n(Object.freeze([...e])));
 }
-function d(e) {
+function d(e, t) {
 	return Object.freeze({
 		text: e,
-		type: "text"
+		type: "text",
+		...t?.type === "text" && t.appearance !== void 0 ? { appearance: t.appearance } : {}
 	});
 }
 function f(e, t) {
@@ -115,11 +117,11 @@ function f(e, t) {
 			continue;
 		}
 		if (t === "LINE") {
-			for (let e of n.text.split(/(?<=\n)/u)) e.length !== 0 && (r.push(d(e)), e.endsWith("\n") && i());
+			for (let e of n.text.split(/(?<=\n)/u)) e.length !== 0 && (r.push(d(e, n)), e.endsWith("\n") && i());
 			continue;
 		}
 		let e = n.text.split(/(\n{2,})/u);
-		for (let [t, n] of e.entries()) n.length !== 0 && (r.push(d(n)), t % 2 == 1 && i());
+		for (let [t, a] of e.entries()) a.length !== 0 && (r.push(d(a, n)), t % 2 == 1 && i());
 	}
 	return i(), Object.freeze(n.length > 0 ? n : [u(e)]);
 }
@@ -133,7 +135,7 @@ function p(n, r) {
 			continue;
 		}
 		let t = r.unit === "CHARACTER" ? i(e.text) : s(e.text, r.delimiters, r.showDelimiters);
-		for (let e of t) a.push(Object.freeze([d(e)]));
+		for (let n of t) a.push(Object.freeze([d(n, e)]));
 	}
 	return Object.freeze(a.length > 0 ? a : [Object.freeze([d("")])]);
 }

@@ -151,3 +151,18 @@ describe("Bubble content reveal", () => {
     ]);
   });
 });
+
+it.each(["CHARACTER", "WORD", "LINE", "BLOCK"] as const)(
+  "keeps inline appearance across %s reveal",
+  (unit) => {
+    const appearance = { color: "#1d4ed8", fontWeight: "bold" };
+    const input = normalizeBubbleContent([
+      { type: "text", text: "保存", appearance },
+      { type: "text", text: "と" },
+      { type: "ruby", base: "履歴", reading: "りれき" },
+      { type: "text", text: "の違い" },
+    ]);
+    const chunks = splitBubbleContent(input, normalizeBubbleReveal({ unit }));
+    expect(revealedBubbleContent(chunks, chunks.length)).toEqual(input);
+  },
+);

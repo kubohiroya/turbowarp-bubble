@@ -192,8 +192,14 @@ function contentChunk(runs: readonly BubbleContentRun[]): BubbleContent {
   return Object.freeze(mergeBubbleContent(Object.freeze([...runs])));
 }
 
-function textRun(text: string): BubbleContentRun {
-  return Object.freeze({ text, type: "text" as const });
+function textRun(text: string, source?: BubbleContentRun): BubbleContentRun {
+  return Object.freeze({
+    text,
+    type: "text" as const,
+    ...(source?.type === "text" && source.appearance !== undefined
+      ? { appearance: source.appearance }
+      : {}),
+  });
 }
 
 /**
@@ -219,7 +225,7 @@ function splitContentByBoundary(
     if (unit === "LINE") {
       for (const part of run.text.split(/(?<=\n)/u)) {
         if (part.length === 0) continue;
-        current.push(textRun(part));
+        current.push(textRun(part, run));
         if (part.endsWith("\n")) closeChunk();
       }
       continue;
@@ -228,7 +234,7 @@ function splitContentByBoundary(
     const parts = run.text.split(/(\n{2,})/u);
     for (const [index, part] of parts.entries()) {
       if (part.length === 0) continue;
-      current.push(textRun(part));
+      current.push(textRun(part, run));
       if (index % 2 === 1) closeChunk();
     }
   }
@@ -266,7 +272,7 @@ export function splitBubbleContent(
       reveal.unit === "CHARACTER"
         ? graphemes(run.text)
         : splitWords(run.text, reveal.delimiters, reveal.showDelimiters);
-    for (const part of parts) chunks.push(Object.freeze([textRun(part)]));
+    for (const part of parts) chunks.push(Object.freeze([textRun(part, run)]));
   }
   return Object.freeze(
     chunks.length > 0 ? chunks : [Object.freeze([textRun("")])],

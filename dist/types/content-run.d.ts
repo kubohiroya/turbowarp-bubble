@@ -1,3 +1,4 @@
+import { type BubbleInlineAppearance } from "./inline-appearance.js";
 /**
  * Content runs carry rich text structure between a host DSL and a text
  * capability. A run is either plain text or a ruby annotation whose base and
@@ -7,6 +8,7 @@
  * so a rich adapter can forward runs without converting them.
  */
 export interface BubbleContentTextRun {
+    readonly appearance?: BubbleInlineAppearance;
     readonly text: string;
     readonly type: "text";
 }
