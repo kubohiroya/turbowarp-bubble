@@ -14,11 +14,11 @@ The current release is Bubble 0.26.1. Its default rendering path is the skin-fre
 
 ## Minimal demo
 
-[Open in TurboWarp Editor](https://turbowarp.org/editor?project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-bubble%2Fsamples%2Fsay-and-close-bubble.sb3) · [Download SB3](https://kubohiroya.github.io/turbowarp-bubble/samples/say-and-close-bubble.sb3)
+[Open in TurboWarp Plus Editor](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-bubble%2Fsamples%2Fsay-and-close-bubble.sb3) · [Download SB3](https://kubohiroya.github.io/turbowarp-bubble/samples/say-and-close-bubble.sb3)
 
 Click the green flag to show the speech bubble. Press Space to close it and release its rendering resources. Restart with the green flag after stopping.
 
-In the official TurboWarp Editor, enable **Run extension without sandbox** and choose **Allow**. The SB3 embeds this repository’s distributed JavaScript. Text-only display uses bundled layout; no additional SVG Text, Asset Cache, or Async Input extension is needed.
+The SB3 embeds this repository’s distributed JavaScript. Text-only display uses bundled layout; no additional SVG Text, Asset Cache, or Async Input extension is needed.
 
 ## How to read this README
 
