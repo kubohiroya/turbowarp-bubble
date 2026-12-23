@@ -10,6 +10,10 @@ interface Locale {
   output: string;
   title: string;
   description: string;
+  purpose: string;
+  example: string;
+  line: string;
+  sampleLabel: string;
   skip: string;
   brandLabel: string;
   navLabel: string;
@@ -42,6 +46,10 @@ const sectionIds = [
 const locales: Locale[] = [
   {
     lang: "en",
+    purpose: "Show speech bubbles.",
+    example: "The line Hi! appears inside a speech bubble.",
+    line: "Hi!",
+    sampleLabel: "Open the speech bubble sample in the editor",
     source: resolve(docsRoot, "block-manual.md"),
     output: resolve(docsRoot, "index.html"),
     title: "TurboWarp-Bubble Block Manual",
@@ -65,6 +73,10 @@ const locales: Locale[] = [
   },
   {
     lang: "ja",
+    purpose: "せりふを吹き出しにする",
+    example: "「やあ！」というせりふが吹き出しに入る。",
+    line: "やあ！",
+    sampleLabel: "吹き出しのサンプルをエディターで開く",
     source: resolve(docsRoot, "block-manual.ja.md"),
     output: resolve(docsRoot, "ja", "index.html"),
     title: "TurboWarp Bubble ブロック利用マニュアル",
@@ -116,6 +128,7 @@ async function renderPage(locale: Locale): Promise<string> {
     'src="./assets/',
     `src="${locale.assetPrefix}`,
   );
+  content = content.replace(/^<h1>(.*?)<\/h1>/, "<h2>$1</h2>");
   const nav = locale.nav
     .map(([label, id]) => `<a href="#${id}">${escapeHtml(label)}</a>`)
     .join("\n          ");
@@ -127,6 +140,9 @@ async function renderPage(locale: Locale): Promise<string> {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${escapeHtml(locale.description)}">
   <title>${escapeHtml(locale.title)}</title>
+  <link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/turbowarp-bubble/">
+  <link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/turbowarp-bubble/ja/">
+  <link rel="stylesheet" href="${locale.assetPrefix}package-overview.css">
   <style>
     :root { color-scheme: light dark; --ink: #25283a; --muted: #667085; --accent: #d94b68; --accent-strong: #b83255; --accent-soft: #fff0f4; --line: #d9deea; --panel: #fff; --page: #f2f4f8; --code: #25283a; }
     @media (prefers-color-scheme: dark) { :root { --ink: #f7edf1; --muted: #c8bcc2; --accent: #ff8ca3; --accent-strong: #ffb2c1; --accent-soft: #48252f; --line: #50434a; --panel: #211c20; --page: #151215; --code: #100d10; } }
@@ -177,13 +193,25 @@ async function renderPage(locale: Locale): Promise<string> {
     </div>
   </header>
   <main id="manual" class="manual">
+    <section class="package-overview" data-package-overview aria-labelledby="overview-purpose">
+      <div class="overview-panel">
+        <p class="overview-name">Bubble</p>
+        <h1 class="overview-purpose" id="overview-purpose">${escapeHtml(locale.purpose)}</h1>
+        <div class="overview-example" role="img" aria-label="${escapeHtml(locale.example)}">
+          <span class="overview-value">${escapeHtml(locale.line)}</span>
+          <span aria-hidden="true">→</span>
+          <span class="overview-speech">${escapeHtml(locale.line)}</span>
+        </div>
+      </div>
+    </section>
+    <p><a href="https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=${locale.lang}&amp;project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-bubble%2Fsamples%2Fsay-and-close-bubble.sb3">${escapeHtml(locale.sampleLabel)}</a></p>
 ${content}  </main>
   <footer class="site-footer">${escapeHtml(locale.footer)}</footer>
 ${blockReference}
 <!-- The shared TurboWarp Plus header. It inserts itself at the top of the
      page in a shadow root, so it cannot disturb the styles below. -->
 <script type="module"
-        src="https://kubohiroya.github.io/turbowarp-plus-site-header/dist/auto.js"></script>
+        src="https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-plus-site-header@0.2.1/dist/auto.js"></script>
 </body>
 </html>
 `;

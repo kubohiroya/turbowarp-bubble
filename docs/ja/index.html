@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="TurboWarp Bubble機能拡張のブロック利用マニュアル。吹き出し形状、配置、表情、目パチ、口パク、入力待ちアイコンを図解します。">
   <title>TurboWarp Bubble ブロック利用マニュアル</title>
+  <link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/turbowarp-bubble/">
+  <link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/turbowarp-bubble/ja/">
+  <link rel="stylesheet" href="../assets/package-overview.css">
   <style>
     :root { color-scheme: light dark; --ink: #25283a; --muted: #667085; --accent: #d94b68; --accent-strong: #b83255; --accent-soft: #fff0f4; --line: #d9deea; --panel: #fff; --page: #f2f4f8; --code: #25283a; }
     @media (prefers-color-scheme: dark) { :root { --ink: #f7edf1; --muted: #c8bcc2; --accent: #ff8ca3; --accent-strong: #ffb2c1; --accent-soft: #48252f; --line: #50434a; --panel: #211c20; --page: #151215; --code: #100d10; } }
@@ -58,7 +61,19 @@
     </div>
   </header>
   <main id="manual" class="manual">
-<h1>TurboWarp Bubble ブロック利用マニュアル</h1>
+    <section class="package-overview" data-package-overview aria-labelledby="overview-purpose">
+      <div class="overview-panel">
+        <p class="overview-name">Bubble</p>
+        <h1 class="overview-purpose" id="overview-purpose">せりふを吹き出しにする</h1>
+        <div class="overview-example" role="img" aria-label="「やあ！」というせりふが吹き出しに入る。">
+          <span class="overview-value">やあ！</span>
+          <span aria-hidden="true">→</span>
+          <span class="overview-speech">やあ！</span>
+        </div>
+      </div>
+    </section>
+    <p><a href="https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&amp;project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-bubble%2Fsamples%2Fsay-and-close-bubble.sb3">吹き出しのサンプルをエディターで開く</a></p>
+<h2>TurboWarp Bubble ブロック利用マニュアル</h2>
 <p>このマニュアルでは、<code>turbowarp-bubble</code>をTurboWarpのカスタム拡張機能として使い、SVG本体、文字、キャラクター表情、目パチ、口パク、「次へ」アイコンを組み合わせたBubbleを表示します。</p>
 <blockquote>
 <p><strong>紙芝居DSL 4.0集約ランタイム：</strong> 集約ランタイムのパレットで<strong>Bubble</strong>見出し直下のドキュメントボタンを押すと、このマニュアルを開けます。集約されたブロックも、ここで説明するstyle、配置、portrait、逐次表示、音声、待機、animation、clone、自動解放の動作を保ち、拡張機能別の名前空間とBubbleアイコンで由来を識別できます。</p>
@@ -2673,6 +2688,6 @@ pnpm docs:check
 <!-- The shared TurboWarp Plus header. It inserts itself at the top of the
      page in a shadow root, so it cannot disturb the styles below. -->
 <script type="module"
-        src="https://kubohiroya.github.io/turbowarp-plus-site-header/dist/auto.js"></script>
+        src="https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-plus-site-header@0.2.1/dist/auto.js"></script>
 </body>
 </html>
