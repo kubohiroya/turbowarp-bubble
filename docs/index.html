@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Block manual for TurboWarp Bubble, including shapes, placement, portraits, blinking, lip-sync, and the animated continue indicator.">
   <title>TurboWarp-Bubble Block Manual</title>
+  <link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/turbowarp-bubble/">
+  <link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/turbowarp-bubble/ja/">
+  <link rel="stylesheet" href="./assets/package-overview.css">
   <style>
     :root { color-scheme: light dark; --ink: #25283a; --muted: #667085; --accent: #d94b68; --accent-strong: #b83255; --accent-soft: #fff0f4; --line: #d9deea; --panel: #fff; --page: #f2f4f8; --code: #25283a; }
     @media (prefers-color-scheme: dark) { :root { --ink: #f7edf1; --muted: #c8bcc2; --accent: #ff8ca3; --accent-strong: #ffb2c1; --accent-soft: #48252f; --line: #50434a; --panel: #211c20; --page: #151215; --code: #100d10; } }
@@ -58,7 +61,19 @@
     </div>
   </header>
   <main id="manual" class="manual">
-<h1>TurboWarp-Bubble Block Manual</h1>
+    <section class="package-overview" data-package-overview aria-labelledby="overview-purpose">
+      <div class="overview-panel">
+        <p class="overview-name">Bubble</p>
+        <h1 class="overview-purpose" id="overview-purpose">Show speech bubbles.</h1>
+        <div class="overview-example" role="img" aria-label="The line Hi! appears inside a speech bubble.">
+          <span class="overview-value">Hi!</span>
+          <span aria-hidden="true">→</span>
+          <span class="overview-speech">Hi!</span>
+        </div>
+      </div>
+    </section>
+    <p><a href="https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&amp;project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-bubble%2Fsamples%2Fsay-and-close-bubble.sb3">Open the speech bubble sample in the editor</a></p>
+<h2>TurboWarp-Bubble Block Manual</h2>
 <p>This manual explains how to use <code>turbowarp-bubble</code> as an unsandboxed TurboWarp custom extension. A Bubble combines an SVG body, text, a character portrait, blinking and lip-sync layers, and an animated continue indicator.</p>
 <blockquote>
 <p><strong>Kamishibai DSL 4.0 bundle:</strong> In the combined runtime palette, click the documentation button directly below the <strong>Bubble</strong> member heading to open this manual. The bundled blocks keep the styles, placement, portrait, reveal, audio, wait, animation, clone, and cleanup behavior documented here; their member namespace and Bubble icon identify their origin.</p>
@@ -2673,6 +2688,6 @@ pnpm docs:check
 <!-- The shared TurboWarp Plus header. It inserts itself at the top of the
      page in a shadow root, so it cannot disturb the styles below. -->
 <script type="module"
-        src="https://kubohiroya.github.io/turbowarp-plus-site-header/dist/auto.js"></script>
+        src="https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-plus-site-header@0.2.1/dist/auto.js"></script>
 </body>
 </html>
