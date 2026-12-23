@@ -14,11 +14,11 @@
 
 ## 最小デモ
 
-[Open in TurboWarp Editor](https://turbowarp.org/editor?project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-bubble%2Fsamples%2Fsay-and-close-bubble.sb3) · [Download SB3](https://kubohiroya.github.io/turbowarp-bubble/samples/say-and-close-bubble.sb3)
+[Open in TurboWarp Plus Editor](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-bubble%2Fsamples%2Fsay-and-close-bubble.sb3) · [Download SB3](https://kubohiroya.github.io/turbowarp-bubble/samples/say-and-close-bubble.sb3)
 
 緑の旗で吹き出しが表示され、Spaceで閉じて描画資源を解放します。停止後も緑の旗から再実行できます。
 
-公式TurboWarp Editorでカスタム拡張の確認画面の **Run extension without sandbox** をチェックし、**Allow** を選択してください。SB3はこのリポジトリの配布JSを内包します。 文字のみの表示は内蔵レイアウトを使い、SVG Text/Asset Cache/Async Inputの追加読み込みは不要です。
+SB3はこのリポジトリの配布JSを内包します。 文字のみの表示は内蔵レイアウトを使い、SVG Text/Asset Cache/Async Inputの追加読み込みは不要です。
 
 ## READMEの読み方
 
