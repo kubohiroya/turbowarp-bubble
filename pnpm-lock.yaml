@@ -19,8 +19,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.8.0)
       '@kubohiroya/turbowarp-asset-cache':
-        specifier: ^0.10.3
-        version: 0.10.3(@kubohiroya/turbowarp-named-data@0.9.0)
+        specifier: ^0.11.0
+        version: 0.11.0(@kubohiroya/turbowarp-named-data@0.10.0)
       '@kubohiroya/turbowarp-async-input':
         specifier: ^0.16.0
         version: 0.16.0
@@ -142,11 +142,11 @@ packages:
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
-  '@kubohiroya/turbowarp-asset-cache@0.10.3':
-    resolution: {integrity: sha512-fYZjunWYaoMYag3EdzTXYvMExrB9aftcqAOai7BiFF4UVdPzZR+C92d7pwIheIPZAw8wE4UZu0Ej8q8diMsHmg==}
+  '@kubohiroya/turbowarp-asset-cache@0.11.0':
+    resolution: {integrity: sha512-GPIwxIJ6A1dZTOQ86CH0bGVv08xJ70SojSrtt63uGARmSsoIXBp/DCqufO1JNYLEupFxrVXvOWNgZ3rmSDqxbA==}
     engines: {node: ^22.18.0 || >=24}
     peerDependencies:
-      '@kubohiroya/turbowarp-named-data': ^0.9.0
+      '@kubohiroya/turbowarp-named-data': ^0.10.0
 
   '@kubohiroya/turbowarp-async-input@0.16.0':
     resolution: {integrity: sha512-O+3pA+HBJ/XRvECx42Rk9P4tDT+NVGD2i0qGiaQRVrcOcQC5slDd1GTWYjrDj6w8L472ldG6icOAYccuDDPEiQ==}
@@ -176,9 +176,9 @@ packages:
     resolution: {integrity: sha512-EnCeCZOUzMxSZQcWH1JTgDcvehRy5VtQ/GZYQfTZuSbMorwStfcb+26dMPUQSzSnWsSIAsOECUMZARAxFrQ+hg==}
     engines: {node: ^22.18.0 || >=24}
 
-  '@kubohiroya/turbowarp-named-data@0.9.0':
-    resolution: {integrity: sha512-Kk9wWQd8DORKXAwGNcDcdlvPQNtFKJQFv/ltM9l4CTFUkEXfVrGgrTz+pJuSwLhE3QDXDi8ox+jvMKS+3qCS7w==}
-    engines: {node: '>=24'}
+  '@kubohiroya/turbowarp-named-data@0.10.0':
+    resolution: {integrity: sha512-rp2mBezJTp0kf85Zaz8LeB24eUKSdSyIjUxaf8UQ7YYerrGaZeTY7FXpdyubyih4CDQTwbXWrEFF3goys0pqtA==}
+    engines: {node: ^22.18.0 || >=24}
 
   '@kubohiroya/turbowarp-runtime-expression@0.13.2':
     resolution: {integrity: sha512-2v9z8Ft5wgUKrimc1U0NmnQUQjxv7KvkbMCjp6UmKX1kV0nCuE8Dbm+amGaE0mrFXh+Jh2Be+/F+Pz6BTkIXDg==}
@@ -1151,9 +1151,9 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
-  '@kubohiroya/turbowarp-asset-cache@0.10.3(@kubohiroya/turbowarp-named-data@0.9.0)':
+  '@kubohiroya/turbowarp-asset-cache@0.11.0(@kubohiroya/turbowarp-named-data@0.10.0)':
     dependencies:
-      '@kubohiroya/turbowarp-named-data': 0.9.0
+      '@kubohiroya/turbowarp-named-data': 0.10.0
 
   '@kubohiroya/turbowarp-async-input@0.16.0': {}
 
@@ -1171,7 +1171,7 @@ snapshots:
 
   '@kubohiroya/turbowarp-extension-manifest@0.10.2': {}
 
-  '@kubohiroya/turbowarp-named-data@0.9.0': {}
+  '@kubohiroya/turbowarp-named-data@0.10.0': {}
 
   '@kubohiroya/turbowarp-runtime-expression@0.13.2': {}
 
