@@ -15,8 +15,8 @@ The complete input-wait example uses five extensions. Add Temporary Variables fr
 |     1 | Temporary Variables       | Add from the TurboWarp extension library                                                                  |
 |     2 | Async Input 0.16.0        | `https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-async-input@0.16.0/dist/async-input.js`               |
 |     3 | Runtime Expression 0.13.2 | `https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-runtime-expression@0.13.2/dist/runtime-expression.js` |
-|     4 | Asset Cache 0.10.3        | `https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-asset-cache@0.10.3/dist/asset-cache.js`               |
-|     5 | Bubble 0.26.1             | `https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-bubble@0.26.1/dist/turbowarp-bubble.js`               |
+|     4 | Asset Cache 0.11.0        | `https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-asset-cache@0.11.0/dist/asset-cache.js`               |
+|     5 | Bubble 0.27.0             | `https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-bubble@0.27.0/dist/turbowarp-bubble.js`               |
 
 To try a development build, load this repository's `dist/turbowarp-bubble.js` as a local custom extension. Bubble reports an explicit error if the renderer lacks the default SVG overlay APIs, if an image/media feature is used without Asset Cache, or if Async Input or Runtime Expression is missing when it starts a condition-based Bubble wait. The lower-level Composition API can inject another text capability.
 
@@ -329,7 +329,7 @@ Saved projects using the former `say/think [MESSAGE] with bubble style [STYLE]` 
 
 | Symptom                              | Cause and solution                                                              |
 | ------------------------------------ | ------------------------------------------------------------------------------- |
-| Asset Cache required error           | Load Asset Cache 0.10.3 without sandbox before using image/media assets         |
+| Asset Cache required error           | Load Asset Cache 0.11.0 without sandbox before using image/media assets         |
 | SVG overlay backend error            | Use a host with `renderer.addOverlay()` or explicitly select `scratch-render`   |
 | Async Input required error           | Load Async Input 0.3.x without sandbox before using the Bubble wait             |
 | Runtime Expression required error    | Load Runtime Expression 0.3.x without sandbox before using the Bubble wait      |
