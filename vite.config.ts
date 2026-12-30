@@ -1,6 +1,8 @@
 import { turboWarpExtension } from "@kubohiroya/vite-plugin-turbowarp-extension";
 import { defineConfig } from "vite";
 import { extensionManifestPlugin } from "@kubohiroya/turbowarp-extension-manifest";
+import { extensionDistributionPlugin } from "@kubohiroya/turbowarp-extension-manifest/distribution-plugin";
+import packageJson from "./package.json" with { type: "json" };
 import definitions from "./src/block-definitions.json" with { type: "json" };
 import { extensionConfig, extensionDescriptions } from "./src/config.js";
 
@@ -15,6 +17,7 @@ export default defineConfig(({ command }) => ({
       author: extensionConfig.author,
       license: extensionConfig.license,
       unsandboxed: "required",
+      package: packageJson,
       fileName: `${extensionConfig.slug}.js`,
     }),
     extensionManifestPlugin({ id: extensionConfig.id, definitions }),
@@ -32,5 +35,10 @@ export default defineConfig(({ command }) => ({
         }
       },
     },
+    // An editor checks this file before it moves a project to another version.
+    extensionDistributionPlugin({
+      packageMetadata: packageJson,
+      settings: extensionConfig,
+    }),
   ],
 }));
