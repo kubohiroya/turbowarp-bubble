@@ -788,6 +788,235 @@ var block_definitions_default$1 = {
     }
   }
 };
+//#endregion
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-extension-data-editor@0.13.8_react@18.3.1/node_modules/@kubohiroya/turbowarp-extension-data-editor/dist/fixed-input-schema.js
+var numberToken$1 = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/u;
+var invalidNumber = Object.freeze({
+  kind: "invalid",
+  code: "fixed-number-input-invalid"
+});
+/**
+* Parse a NEW numeric draft according to NP-finite-new-input-v1.
+* Never apply this to opening/no-op raw values or use it as an owner validator.
+* Keep the validated token so negative zero, precision and exponent spelling survive.
+*/
+function parseFixedNumberInput(input) {
+  if (typeof input === "number") {
+    if (!Number.isFinite(input)) return invalidNumber;
+    return Object.freeze({
+      kind: "valid",
+      token: Object.is(input, -0) ? "-0" : String(input),
+      value: input
+    });
+  }
+  if (typeof input !== "string") return invalidNumber;
+  const token = input.trim();
+  if (!numberToken$1.test(token)) return invalidNumber;
+  const value = Number(token);
+  return Number.isFinite(value) ? Object.freeze({
+    kind: "valid",
+    token,
+    value
+  }) : invalidNumber;
+}
+//#endregion
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-extension-data-editor@0.13.8_react@18.3.1/node_modules/@kubohiroya/turbowarp-extension-data-editor/dist/fixed-input-owner.js
+var revision = "fixed-inputs-v1";
+var schemaPath = "schemas/block-editor-fixed-inputs.schema.json";
+var isNumeric = (schema) => schema.type === "number" || schema.type === "integer";
+/** Saved spellings such as `001` are projections only. A blank or nonfinite field stays readonly. */
+function readNumber(value) {
+  if (typeof value !== "string" && typeof value !== "number" || typeof value === "string" && value.trim() === "") throw new TypeError("Invalid numeric projection.");
+  const number = Number(value);
+  if (!Number.isFinite(number)) throw new TypeError("Invalid numeric projection.");
+  return number;
+}
+function accepts(schema, candidate) {
+  if (!isNumeric(schema)) return typeof candidate === "string" && schema.enum.includes(candidate);
+  let number;
+  try {
+    number = readNumber(candidate);
+  } catch (_a) {
+    return false;
+  }
+  return (schema.type !== "integer" || Number.isInteger(number)) && (schema.minimum === void 0 || number >= schema.minimum) && (schema.maximum === void 0 || number <= schema.maximum) && (schema.exclusiveMinimum === void 0 || number > schema.exclusiveMinimum) && (!schema.enum || schema.enum.includes(number));
+}
+function schemaBundle(owner, opcode, argument, schema) {
+  const { repository } = owner;
+  const source = {
+    repository,
+    path: schemaPath,
+    symbol: `/$defs/${opcode}/properties/${argument}`
+  };
+  return {
+    identity: {
+      ownerId: repository,
+      contractId: `${opcode}.${argument}`,
+      revision,
+      variantId: "fixed"
+    },
+    dialect: "draft-07",
+    root: {
+      retrievalUri: `${owner.schemas.$id}?binding=${opcode}.${argument}`,
+      document: schema,
+      artifact: {
+        role: "canonical-schema",
+        source
+      }
+    },
+    resources: [],
+    provenance: {
+      canonicalSources: [
+        source,
+        {
+          repository,
+          path: "src/block-definitions.json"
+        },
+        {
+          repository,
+          path: "src/extension.ts",
+          symbol: opcode
+        }
+      ],
+      generatedFiles: [],
+      referenceSchemas: [],
+      generationSources: []
+    }
+  };
+}
+function binding(owner, opcode, argument, schema) {
+  const numeric = isNumeric(schema);
+  const { projectChoice = (_opcode, _argument, value) => value, validate = () => true } = owner;
+  return {
+    argument,
+    schemaBundle: schemaBundle(owner, opcode, argument, schema),
+    control: numeric ? { kind: "number" } : {
+      kind: "enum",
+      choices: schema.enum.map((value) => ({
+        value,
+        label: String(value)
+      }))
+    },
+    read(value) {
+      if (numeric) return readNumber(value);
+      if (typeof value !== "string") throw new TypeError("Invalid string projection.");
+      return projectChoice(opcode, argument, value);
+    },
+    encode(value) {
+      if (numeric) {
+        const parsed = parseFixedNumberInput(value);
+        if (parsed.kind !== "valid") throw new TypeError("Invalid new number.");
+        return parsed.token;
+      }
+      if (typeof value !== "string" || !schema.enum.includes(value)) throw new TypeError("Invalid new enum value.");
+      return value;
+    },
+    validateCandidate(candidate, _context, snapshot) {
+      return accepts(schema, candidate) && validate(opcode, argument, candidate, snapshot) ? [] : [{
+        path: argument,
+        message: "Check this value before saving."
+      }];
+    }
+  };
+}
+/** Registers at once, and again for each project until disposed. */
+function startRegistration(scratch, runtime, definitions) {
+  const { gui = {} } = scratch || {};
+  const api = gui.blockEditors;
+  if (!api || api.apiVersion !== 1 || typeof api.registerFixedInputEditor !== "function") return void 0;
+  const events = runtime || {};
+  const removers = [];
+  let registered = false;
+  let disposed = false;
+  let between = false;
+  const release = () => {
+    registered = false;
+    for (const remove of removers.splice(0).reverse()) remove();
+  };
+  const register = () => {
+    if (disposed || registered) return;
+    registered = true;
+    try {
+      for (const definition of definitions) {
+        const remove = api.registerFixedInputEditor(definition);
+        if (typeof remove !== "function") throw new TypeError("Invalid fixed input registration disposer.");
+        removers.push(remove);
+      }
+    } catch (error) {
+      release();
+      throw error;
+    }
+  };
+  const restore = () => {
+    between = false;
+    try {
+      register();
+    } catch (error) {
+      console.error("Fixed input editors were not registered again:", error);
+    }
+  };
+  const suspend = () => {
+    between = true;
+    release();
+  };
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    if (events.off) {
+      events.off("RUNTIME_DISPOSED", suspend);
+      events.off("PROJECT_LOADED", restore);
+    }
+    release();
+  };
+  try {
+    register();
+    if (events.on) {
+      events.on("RUNTIME_DISPOSED", suspend);
+      events.on("PROJECT_LOADED", restore);
+    }
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+  return {
+    register,
+    betweenProjects: () => between,
+    dispose
+  };
+}
+/**
+* Registers `definitions` again for each project, until disposed. An extension that does this itself
+* must stop, or its editors are registered twice. Returns `undefined` without GUI support.
+*/
+function registerFixedInputDefinitions(scratch, runtime, definitions) {
+  const registration = startRegistration(scratch, runtime, definitions);
+  return registration && registration.dispose;
+}
+/** Builds and registers the fixed-input editors of an extension from its ID, its schemas and its own rules. */
+function createFixedInputOwnerEditors(owner) {
+  const { extensionId, repository } = owner;
+  const options = () => Object.entries(owner.schemas.$defs).map(([opcode, { properties }]) => ({
+    apiVersion: 1,
+    extensionId,
+    editorId: `${extensionId}.fixed.${opcode}`,
+    opcodes: [`${extensionId}_${opcode}`],
+    contractId: `${repository}.${opcode}.fixed`,
+    contractRevision: revision,
+    validationContext: () => ({
+      consumerId: repository,
+      nowMs: 0,
+      settings: null
+    }),
+    bindings: Object.entries(properties).map(([argument, schema]) => binding(owner, opcode, argument, schema))
+  }));
+  return {
+    options,
+    register(scratch, runtime, visibleBlocks) {
+      const visible = new Set(visibleBlocks.map((block) => `${extensionId}_${(block || {}).opcode}`));
+      return registerFixedInputDefinitions(scratch, runtime, options().filter(({ opcodes }) => opcodes.some((opcode) => visible.has(opcode))));
+    }
+  };
+}
 var block_editor_fixed_inputs_schema_default$1 = {
   $schema: "http://json-schema.org/draft-07/schema#",
   $id: "https://kubohiroya.github.io/turbowarp-bubble/schemas/block-editor-fixed-inputs.schema.json",
@@ -1114,29 +1343,6 @@ var block_editor_fixed_inputs_schema_default$1 = {
 };
 //#endregion
 //#region src/fixed-input-editors.ts
-var contracts$1 = block_editor_fixed_inputs_schema_default$1.$defs;
-var repository$1 = "turbowarp-bubble";
-var canonicalSource$1 = {
-  repository: repository$1,
-  path: "schemas/block-editor-fixed-inputs.schema.json"
-};
-var contractRevision$1 = "fixed-inputs-v1";
-var numberToken$1 = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/u;
-/** New input only: never run this strict lexical policy over unmodified raw fields. */
-function fixedNumber$1(value) {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value !== "string" || !numberToken$1.test(value.trim())) throw new TypeError("Invalid fixed number.");
-  const number = Number(value);
-  if (!Number.isFinite(number)) throw new TypeError("Invalid fixed number.");
-  return number;
-}
-function existingNumber$1(value) {
-  if (typeof value !== "string" && typeof value !== "number") throw new TypeError("Invalid numeric projection.");
-  if (typeof value === "string" && value.trim() === "") throw new TypeError("Unprojected existing numeric field.");
-  const number = Number(value);
-  if (!Number.isFinite(number)) throw new TypeError("Invalid numeric projection.");
-  return number;
-}
 function normalizeChoice$1(opcode, argument, value) {
   const trimmed = value.trim();
   if ([
@@ -1155,181 +1361,55 @@ function normalizeChoice$1(opcode, argument, value) {
   }
   return trimmed;
 }
-function bundle$1(opcode, argument) {
-  const source = {
-    ...canonicalSource$1,
-    symbol: `/$defs/${opcode}/properties/${argument}`
-  };
-  return {
-    identity: {
-      ownerId: repository$1,
-      contractId: `${opcode}.${argument}`,
-      revision: contractRevision$1,
-      variantId: "fixed"
+var editors = createFixedInputOwnerEditors({
+  extensionId: extensionConfig$1.id,
+  repository: "turbowarp-bubble",
+  schemas: block_editor_fixed_inputs_schema_default$1,
+  projectChoice: normalizeChoice$1
+});
+/** TIMEOUT applies only to the triggers that use it. */
+var closePolicy = {
+  readOnlyArguments: ["CONDITION"],
+  dependencies: [{
+    selector: "TRIGGER",
+    dependents: ["TIMEOUT"]
+  }],
+  branchPolicies: [{
+    selector: "TRIGGER",
+    normalize: {
+      trim: true,
+      lowercase: true
     },
-    dialect: "draft-07",
-    root: {
-      retrievalUri: `${block_editor_fixed_inputs_schema_default$1.$id}?binding=${opcode}.${argument}`,
-      document: contracts$1[opcode].properties[argument],
-      artifact: {
-        role: "canonical-schema",
-        source
-      }
-    },
-    resources: [],
-    provenance: {
-      canonicalSources: [
-        source,
-        {
-          repository: repository$1,
-          path: "src/block-definitions.json"
-        },
-        {
-          repository: repository$1,
-          path: "src/extension.ts",
-          symbol: opcode
-        }
-      ],
-      generatedFiles: [],
-      referenceSchemas: [],
-      generationSources: []
-    }
-  };
-}
-function fixedInputEditorOptions$1() {
-  return Object.entries(contracts$1).map(([opcode, contract]) => {
-    const bindings = Object.entries(contract.properties).map(([argument, schema]) => ({
-      argument,
-      schemaBundle: bundle$1(opcode, argument),
-      control: schema.enum ? {
-        kind: "enum",
-        choices: schema.enum.map((value) => ({
-          value,
-          label: value
-        }))
-      } : { kind: schema.type === "number" || schema.type === "integer" ? "number" : "color" },
-      read(value) {
-        if (schema.type === "number" || schema.type === "integer") return existingNumber$1(value);
-        if (typeof value !== "string") throw new TypeError("Invalid string projection.");
-        return schema.enum ? normalizeChoice$1(opcode, argument, value) : value;
-      },
-      encode(value) {
-        if (schema.type === "number" || schema.type === "integer") {
-          fixedNumber$1(value);
-          return typeof value === "number" ? Object.is(value, -0) ? "-0" : String(value) : value.trim();
-        }
-        if (typeof value !== "string") throw new TypeError("Invalid fixed string.");
-        return value;
-      },
-      validateCandidate(candidate) {
-        let valid;
-        try {
-          if (schema.type === "number" || schema.type === "integer") {
-            const number = existingNumber$1(candidate);
-            valid = (schema.type !== "integer" || Number.isInteger(number)) && (schema.minimum === void 0 || number >= schema.minimum) && (schema.maximum === void 0 || number <= schema.maximum) && (schema.exclusiveMinimum === void 0 || number > schema.exclusiveMinimum);
-          } else valid = typeof candidate === "string" && (schema.enum ? schema.enum.includes(candidate) : new RegExp(schema.pattern, "u").test(candidate));
-        } catch {
-          valid = false;
-        }
-        return valid ? [] : [{
-          path: argument,
-          message: "Check this value before saving."
-        }];
-      }
-    }));
-    return {
-      apiVersion: 1,
-      extensionId: extensionConfig$1.id,
-      editorId: `${extensionConfig$1.id}.fixed.${opcode}`,
-      opcodes: [`${extensionConfig$1.id}_${opcode}`],
-      contractId: `${repository$1}.${opcode}.fixed`,
-      contractRevision: contractRevision$1,
-      bindings,
-      validationContext: () => ({
-        consumerId: repository$1,
-        nowMs: 0,
-        settings: null
-      }),
-      ...opcode === "defineBubbleClosePolicy" ? {
-        readOnlyArguments: ["CONDITION"],
-        dependencies: [{
-          selector: "TRIGGER",
-          dependents: ["TIMEOUT"]
-        }],
-        branchPolicies: [{
-          selector: "TRIGGER",
-          normalize: {
-            trim: true,
-            lowercase: true
-          },
-          cases: [
-            {
-              values: ["condition"],
-              activeDependents: [],
-              requireOnSelectorChange: [{
-                argument: "CONDITION",
-                rule: "nonempty-string"
-              }]
-            },
-            {
-              values: ["timeout"],
-              activeDependents: ["TIMEOUT"]
-            },
-            {
-              values: ["condition-or-timeout"],
-              activeDependents: ["TIMEOUT"],
-              requireOnSelectorChange: [{
-                argument: "CONDITION",
-                rule: "nonempty-string"
-              }]
-            }
-          ]
+    cases: [
+      {
+        values: ["condition"],
+        activeDependents: [],
+        requireOnSelectorChange: [{
+          argument: "CONDITION",
+          rule: "nonempty-string"
         }]
-      } : {}
-    };
-  });
-}
+      },
+      {
+        values: ["timeout"],
+        activeDependents: ["TIMEOUT"]
+      },
+      {
+        values: ["condition-or-timeout"],
+        activeDependents: ["TIMEOUT"],
+        requireOnSelectorChange: [{
+          argument: "CONDITION",
+          rule: "nonempty-string"
+        }]
+      }
+    ]
+  }]
+};
+var fixedInputEditorOptions$1 = () => editors.options().map((options) => options.opcodes[0] === `${extensionConfig$1.id}_defineBubbleClosePolicy` ? {
+  ...options,
+  ...closePolicy
+} : options);
 /** Optional GUI capability; ordinary runtime/composition consumers do not load the editor. */
-function registerFixedInputEditors$1(scratch, runtime) {
-  const api = scratch.gui?.blockEditors;
-  if (api?.apiVersion !== 1 || typeof api.registerFixedInputEditor !== "function") return void 0;
-  const events = runtime;
-  const definitions = fixedInputEditorOptions$1();
-  const removers = [];
-  let state = "registered";
-  const release = () => {
-    for (const remove of removers.splice(0).reverse()) remove();
-  };
-  const register = () => {
-    try {
-      for (const options of definitions) removers.push(api.registerFixedInputEditor.call(api, options));
-    } catch (error) {
-      release();
-      throw error;
-    }
-  };
-  const releaseForRuntimeDispose = () => {
-    if (state !== "registered") return;
-    state = "released";
-    release();
-  };
-  const restoreAfterProjectLoad = () => {
-    if (state !== "released") return;
-    register();
-    state = "registered";
-  };
-  const dispose = () => {
-    if (state === "disposed") return;
-    state = "disposed";
-    events.off?.("RUNTIME_DISPOSED", releaseForRuntimeDispose);
-    events.off?.("PROJECT_LOADED", restoreAfterProjectLoad);
-    release();
-  };
-  register();
-  events.on?.("RUNTIME_DISPOSED", releaseForRuntimeDispose);
-  events.on?.("PROJECT_LOADED", restoreAfterProjectLoad);
-  return dispose;
-}
+var registerFixedInputEditors$1 = (scratch, runtime) => registerFixedInputDefinitions(scratch, runtime, fixedInputEditorOptions$1());
 //#endregion
 //#region src/placement.ts
 var bubbleDirectionNames = [
