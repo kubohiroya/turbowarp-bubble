@@ -83,9 +83,9 @@
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format && pnpm run test && pnpm run docs:check && pnpm run check:dist && pnpm run types:composition:check && pnpm run repo:check && pnpm run pack:check && pnpm run samples:check",
     "prepack": "pnpm run check",
     "test:fixed-inputs:native": "node --test tests/fixed-inputs.native.mjs",
-    "samples:build": "node scripts/build-samples.mjs",
-    "samples:check": "node scripts/build-samples.mjs --check && node --test scripts/verify-samples.mjs",
-    "pages:build": "node scripts/prepare-pages.mjs"
+    "samples:build": "turbowarp-extension-tools samples build",
+    "samples:check": "turbowarp-extension-tools samples check",
+    "pages:build": "turbowarp-extension-tools pages"
   },
   "peerDependencies": {
     "@kubohiroya/turbowarp-asset-cache": "^0.11.0",
@@ -109,6 +109,7 @@
     "@kubohiroya/turbowarp-async-input": "^0.16.0",
     "@kubohiroya/turbowarp-extension-data-editor": "^0.13.8",
     "@kubohiroya/turbowarp-extension-manifest": "^0.11.0",
+    "@kubohiroya/turbowarp-extension-tools": "^0.1.2",
     "@kubohiroya/turbowarp-runtime-expression": "^0.13.2",
     "@kubohiroya/vite-plugin-turbowarp-extension": "^1.1.0",
     "@types/node": "^26.1.2",
