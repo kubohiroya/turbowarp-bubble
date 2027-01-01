@@ -107,7 +107,7 @@
     "@eslint/js": "^10.0.1",
     "@kubohiroya/turbowarp-asset-cache": "^0.11.0",
     "@kubohiroya/turbowarp-async-input": "^0.16.0",
-    "@kubohiroya/turbowarp-extension-data-editor": "^0.11.9",
+    "@kubohiroya/turbowarp-extension-data-editor": "^0.13.8",
     "@kubohiroya/turbowarp-extension-manifest": "^0.11.0",
     "@kubohiroya/turbowarp-runtime-expression": "^0.13.2",
     "@kubohiroya/vite-plugin-turbowarp-extension": "^1.1.0",
