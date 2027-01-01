@@ -4,7 +4,7 @@
 // By: Hiroya Kubo
 // License: MPL-2.0
 // Unsandboxed: required
-// Version: 0.27.1
+// Version: 0.27.2
 // Package: @kubohiroya/turbowarp-bubble
 // Repository: https://github.com/kubohiroya/turbowarp-bubble
 // Description[ja]: 立ち絵のアニメーションや入力待ちの表示を伴う吹き出しを、重ねて表示します。
@@ -14529,7 +14529,7 @@ var builtInBubbleStyles = Object.freeze([Object.freeze({
   textStyle: "default"
 })]);
 var EXTENSION_DOCS_URI = "https://kubohiroya.github.io/turbowarp-bubble/";
-var EXTENSION_VERSION = "0.27.1";
+var EXTENSION_VERSION = "0.27.2";
 var BLOCK_ICON_URI = extensionConfig$1.blockIconURI;
 function extensionError(message) {
   const error = /* @__PURE__ */ new Error(`[Bubble] ${message}`);
