@@ -6,4 +6,4 @@
 
 SB3はこのリポジトリの配布JSを内包します。 文字のみの表示は内蔵レイアウトを使い、SVG Text/Asset Cache/Async Inputの追加読み込みは不要です。
 
-`say-and-close-bubble/project.json` とSVGが編集用ソースです。`samples/manifest.json` が配布設定と期待値です。編集後はNode.js 26で `node scripts/build-samples.mjs`、`node scripts/build-samples.mjs --check`、`node --test scripts/verify-samples.mjs` を実行し、生成SB3をコミットしてください。`node scripts/prepare-pages.mjs` は既存docs/distと配布ファイルを `_site` に配置します。本体フラグの既定値は変更しません。
+`say-and-close-bubble/project.json` とSVGが編集用ソースです。`samples/manifest.json` が配布設定と期待値です。編集後はNode.js 26で `pnpm run samples:build`、`pnpm run samples:check` を実行し、生成SB3をコミットしてください。`pnpm run pages:build` は既存docs/distと配布ファイルを `_site` に配置します。本体フラグの既定値は変更しません。
