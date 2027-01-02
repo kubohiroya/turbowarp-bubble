@@ -1,3 +1,4 @@
+import { installSpeech } from "./speech.js";
 import definitions from "./block-definitions.json";
 import { registerFixedInputEditors } from "./fixed-input-editors.js";
 import {
@@ -128,7 +129,7 @@ const builtInBubbleStyles: readonly BubbleStyleInput[] = Object.freeze([
 ]);
 export const EXTENSION_DOCS_URI =
   "https://kubohiroya.github.io/turbowarp-bubble/";
-export const EXTENSION_VERSION = "0.27.2";
+export const EXTENSION_VERSION = "0.27.3";
 export const BLOCK_ICON_URI = extensionConfig.blockIconURI;
 
 function extensionError(message: string): Error {
@@ -148,6 +149,7 @@ export class BubbleExtension implements TurboWarpExtension {
   private readonly waits = new Map<string, PendingBubbleWait>();
   private readonly waitScheduler: BubbleScheduler;
   private composition: BubbleComposition | null = null;
+  private readonly removeSpeech: (() => void) | undefined;
   private disposed = false;
   private fixedEditorsDispose: (() => void) | undefined;
 
@@ -158,6 +160,7 @@ export class BubbleExtension implements TurboWarpExtension {
     if (!runtime) throw extensionError("TurboWarp runtime is unavailable.");
     this.runtime = runtime;
     this.options = options;
+    this.removeSpeech = installSpeech(runtime, this.styles);
     this.waitScheduler =
       options.scheduler ??
       Object.freeze({
@@ -838,6 +841,7 @@ export class BubbleExtension implements TurboWarpExtension {
   private async disposeBubbles(): Promise<void> {
     if (this.disposed) return;
     this.disposed = true;
+    this.removeSpeech?.();
     this.cancelAllWaits("Bubble extension was disposed.");
     if (this.composition) await this.composition.dispose();
     this.handles.clear();
