@@ -1943,3 +1943,50 @@ it("configures indicator crossfade and blink through blocks on Scratch Render", 
     vi.useRealTimers();
   }
 });
+
+describe("stage speech snapshots", () => {
+  const key = Symbol.for("@kubohiroya/turbowarp-bubble/speech/v1");
+  it("renders a detached named style, wraps and escapes text, and resets with the project", async () => {
+    const harness = createRuntime();
+    const extension = createScratchRenderExtension(harness.runtime);
+    const port = Reflect.get(harness.runtime, key);
+    expect(
+      Object.getOwnPropertyDescriptor(harness.runtime, key)?.enumerable,
+    ).toBe(false);
+    expect(port.get("missing")).toBeUndefined();
+    extension.defineBubbleStyle({ STYLE: "hint", TEXT_STYLE: "default" });
+    extension.setBubbleVisualStyle({ STYLE: "hint", VISUAL_STYLE: "WAVY" });
+    const render = port.get("hint");
+    extension.setBubbleVisualStyle({ STYLE: "hint", VISUAL_STYLE: "NORMAL" });
+    const text = "鍵を拾おう。<script>";
+    const measure = (s: string) => [...s].length * 12;
+    const frame = render(text, 140, measure);
+    expect(frame.svg).toContain('data-bubble-style="WAVY"');
+    expect(frame.svg).not.toContain("<script>");
+    expect(frame.svg).toContain("&lt;");
+    expect(frame.svg.match(/<text /g).length).toBeGreaterThan(1);
+    expect(frame.svg).toContain(
+      `width="${frame.width}" height="${frame.height}"`,
+    );
+    expect(port.get("hint")("A", 140, measure).svg).toContain(
+      'data-bubble-style="NORMAL"',
+    );
+    expect(harness.created).toHaveLength(0);
+    harness.emit("RUNTIME_DISPOSED");
+    expect(port.get("hint")).toBeUndefined();
+    expect(port.get("think")("A", 240, measure).svg).toContain(
+      'data-bubble-style="THINKING"',
+    );
+    await extension.dispose();
+    expect(Reflect.has(harness.runtime, key)).toBe(false);
+  });
+  it("keeps the current instance installed when a replaced extension exits", async () => {
+    const harness = createRuntime();
+    const first = createScratchRenderExtension(harness.runtime);
+    const second = createScratchRenderExtension(harness.runtime);
+    const current = Reflect.get(harness.runtime, key);
+    await first.dispose();
+    expect(Reflect.get(harness.runtime, key)).toBe(current);
+    await second.dispose();
+  });
+});

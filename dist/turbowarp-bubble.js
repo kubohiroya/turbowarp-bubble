@@ -4,7 +4,7 @@
 // By: Hiroya Kubo
 // License: MPL-2.0
 // Unsandboxed: required
-// Version: 0.27.2
+// Version: 0.27.3
 // Package: @kubohiroya/turbowarp-bubble
 // Repository: https://github.com/kubohiroya/turbowarp-bubble
 // Description[ja]: 立ち絵のアニメーションや入力待ちの表示を伴う吹き出しを、重ねて表示します。
@@ -46,1574 +46,6 @@ var extensionConfig$1 = {
   unsandboxed: true,
   blockIconURI: `data:image/svg+xml,${encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><path d=\"M9 8h17a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5H18l-7 5v-5H9a5 5 0 0 1-5-5v-7a5 5 0 0 1 5-5z\" fill=\"#59C059\"/><path d=\"M29 23h10a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5h-6l-6 4v-4a5 5 0 0 1-3-5v-5a5 5 0 0 1 5-5z\" fill=\"#4C97FF\"/></svg>")}`
 };
-var block_definitions_default$1 = {
-  extensionName: "Bubble",
-  blocks: [
-    {
-      "opcode": "defineBubbleStyle",
-      "blockType": "COMMAND",
-      "text": "define bubble style [STYLE] using text style [TEXT_STYLE]",
-      "description": "Defines or replaces a bubble style. The default text style without further settings uses the Scratch-compatible basic profile.",
-      "arguments": {
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        },
-        "TEXT_STYLE": {
-          "type": "STRING",
-          "defaultValue": "default"
-        }
-      }
-    },
-    {
-      "opcode": "defineBubbleClosePolicy",
-      "blockType": "COMMAND",
-      "text": "define bubble close policy [POLICY] trigger [TRIGGER] condition [CONDITION] timeout [TIMEOUT] seconds",
-      "description": "Defines or replaces a named close policy. The trigger explicitly selects a condition, a timeout, or whichever happens first.",
-      "arguments": {
-        "POLICY": {
-          "type": "STRING",
-          "defaultValue": "advance-or-timeout"
-        },
-        "TRIGGER": {
-          "type": "STRING",
-          "defaultValue": "condition-or-timeout",
-          "menu": "closePolicyTrigger"
-        },
-        "CONDITION": {
-          "type": "STRING",
-          "defaultValue": "input == \"pressed\""
-        },
-        "TIMEOUT": {
-          "type": "NUMBER",
-          "defaultValue": 10
-        }
-      }
-    },
-    {
-      "opcode": "setBubblePlacement",
-      "blockType": "COMMAND",
-      "text": "set bubble placement [PLACEMENT] for bubble style [STYLE]",
-      "description": "Sets an actor-relative direction/angle or a background-relative region. Direction aliases and Scratch-style degrees from 0 through 360 are accepted.",
-      "arguments": {
-        "PLACEMENT": {
-          "type": "STRING",
-          "defaultValue": "up-right",
-          "menu": "placement"
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setPortraitBase",
-      "blockType": "COMMAND",
-      "text": "set portrait base [ASSET] for bubble style [STYLE]",
-      "description": "Sets the registered image asset used as the portrait base. An empty asset removes the complete portrait.",
-      "arguments": {
-        "ASSET": {
-          "type": "STRING",
-          "defaultValue": "HeroFace"
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setPortraitLayout",
-      "blockType": "COMMAND",
-      "text": "set portrait [PLACEMENT] offset x [X] y [Y] zoom [ZOOM] % corner radius [RADIUS] px for bubble style [STYLE]",
-      "description": "Places the portrait at a bubble edge or corner with a local offset, zoom, and rounded corners. NONE removes the portrait.",
-      "arguments": {
-        "PLACEMENT": {
-          "type": "STRING",
-          "defaultValue": "left",
-          "menu": "portraitPlacement"
-        },
-        "X": {
-          "type": "NUMBER",
-          "defaultValue": 0
-        },
-        "Y": {
-          "type": "NUMBER",
-          "defaultValue": 0
-        },
-        "ZOOM": {
-          "type": "NUMBER",
-          "defaultValue": 100
-        },
-        "RADIUS": {
-          "type": "NUMBER",
-          "defaultValue": 0
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setBubbleDistance",
-      "blockType": "COMMAND",
-      "text": "set bubble distance [DISTANCE] for bubble style [STYLE]",
-      "description": "Sets the distance from the actor bounds to the tail tip for actor-relative placement.",
-      "arguments": {
-        "DISTANCE": {
-          "type": "NUMBER",
-          "defaultValue": 12
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setBubbleVisualStyle",
-      "blockType": "COMMAND",
-      "text": "set bubble visual style [VISUAL_STYLE] for bubble style [STYLE]",
-      "description": "Sets the inseparable SVG body and tail or trail shape pair used by this bubble style.",
-      "arguments": {
-        "VISUAL_STYLE": {
-          "type": "STRING",
-          "defaultValue": "NORMAL",
-          "menu": "visualStyle"
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setBubbleTailLength",
-      "blockType": "COMMAND",
-      "text": "set bubble tail length [LENGTH] for bubble style [STYLE]",
-      "description": "Sets the nominal length from the bubble border to the tail tip for actor-relative placement.",
-      "arguments": {
-        "LENGTH": {
-          "type": "NUMBER",
-          "defaultValue": 18
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setBubbleOffset",
-      "blockType": "COMMAND",
-      "text": "set bubble offset x [X] y [Y] scale [SCALE] % for bubble style [STYLE]",
-      "description": "Offsets and scales the bubble body while keeping scale-only actor distance constant.",
-      "arguments": {
-        "X": {
-          "type": "NUMBER",
-          "defaultValue": 0
-        },
-        "Y": {
-          "type": "NUMBER",
-          "defaultValue": 0
-        },
-        "SCALE": {
-          "type": "NUMBER",
-          "defaultValue": 100
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setBlinkFrames",
-      "blockType": "COMMAND",
-      "text": "set blink frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]",
-      "description": "Sets comma-separated registered image assets for the portrait blink layer. An empty list removes blink animation.",
-      "arguments": {
-        "ASSETS": {
-          "type": "STRING",
-          "defaultValue": "EyesOpen,EyesClosed"
-        },
-        "SECONDS": {
-          "type": "NUMBER",
-          "defaultValue": .4
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setLipSyncFrames",
-      "blockType": "COMMAND",
-      "text": "set lip-sync frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]",
-      "description": "Sets comma-separated registered image assets for the portrait lip-sync layer. An empty list removes lip-sync animation.",
-      "arguments": {
-        "ASSETS": {
-          "type": "STRING",
-          "defaultValue": "MouthClosed,MouthOpen"
-        },
-        "SECONDS": {
-          "type": "NUMBER",
-          "defaultValue": .1
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setContinueFrames",
-      "blockType": "COMMAND",
-      "text": "set continue frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]",
-      "description": "Sets at least two comma-separated registered image assets for the awaiting-continue indicator. An empty list removes the indicator.",
-      "arguments": {
-        "ASSETS": {
-          "type": "STRING",
-          "defaultValue": "Next1,Next2"
-        },
-        "SECONDS": {
-          "type": "NUMBER",
-          "defaultValue": 1
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setContinueAnimation",
-      "blockType": "COMMAND",
-      "text": "set continue animation [MODE] period [SECONDS] seconds for bubble style [STYLE]",
-      "description": "Sets the full loop duration and crossfade or blink mode. Configure continue frames first. Defaults to a two-second crossfade loop.",
-      "arguments": {
-        "MODE": {
-          "type": "STRING",
-          "defaultValue": "crossfade",
-          "menu": "continueAnimationMode"
-        },
-        "SECONDS": {
-          "type": "NUMBER",
-          "defaultValue": 2
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setBubbleReveal",
-      "blockType": "COMMAND",
-      "text": "set bubble reveal unit [UNIT] every [SECONDS] seconds layout [LAYOUT] for bubble style [STYLE]",
-      "description": "Sets CHARACTER, WORD, LINE, or BLOCK sequential reveal. WORD uses the configured delimiters; DYNAMIC reflows as text grows and RESERVED reserves the final text size.",
-      "arguments": {
-        "UNIT": {
-          "type": "STRING",
-          "defaultValue": "CHARACTER",
-          "menu": "revealUnit"
-        },
-        "SECONDS": {
-          "type": "NUMBER",
-          "defaultValue": .05
-        },
-        "LAYOUT": {
-          "type": "STRING",
-          "defaultValue": "DYNAMIC",
-          "menu": "revealLayout"
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setBubbleWordDelimiters",
-      "blockType": "COMMAND",
-      "text": "set bubble word delimiters [DELIMITERS] show [SHOW] for bubble style [STYLE]",
-      "description": "Sets the character set used by WORD reveal and chooses whether delimiters remain visible.",
-      "arguments": {
-        "DELIMITERS": {
-          "type": "STRING",
-          "defaultValue": " /"
-        },
-        "SHOW": {
-          "type": "STRING",
-          "defaultValue": "false",
-          "menu": "boolean"
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setBubbleRevealSound",
-      "blockType": "COMMAND",
-      "text": "set bubble reveal sound [ASSET] for bubble style [STYLE]",
-      "description": "Sets a named audio asset played once per CHARACTER, WORD, LINE, or BLOCK reveal.",
-      "arguments": {
-        "ASSET": {
-          "type": "STRING",
-          "defaultValue": "Typewriter"
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setBubbleVoice",
-      "blockType": "COMMAND",
-      "text": "set bubble voice [ASSET] for bubble style [STYLE]",
-      "description": "Sets the named full-voice audio asset played when the Bubble starts.",
-      "arguments": {
-        "ASSET": {
-          "type": "STRING",
-          "defaultValue": "Voice"
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "finishBubbleReveal",
-      "blockType": "COMMAND",
-      "text": "finish [UNIT] with condition [CONDITION] or timeout after [TIMEOUT] seconds",
-      "description": "Reveals the remaining units and waits for the Runtime Expression condition or timeout before completing.",
-      "arguments": {
-        "UNIT": {
-          "type": "STRING",
-          "defaultValue": "CHARACTER",
-          "menu": "revealUnit"
-        },
-        "CONDITION": {
-          "type": "STRING",
-          "defaultValue": "input == \"pressed\""
-        },
-        "TIMEOUT": {
-          "type": "NUMBER",
-          "defaultValue": 10
-        }
-      }
-    },
-    {
-      "opcode": "setBubbleShowAnimation",
-      "blockType": "COMMAND",
-      "text": "set bubble show animation [MOTION] for [SECONDS] seconds for bubble style [STYLE]",
-      "description": "Selects the animation played when a Bubble starts displaying.",
-      "arguments": {
-        "MOTION": {
-          "type": "STRING",
-          "defaultValue": "fadeIn",
-          "menu": "showMotion"
-        },
-        "SECONDS": {
-          "type": "NUMBER",
-          "defaultValue": .2
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setBubbleHideAnimation",
-      "blockType": "COMMAND",
-      "text": "set bubble hide animation [MOTION] for [SECONDS] seconds for bubble style [STYLE]",
-      "description": "Selects the animation played before a Bubble is closed. It works with both DYNAMIC and RESERVED layout.",
-      "arguments": {
-        "MOTION": {
-          "type": "STRING",
-          "defaultValue": "fadeOut",
-          "menu": "hideMotion"
-        },
-        "SECONDS": {
-          "type": "NUMBER",
-          "defaultValue": .2
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "animateBubble",
-      "blockType": "COMMAND",
-      "text": "animate this bubble [MOTION]",
-      "description": "Plays an immediate display animation such as shake, explode, or a named show/hide motion.",
-      "arguments": { "MOTION": {
-        "type": "STRING",
-        "defaultValue": "shake",
-        "menu": "motion"
-      } }
-    },
-    {
-      "opcode": "shakeBubble",
-      "blockType": "COMMAND",
-      "text": "shake this bubble direction [DIRECTION] count [COUNT] ease [EASE]",
-      "description": "Shakes the complete Bubble surface, including portrait and text, with an easing selection.",
-      "arguments": {
-        "DIRECTION": {
-          "type": "NUMBER",
-          "defaultValue": 90
-        },
-        "COUNT": {
-          "type": "NUMBER",
-          "defaultValue": 2
-        },
-        "EASE": {
-          "type": "STRING",
-          "defaultValue": "easeInOut",
-          "menu": "ease"
-        }
-      }
-    },
-    {
-      "opcode": "explodeBubble",
-      "blockType": "COMMAND",
-      "text": "explode this bubble relative scale [SCALE] count [COUNT] ease [EASE]",
-      "description": "Changes the complete Bubble surface size by a relative amount for the requested number of cycles.",
-      "arguments": {
-        "SCALE": {
-          "type": "NUMBER",
-          "defaultValue": 1.15
-        },
-        "COUNT": {
-          "type": "NUMBER",
-          "defaultValue": 2
-        },
-        "EASE": {
-          "type": "STRING",
-          "defaultValue": "easeOut",
-          "menu": "ease"
-        }
-      }
-    },
-    {
-      "opcode": "animateBubbleShape",
-      "blockType": "COMMAND",
-      "text": "animate bubble shape to [VISUAL_STYLE] speed [SPEED] for [SECONDS] seconds",
-      "description": "Transitions the Bubble outline to THINKING, DREAMING, YELLING, WAVY, WHISPERING, or another visual style.",
-      "arguments": {
-        "VISUAL_STYLE": {
-          "type": "STRING",
-          "defaultValue": "WAVY",
-          "menu": "visualStyle"
-        },
-        "SPEED": {
-          "type": "NUMBER",
-          "defaultValue": 1
-        },
-        "SECONDS": {
-          "type": "NUMBER",
-          "defaultValue": .5
-        }
-      }
-    },
-    {
-      "opcode": "say",
-      "blockType": "COMMAND",
-      "text": "say [MESSAGE]",
-      "description": "Shows or replaces this sprite's Scratch-compatible default say bubble. An empty message closes it.",
-      "arguments": { "MESSAGE": {
-        "type": "STRING",
-        "defaultValue": "Hello!"
-      } }
-    },
-    {
-      "opcode": "think",
-      "blockType": "COMMAND",
-      "text": "think [MESSAGE]",
-      "description": "Shows or replaces this sprite's Scratch-compatible default think bubble. An empty message closes it.",
-      "arguments": { "MESSAGE": {
-        "type": "STRING",
-        "defaultValue": "Hmm..."
-      } }
-    },
-    {
-      "opcode": "showWithBubbleStyle",
-      "blockType": "COMMAND",
-      "text": "show [MESSAGE] with bubble style [STYLE]",
-      "description": "Shows or replaces this sprite's Bubble. The selected style determines the complete body and tail or trail shape.",
-      "arguments": {
-        "MESSAGE": {
-          "type": "STRING",
-          "defaultValue": "Hello!"
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "say"
-        }
-      }
-    },
-    {
-      "opcode": "sayWithBubbleStyle",
-      "blockType": "COMMAND",
-      "text": "say [MESSAGE] with bubble style [STYLE]",
-      "description": "Shows or replaces this sprite's say bubble in talking animation mode. An empty message closes the basic profile.",
-      "hideFromPalette": true,
-      "arguments": {
-        "MESSAGE": {
-          "type": "STRING",
-          "defaultValue": "Hello!"
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "thinkWithBubbleStyle",
-      "blockType": "COMMAND",
-      "text": "think [MESSAGE] with bubble style [STYLE]",
-      "description": "Shows or replaces this sprite's think bubble in talking animation mode. An empty message closes the basic profile.",
-      "hideFromPalette": true,
-      "arguments": {
-        "MESSAGE": {
-          "type": "STRING",
-          "defaultValue": "Hmm..."
-        },
-        "STYLE": {
-          "type": "STRING",
-          "defaultValue": "dialogue"
-        }
-      }
-    },
-    {
-      "opcode": "setBubbleAnimationMode",
-      "blockType": "COMMAND",
-      "text": "set this bubble animation mode [MODE]",
-      "description": "Changes this sprite's bubble animation mode. Awaiting continue stops lip-sync animation and starts the configured continue frames.",
-      "arguments": { "MODE": {
-        "type": "STRING",
-        "defaultValue": "awaiting-continue",
-        "menu": "animationMode"
-      } }
-    },
-    {
-      "opcode": "waitForBubbleContinue",
-      "blockType": "COMMAND",
-      "text": "wait with this bubble until condition [CONDITION] or timeout after [TIMEOUT] seconds",
-      "description": "Switches to awaiting-continue mode, evaluates a Runtime Expression condition using variables updated by Async Input, and waits until the condition is true or the timeout expires. Zero disables the timeout.",
-      "arguments": {
-        "CONDITION": {
-          "type": "STRING",
-          "defaultValue": "input == \"pressed\""
-        },
-        "TIMEOUT": {
-          "type": "NUMBER",
-          "defaultValue": 10
-        }
-      }
-    },
-    {
-      "opcode": "waitAndCloseBubbleWithPolicy",
-      "blockType": "COMMAND",
-      "text": "wait and close this bubble using close policy [POLICY]",
-      "description": "Snapshots the named close policy, waits for its trigger, then closes this sprite's bubble and releases its resources.",
-      "arguments": { "POLICY": {
-        "type": "STRING",
-        "defaultValue": "advance-or-timeout"
-      } }
-    },
-    {
-      "opcode": "closeBubble",
-      "blockType": "COMMAND",
-      "text": "close this bubble",
-      "description": "Closes this sprite's bubble and releases its timers and rendering resources.",
-      "arguments": {}
-    },
-    {
-      "opcode": "getVersion",
-      "blockType": "REPORTER",
-      "text": "Bubble version",
-      "description": "Returns the Bubble implementation version.",
-      "arguments": {}
-    }
-  ],
-  menus: {
-    "continueAnimationMode": {
-      "acceptReporters": true,
-      "items": [{
-        "text": "クロスフェード / Crossfade",
-        "value": "crossfade"
-      }, {
-        "text": "ブリンク / Blink",
-        "value": "blink"
-      }]
-    },
-    "closePolicyTrigger": {
-      "acceptReporters": true,
-      "items": [
-        "condition",
-        "timeout",
-        "condition-or-timeout"
-      ]
-    },
-    "portraitPlacement": {
-      "acceptReporters": true,
-      "items": [
-        "none",
-        "left",
-        "right",
-        "top-left",
-        "top-right",
-        "bottom-left",
-        "bottom-right"
-      ]
-    },
-    "visualStyle": {
-      "acceptReporters": true,
-      "items": [
-        "NORMAL",
-        "THINKING",
-        "DREAMING",
-        "YELLING",
-        "OFF_PANEL",
-        "WAVY",
-        "WHISPERING",
-        "ANNOUNCEMENT",
-        "NARRATION",
-        "NO_BUBBLE"
-      ]
-    },
-    "placement": {
-      "acceptReporters": true,
-      "items": [
-        "up",
-        "up-up-right",
-        "up-right",
-        "right-up-right",
-        "right",
-        "right-down-right",
-        "down-right",
-        "down-down-right",
-        "down",
-        "down-down-left",
-        "down-left",
-        "left-down-left",
-        "left",
-        "left-up-left",
-        "up-left",
-        "up-up-left",
-        "HEADER_LIKE",
-        "CENTER",
-        "FOOTER_LIKE"
-      ]
-    },
-    "animationMode": {
-      "acceptReporters": true,
-      "items": [
-        "talking",
-        "awaiting-continue",
-        "idle"
-      ]
-    },
-    "revealUnit": {
-      "acceptReporters": true,
-      "items": [
-        "CHARACTER",
-        "WORD",
-        "LINE",
-        "BLOCK"
-      ]
-    },
-    "revealLayout": {
-      "acceptReporters": true,
-      "items": ["DYNAMIC", "RESERVED"]
-    },
-    "boolean": {
-      "acceptReporters": true,
-      "items": ["false", "true"]
-    },
-    "showMotion": {
-      "acceptReporters": true,
-      "items": [
-        "fadeIn",
-        "floatIn",
-        "zoomIn",
-        "riseUp"
-      ]
-    },
-    "hideMotion": {
-      "acceptReporters": true,
-      "items": [
-        "fadeOut",
-        "floatOut",
-        "zoomOut",
-        "sink"
-      ]
-    },
-    "motion": {
-      "acceptReporters": true,
-      "items": [
-        "fadeIn",
-        "floatIn",
-        "zoomIn",
-        "riseUp",
-        "fadeOut",
-        "floatOut",
-        "zoomOut",
-        "sink",
-        "shake",
-        "explode",
-        "animateBubbleShape"
-      ]
-    },
-    "ease": {
-      "acceptReporters": true,
-      "items": [
-        "linear",
-        "easeIn",
-        "easeOut",
-        "easeInOut"
-      ]
-    }
-  }
-};
-//#endregion
-//#region node_modules/.pnpm/@kubohiroya+turbowarp-extension-data-editor@0.13.8_react@18.3.1/node_modules/@kubohiroya/turbowarp-extension-data-editor/dist/fixed-input-schema.js
-var numberToken$1 = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/u;
-var invalidNumber = Object.freeze({
-  kind: "invalid",
-  code: "fixed-number-input-invalid"
-});
-/**
-* Parse a NEW numeric draft according to NP-finite-new-input-v1.
-* Never apply this to opening/no-op raw values or use it as an owner validator.
-* Keep the validated token so negative zero, precision and exponent spelling survive.
-*/
-function parseFixedNumberInput(input) {
-  if (typeof input === "number") {
-    if (!Number.isFinite(input)) return invalidNumber;
-    return Object.freeze({
-      kind: "valid",
-      token: Object.is(input, -0) ? "-0" : String(input),
-      value: input
-    });
-  }
-  if (typeof input !== "string") return invalidNumber;
-  const token = input.trim();
-  if (!numberToken$1.test(token)) return invalidNumber;
-  const value = Number(token);
-  return Number.isFinite(value) ? Object.freeze({
-    kind: "valid",
-    token,
-    value
-  }) : invalidNumber;
-}
-//#endregion
-//#region node_modules/.pnpm/@kubohiroya+turbowarp-extension-data-editor@0.13.8_react@18.3.1/node_modules/@kubohiroya/turbowarp-extension-data-editor/dist/fixed-input-owner.js
-var revision = "fixed-inputs-v1";
-var schemaPath = "schemas/block-editor-fixed-inputs.schema.json";
-var isNumeric = (schema) => schema.type === "number" || schema.type === "integer";
-/** Saved spellings such as `001` are projections only. A blank or nonfinite field stays readonly. */
-function readNumber(value) {
-  if (typeof value !== "string" && typeof value !== "number" || typeof value === "string" && value.trim() === "") throw new TypeError("Invalid numeric projection.");
-  const number = Number(value);
-  if (!Number.isFinite(number)) throw new TypeError("Invalid numeric projection.");
-  return number;
-}
-function accepts(schema, candidate) {
-  if (!isNumeric(schema)) return typeof candidate === "string" && schema.enum.includes(candidate);
-  let number;
-  try {
-    number = readNumber(candidate);
-  } catch (_a) {
-    return false;
-  }
-  return (schema.type !== "integer" || Number.isInteger(number)) && (schema.minimum === void 0 || number >= schema.minimum) && (schema.maximum === void 0 || number <= schema.maximum) && (schema.exclusiveMinimum === void 0 || number > schema.exclusiveMinimum) && (!schema.enum || schema.enum.includes(number));
-}
-function schemaBundle(owner, opcode, argument, schema) {
-  const { repository } = owner;
-  const source = {
-    repository,
-    path: schemaPath,
-    symbol: `/$defs/${opcode}/properties/${argument}`
-  };
-  return {
-    identity: {
-      ownerId: repository,
-      contractId: `${opcode}.${argument}`,
-      revision,
-      variantId: "fixed"
-    },
-    dialect: "draft-07",
-    root: {
-      retrievalUri: `${owner.schemas.$id}?binding=${opcode}.${argument}`,
-      document: schema,
-      artifact: {
-        role: "canonical-schema",
-        source
-      }
-    },
-    resources: [],
-    provenance: {
-      canonicalSources: [
-        source,
-        {
-          repository,
-          path: "src/block-definitions.json"
-        },
-        {
-          repository,
-          path: "src/extension.ts",
-          symbol: opcode
-        }
-      ],
-      generatedFiles: [],
-      referenceSchemas: [],
-      generationSources: []
-    }
-  };
-}
-function binding(owner, opcode, argument, schema) {
-  const numeric = isNumeric(schema);
-  const { projectChoice = (_opcode, _argument, value) => value, validate = () => true } = owner;
-  return {
-    argument,
-    schemaBundle: schemaBundle(owner, opcode, argument, schema),
-    control: numeric ? { kind: "number" } : {
-      kind: "enum",
-      choices: schema.enum.map((value) => ({
-        value,
-        label: String(value)
-      }))
-    },
-    read(value) {
-      if (numeric) return readNumber(value);
-      if (typeof value !== "string") throw new TypeError("Invalid string projection.");
-      return projectChoice(opcode, argument, value);
-    },
-    encode(value) {
-      if (numeric) {
-        const parsed = parseFixedNumberInput(value);
-        if (parsed.kind !== "valid") throw new TypeError("Invalid new number.");
-        return parsed.token;
-      }
-      if (typeof value !== "string" || !schema.enum.includes(value)) throw new TypeError("Invalid new enum value.");
-      return value;
-    },
-    validateCandidate(candidate, _context, snapshot) {
-      return accepts(schema, candidate) && validate(opcode, argument, candidate, snapshot) ? [] : [{
-        path: argument,
-        message: "Check this value before saving."
-      }];
-    }
-  };
-}
-/** Registers at once, and again for each project until disposed. */
-function startRegistration(scratch, runtime, definitions) {
-  const { gui = {} } = scratch || {};
-  const api = gui.blockEditors;
-  if (!api || api.apiVersion !== 1 || typeof api.registerFixedInputEditor !== "function") return void 0;
-  const events = runtime || {};
-  const removers = [];
-  let registered = false;
-  let disposed = false;
-  let between = false;
-  const release = () => {
-    registered = false;
-    for (const remove of removers.splice(0).reverse()) remove();
-  };
-  const register = () => {
-    if (disposed || registered) return;
-    registered = true;
-    try {
-      for (const definition of definitions) {
-        const remove = api.registerFixedInputEditor(definition);
-        if (typeof remove !== "function") throw new TypeError("Invalid fixed input registration disposer.");
-        removers.push(remove);
-      }
-    } catch (error) {
-      release();
-      throw error;
-    }
-  };
-  const restore = () => {
-    between = false;
-    try {
-      register();
-    } catch (error) {
-      console.error("Fixed input editors were not registered again:", error);
-    }
-  };
-  const suspend = () => {
-    between = true;
-    release();
-  };
-  const dispose = () => {
-    if (disposed) return;
-    disposed = true;
-    if (events.off) {
-      events.off("RUNTIME_DISPOSED", suspend);
-      events.off("PROJECT_LOADED", restore);
-    }
-    release();
-  };
-  try {
-    register();
-    if (events.on) {
-      events.on("RUNTIME_DISPOSED", suspend);
-      events.on("PROJECT_LOADED", restore);
-    }
-  } catch (error) {
-    dispose();
-    throw error;
-  }
-  return {
-    register,
-    betweenProjects: () => between,
-    dispose
-  };
-}
-/**
-* Registers `definitions` again for each project, until disposed. An extension that does this itself
-* must stop, or its editors are registered twice. Returns `undefined` without GUI support.
-*/
-function registerFixedInputDefinitions(scratch, runtime, definitions) {
-  const registration = startRegistration(scratch, runtime, definitions);
-  return registration && registration.dispose;
-}
-/** Builds and registers the fixed-input editors of an extension from its ID, its schemas and its own rules. */
-function createFixedInputOwnerEditors(owner) {
-  const { extensionId, repository } = owner;
-  const options = () => Object.entries(owner.schemas.$defs).map(([opcode, { properties }]) => ({
-    apiVersion: 1,
-    extensionId,
-    editorId: `${extensionId}.fixed.${opcode}`,
-    opcodes: [`${extensionId}_${opcode}`],
-    contractId: `${repository}.${opcode}.fixed`,
-    contractRevision: revision,
-    validationContext: () => ({
-      consumerId: repository,
-      nowMs: 0,
-      settings: null
-    }),
-    bindings: Object.entries(properties).map(([argument, schema]) => binding(owner, opcode, argument, schema))
-  }));
-  return {
-    options,
-    register(scratch, runtime, visibleBlocks) {
-      const visible = new Set(visibleBlocks.map((block) => `${extensionId}_${(block || {}).opcode}`));
-      return registerFixedInputDefinitions(scratch, runtime, options().filter(({ opcodes }) => opcodes.some((opcode) => visible.has(opcode))));
-    }
-  };
-}
-var block_editor_fixed_inputs_schema_default$1 = {
-  $schema: "http://json-schema.org/draft-07/schema#",
-  $id: "https://kubohiroya.github.io/turbowarp-bubble/schemas/block-editor-fixed-inputs.schema.json",
-  title: "turbowarp-bubble fixed editing contracts",
-  $defs: {
-    "defineBubbleClosePolicy": {
-      "type": "object",
-      "properties": {
-        "TRIGGER": {
-          "type": "string",
-          "enum": [
-            "condition",
-            "timeout",
-            "condition-or-timeout"
-          ]
-        },
-        "TIMEOUT": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        }
-      },
-      "additionalProperties": false
-    },
-    "setPortraitLayout": {
-      "type": "object",
-      "properties": {
-        "PLACEMENT": {
-          "type": "string",
-          "enum": [
-            "none",
-            "left",
-            "right",
-            "top-left",
-            "top-right",
-            "bottom-left",
-            "bottom-right"
-          ]
-        },
-        "X": { "type": "number" },
-        "Y": { "type": "number" },
-        "ZOOM": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
-        "RADIUS": {
-          "type": "number",
-          "minimum": 0
-        }
-      },
-      "additionalProperties": false
-    },
-    "setBubbleDistance": {
-      "type": "object",
-      "properties": { "DISTANCE": {
-        "type": "number",
-        "minimum": 0
-      } },
-      "additionalProperties": false
-    },
-    "setBubbleVisualStyle": {
-      "type": "object",
-      "properties": { "VISUAL_STYLE": {
-        "type": "string",
-        "enum": [
-          "NORMAL",
-          "THINKING",
-          "DREAMING",
-          "YELLING",
-          "OFF_PANEL",
-          "WAVY",
-          "WHISPERING",
-          "ANNOUNCEMENT",
-          "NARRATION",
-          "NO_BUBBLE"
-        ]
-      } },
-      "additionalProperties": false
-    },
-    "setBubbleTailLength": {
-      "type": "object",
-      "properties": { "LENGTH": {
-        "type": "number",
-        "exclusiveMinimum": 0
-      } },
-      "additionalProperties": false
-    },
-    "setBubbleOffset": {
-      "type": "object",
-      "properties": {
-        "X": { "type": "number" },
-        "Y": { "type": "number" },
-        "SCALE": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        }
-      },
-      "additionalProperties": false
-    },
-    "setBlinkFrames": {
-      "type": "object",
-      "properties": { "SECONDS": {
-        "type": "number",
-        "exclusiveMinimum": 0
-      } },
-      "additionalProperties": false
-    },
-    "setLipSyncFrames": {
-      "type": "object",
-      "properties": { "SECONDS": {
-        "type": "number",
-        "exclusiveMinimum": 0
-      } },
-      "additionalProperties": false
-    },
-    "setContinueFrames": {
-      "type": "object",
-      "properties": { "SECONDS": {
-        "type": "number",
-        "exclusiveMinimum": 0
-      } },
-      "additionalProperties": false
-    },
-    "setBubbleReveal": {
-      "type": "object",
-      "properties": {
-        "UNIT": {
-          "type": "string",
-          "enum": [
-            "CHARACTER",
-            "WORD",
-            "LINE",
-            "BLOCK"
-          ]
-        },
-        "SECONDS": {
-          "type": "number",
-          "minimum": 0
-        },
-        "LAYOUT": {
-          "type": "string",
-          "enum": ["DYNAMIC", "RESERVED"]
-        }
-      },
-      "additionalProperties": false
-    },
-    "setBubbleWordDelimiters": {
-      "type": "object",
-      "properties": { "SHOW": {
-        "type": "string",
-        "enum": ["false", "true"]
-      } },
-      "additionalProperties": false
-    },
-    "finishBubbleReveal": {
-      "type": "object",
-      "properties": {
-        "UNIT": {
-          "type": "string",
-          "enum": [
-            "CHARACTER",
-            "WORD",
-            "LINE",
-            "BLOCK"
-          ]
-        },
-        "TIMEOUT": {
-          "type": "number",
-          "minimum": 0
-        }
-      },
-      "additionalProperties": false
-    },
-    "setBubbleShowAnimation": {
-      "type": "object",
-      "properties": {
-        "MOTION": {
-          "type": "string",
-          "enum": [
-            "fadeIn",
-            "floatIn",
-            "zoomIn",
-            "riseUp"
-          ]
-        },
-        "SECONDS": {
-          "type": "number",
-          "minimum": 0
-        }
-      },
-      "additionalProperties": false
-    },
-    "setBubbleHideAnimation": {
-      "type": "object",
-      "properties": {
-        "MOTION": {
-          "type": "string",
-          "enum": [
-            "fadeOut",
-            "floatOut",
-            "zoomOut",
-            "sink"
-          ]
-        },
-        "SECONDS": {
-          "type": "number",
-          "minimum": 0
-        }
-      },
-      "additionalProperties": false
-    },
-    "animateBubble": {
-      "type": "object",
-      "properties": { "MOTION": {
-        "type": "string",
-        "enum": [
-          "fadeIn",
-          "floatIn",
-          "zoomIn",
-          "riseUp",
-          "fadeOut",
-          "floatOut",
-          "zoomOut",
-          "sink",
-          "shake",
-          "explode",
-          "animateBubbleShape"
-        ]
-      } },
-      "additionalProperties": false
-    },
-    "shakeBubble": {
-      "type": "object",
-      "properties": {
-        "DIRECTION": { "type": "number" },
-        "COUNT": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "EASE": {
-          "type": "string",
-          "enum": [
-            "linear",
-            "easeIn",
-            "easeOut",
-            "easeInOut"
-          ]
-        }
-      },
-      "additionalProperties": false
-    },
-    "explodeBubble": {
-      "type": "object",
-      "properties": {
-        "SCALE": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
-        "COUNT": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "EASE": {
-          "type": "string",
-          "enum": [
-            "linear",
-            "easeIn",
-            "easeOut",
-            "easeInOut"
-          ]
-        }
-      },
-      "additionalProperties": false
-    },
-    "animateBubbleShape": {
-      "type": "object",
-      "properties": {
-        "VISUAL_STYLE": {
-          "type": "string",
-          "enum": [
-            "NORMAL",
-            "THINKING",
-            "DREAMING",
-            "YELLING",
-            "OFF_PANEL",
-            "WAVY",
-            "WHISPERING",
-            "ANNOUNCEMENT",
-            "NARRATION",
-            "NO_BUBBLE"
-          ]
-        },
-        "SPEED": {
-          "type": "number",
-          "minimum": 0
-        },
-        "SECONDS": {
-          "type": "number",
-          "minimum": 0
-        }
-      },
-      "additionalProperties": false
-    },
-    "setBubbleAnimationMode": {
-      "type": "object",
-      "properties": { "MODE": {
-        "type": "string",
-        "enum": [
-          "talking",
-          "awaiting-continue",
-          "idle"
-        ]
-      } },
-      "additionalProperties": false
-    },
-    "waitForBubbleContinue": {
-      "type": "object",
-      "properties": { "TIMEOUT": {
-        "type": "number",
-        "minimum": 0
-      } },
-      "additionalProperties": false
-    }
-  }
-};
-//#endregion
-//#region src/fixed-input-editors.ts
-function normalizeChoice$1(opcode, argument, value) {
-  const trimmed = value.trim();
-  if ([
-    "VISUAL_STYLE",
-    "UNIT",
-    "LAYOUT"
-  ].includes(argument)) return trimmed.toUpperCase();
-  if ([
-    "TRIGGER",
-    "SHOW",
-    "MODE",
-    "PLACEMENT"
-  ].includes(argument)) {
-    const lowered = trimmed.toLowerCase();
-    return opcode === "setPortraitLayout" ? lowered.replaceAll("_", "-") : lowered;
-  }
-  return trimmed;
-}
-var editors = createFixedInputOwnerEditors({
-  extensionId: extensionConfig$1.id,
-  repository: "turbowarp-bubble",
-  schemas: block_editor_fixed_inputs_schema_default$1,
-  projectChoice: normalizeChoice$1
-});
-/** TIMEOUT applies only to the triggers that use it. */
-var closePolicy = {
-  readOnlyArguments: ["CONDITION"],
-  dependencies: [{
-    selector: "TRIGGER",
-    dependents: ["TIMEOUT"]
-  }],
-  branchPolicies: [{
-    selector: "TRIGGER",
-    normalize: {
-      trim: true,
-      lowercase: true
-    },
-    cases: [
-      {
-        values: ["condition"],
-        activeDependents: [],
-        requireOnSelectorChange: [{
-          argument: "CONDITION",
-          rule: "nonempty-string"
-        }]
-      },
-      {
-        values: ["timeout"],
-        activeDependents: ["TIMEOUT"]
-      },
-      {
-        values: ["condition-or-timeout"],
-        activeDependents: ["TIMEOUT"],
-        requireOnSelectorChange: [{
-          argument: "CONDITION",
-          rule: "nonempty-string"
-        }]
-      }
-    ]
-  }]
-};
-var fixedInputEditorOptions$1 = () => editors.options().map((options) => options.opcodes[0] === `${extensionConfig$1.id}_defineBubbleClosePolicy` ? {
-  ...options,
-  ...closePolicy
-} : options);
-/** Optional GUI capability; ordinary runtime/composition consumers do not load the editor. */
-var registerFixedInputEditors$1 = (scratch, runtime) => registerFixedInputDefinitions(scratch, runtime, fixedInputEditorOptions$1());
-//#endregion
-//#region src/placement.ts
-var bubbleDirectionNames = [
-  "up",
-  "up-up-right",
-  "up-right",
-  "right-up-right",
-  "right",
-  "right-down-right",
-  "down-right",
-  "down-down-right",
-  "down",
-  "down-down-left",
-  "down-left",
-  "left-down-left",
-  "left",
-  "left-up-left",
-  "up-left",
-  "up-up-left"
-];
-var bubbleBackgroundRegions = [
-  "HEADER_LIKE",
-  "CENTER",
-  "FOOTER_LIKE"
-];
-var aliasToDirection = /* @__PURE__ */ new Map([
-  ["east", "right"],
-  ["east-northeast", "right-up-right"],
-  ["east-southeast", "right-down-right"],
-  ["north", "up"],
-  ["northeast", "up-right"],
-  ["north-northeast", "up-up-right"],
-  ["northwest", "up-left"],
-  ["north-northwest", "up-up-left"],
-  ["south", "down"],
-  ["southeast", "down-right"],
-  ["south-southeast", "down-down-right"],
-  ["southwest", "down-left"],
-  ["south-southwest", "down-down-left"],
-  ["west", "left"],
-  ["west-northwest", "left-up-left"],
-  ["west-southwest", "left-down-left"]
-]);
-var directionSet = new Set(bubbleDirectionNames);
-var backgroundRegionSet = new Set(bubbleBackgroundRegions);
-var intermediateDirectionOffset = Math.SQRT2 - 1;
-var directionVectors = Object.freeze({
-  down: {
-    x: 0,
-    y: -1
-  },
-  "down-down-left": {
-    x: -intermediateDirectionOffset,
-    y: -1
-  },
-  "down-down-right": {
-    x: intermediateDirectionOffset,
-    y: -1
-  },
-  "down-left": {
-    x: -1,
-    y: -1
-  },
-  "down-right": {
-    x: 1,
-    y: -1
-  },
-  left: {
-    x: -1,
-    y: 0
-  },
-  "left-down-left": {
-    x: -1,
-    y: -intermediateDirectionOffset
-  },
-  "left-up-left": {
-    x: -1,
-    y: intermediateDirectionOffset
-  },
-  right: {
-    x: 1,
-    y: 0
-  },
-  "right-down-right": {
-    x: 1,
-    y: -intermediateDirectionOffset
-  },
-  "right-up-right": {
-    x: 1,
-    y: intermediateDirectionOffset
-  },
-  up: {
-    x: 0,
-    y: 1
-  },
-  "up-left": {
-    x: -1,
-    y: 1
-  },
-  "up-right": {
-    x: 1,
-    y: 1
-  },
-  "up-up-left": {
-    x: -intermediateDirectionOffset,
-    y: 1
-  },
-  "up-up-right": {
-    x: intermediateDirectionOffset,
-    y: 1
-  }
-});
-function normalizedVectorComponent(value) {
-  if (Math.abs(value) < 1e-12) return 0;
-  if (Math.abs(1 - Math.abs(value)) < 1e-12) return Math.sign(value);
-  return value;
-}
-/** Accepts API values and numeric strings supplied by Scratch block inputs. */
-function normalizeBubblePlacement(value) {
-  if (typeof value === "number") {
-    if (!Number.isFinite(value) || value < 0 || value > 360) throw new TypeError("Bubble placement angle must be from 0 through 360.");
-    return Object.freeze({
-      basis: "actor",
-      direction: value === 360 ? 0 : value
-    });
-  }
-  if (typeof value !== "string" || value.trim().length === 0) throw new TypeError("Bubble placement must be a direction, angle, or region.");
-  const trimmed = value.trim();
-  const region = trimmed.toUpperCase();
-  if (backgroundRegionSet.has(region)) return Object.freeze({
-    basis: "background",
-    region
-  });
-  const direction = trimmed.toLowerCase();
-  if (directionSet.has(direction)) return Object.freeze({
-    basis: "actor",
-    direction
-  });
-  const alias = aliasToDirection.get(direction);
-  if (alias) return Object.freeze({
-    basis: "actor",
-    direction: alias
-  });
-  const degrees = Number(trimmed);
-  if (Number.isFinite(degrees) && degrees >= 0 && degrees <= 360) return Object.freeze({
-    basis: "actor",
-    direction: degrees === 360 ? 0 : degrees
-  });
-  throw new TypeError("Bubble placement is invalid.");
-}
-function bubbleDirectionVector(direction) {
-  if (typeof direction === "string") return directionVectors[direction];
-  const radians = direction * Math.PI / 180;
-  return Object.freeze({
-    x: normalizedVectorComponent(Math.sin(radians)),
-    y: normalizedVectorComponent(Math.cos(radians))
-  });
-}
-//#endregion
-//#region src/actor-transform.ts
-var defaultBubbleOffset = Object.freeze({
-  x: 0,
-  y: 0,
-  scalePercent: 100
-});
-function requireFinite(value, label) {
-  if (typeof value !== "number" || !Number.isFinite(value)) throw new TypeError(`${label} must be a finite number.`);
-  return value;
-}
-function normalizeBubbleDistance(value) {
-  const distance = requireFinite(value, "Bubble distance");
-  if (distance < 0) throw new TypeError("Bubble distance must be zero or greater.");
-  return distance;
-}
-function normalizeBubbleTailLength(value) {
-  const length = requireFinite(value, "Bubble tail length");
-  if (length <= 0) throw new TypeError("Bubble tail length must be greater than zero.");
-  return length;
-}
-function normalizeBubbleOffset(value) {
-  if (!Array.isArray(value) || value.length !== 2 && value.length !== 3) throw new TypeError("Bubble offset must be [x, y] or [x, y, scale].");
-  const x = requireFinite(value[0], "Bubble offset x");
-  const y = requireFinite(value[1], "Bubble offset y");
-  const scalePercent = requireFinite(value.length === 3 ? value[2] : 100, "Bubble offset scale");
-  if (scalePercent <= 0) throw new TypeError("Bubble offset scale must be greater than zero.");
-  return Object.freeze({
-    x,
-    y,
-    scalePercent
-  });
-}
-function actorRelativeBubbleCenter(input) {
-  const actorCenterX = (input.bounds.left + input.bounds.right) / 2;
-  const actorCenterY = (input.bounds.top + input.bounds.bottom) / 2;
-  const vector = bubbleDirectionVector(input.direction);
-  const gap = input.distance + input.tailLength;
-  const horizontalDistance = vector.x < 0 ? actorCenterX - input.bounds.left + gap + input.bubbleWidth / 2 : input.bounds.right - actorCenterX + gap + input.bubbleWidth / 2;
-  const verticalDistance = vector.y < 0 ? actorCenterY - input.bounds.bottom + gap + input.bubbleHeight / 2 : input.bounds.top - actorCenterY + gap + input.bubbleHeight / 2;
-  const placementScale = Math.min(vector.x === 0 ? Number.POSITIVE_INFINITY : horizontalDistance / Math.abs(vector.x), vector.y === 0 ? Number.POSITIVE_INFINITY : verticalDistance / Math.abs(vector.y));
-  return Object.freeze({
-    x: actorCenterX + vector.x * placementScale + input.offset.x,
-    y: actorCenterY + vector.y * placementScale + input.offset.y
-  });
-}
 //#endregion
 //#region node_modules/.pnpm/jsclipper@https+++codeload.github.com+platener+jsclipper+tar.gz+56aed19845113e1939d8971c47233054659436b1/node_modules/jsclipper/jsclipper.js
 var require_jsclipper = /* @__PURE__ */ __commonJSMin(((exports, module) => {
@@ -9461,6 +7893,1626 @@ function wrapText(input) {
   });
 }
 //#endregion
+//#region src/speech.ts
+var speechKey = Symbol.for("@kubohiroya/turbowarp-bubble/speech/v1");
+/** A plain-text snapshot. It neither claims the sprite's drawable nor plays assets. */
+function snapshot(style) {
+  const visual = style.visualStyle ?? (style.name === "think" ? "THINKING" : "NORMAL");
+  const fontFamily = "Noto Sans JP, sans-serif";
+  const fontSize = 14;
+  return (text, maxWidth, measure) => {
+    const wrapped = wrapText({
+      text,
+      maxWidth: Math.max(1, Math.min(style.maxWidth ?? maxWidth, maxWidth - 48)),
+      measureText: (line) => measure(line, `${fontSize}px ${fontFamily}`),
+      locale: style.textLocale ?? "ja"
+    });
+    const size = bubbleBodySizeForContent({
+      styles: [visual],
+      contentWidth: Math.ceil(wrapped.maxLineWidth),
+      contentHeight: Math.ceil(wrapped.lines.length * fontSize * 1.35)
+    });
+    const svg = renderBubbleSvg({
+      ...size,
+      style: visual,
+      lines: wrapped.lines.map((line) => line.text),
+      fontFamily,
+      fontSize,
+      tailDirection: 180,
+      tailLength: Math.min(style.tailLength ?? 18, 20),
+      ...style.fillColor && { fillColor: style.fillColor },
+      ...style.borderColor && { borderColor: style.borderColor }
+    });
+    return {
+      ...size,
+      svg
+    };
+  };
+}
+/** The VM keeps the port across projects but its style map is reset on project change. */
+function installSpeech(runtime, styles) {
+  const port = Object.freeze({ get(name) {
+    const style = styles.get(name);
+    return style && snapshot(style);
+  } });
+  if (!Object.isExtensible(runtime) || Object.getOwnPropertyDescriptor(runtime, speechKey)?.configurable === false) return;
+  Object.defineProperty(runtime, speechKey, {
+    value: port,
+    configurable: true
+  });
+  return () => {
+    if (Reflect.get(runtime, speechKey) === port) Reflect.deleteProperty(runtime, speechKey);
+  };
+}
+var block_definitions_default$1 = {
+  extensionName: "Bubble",
+  blocks: [
+    {
+      "opcode": "defineBubbleStyle",
+      "blockType": "COMMAND",
+      "text": "define bubble style [STYLE] using text style [TEXT_STYLE]",
+      "description": "Defines or replaces a bubble style. The default text style without further settings uses the Scratch-compatible basic profile.",
+      "arguments": {
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        },
+        "TEXT_STYLE": {
+          "type": "STRING",
+          "defaultValue": "default"
+        }
+      }
+    },
+    {
+      "opcode": "defineBubbleClosePolicy",
+      "blockType": "COMMAND",
+      "text": "define bubble close policy [POLICY] trigger [TRIGGER] condition [CONDITION] timeout [TIMEOUT] seconds",
+      "description": "Defines or replaces a named close policy. The trigger explicitly selects a condition, a timeout, or whichever happens first.",
+      "arguments": {
+        "POLICY": {
+          "type": "STRING",
+          "defaultValue": "advance-or-timeout"
+        },
+        "TRIGGER": {
+          "type": "STRING",
+          "defaultValue": "condition-or-timeout",
+          "menu": "closePolicyTrigger"
+        },
+        "CONDITION": {
+          "type": "STRING",
+          "defaultValue": "input == \"pressed\""
+        },
+        "TIMEOUT": {
+          "type": "NUMBER",
+          "defaultValue": 10
+        }
+      }
+    },
+    {
+      "opcode": "setBubblePlacement",
+      "blockType": "COMMAND",
+      "text": "set bubble placement [PLACEMENT] for bubble style [STYLE]",
+      "description": "Sets an actor-relative direction/angle or a background-relative region. Direction aliases and Scratch-style degrees from 0 through 360 are accepted.",
+      "arguments": {
+        "PLACEMENT": {
+          "type": "STRING",
+          "defaultValue": "up-right",
+          "menu": "placement"
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setPortraitBase",
+      "blockType": "COMMAND",
+      "text": "set portrait base [ASSET] for bubble style [STYLE]",
+      "description": "Sets the registered image asset used as the portrait base. An empty asset removes the complete portrait.",
+      "arguments": {
+        "ASSET": {
+          "type": "STRING",
+          "defaultValue": "HeroFace"
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setPortraitLayout",
+      "blockType": "COMMAND",
+      "text": "set portrait [PLACEMENT] offset x [X] y [Y] zoom [ZOOM] % corner radius [RADIUS] px for bubble style [STYLE]",
+      "description": "Places the portrait at a bubble edge or corner with a local offset, zoom, and rounded corners. NONE removes the portrait.",
+      "arguments": {
+        "PLACEMENT": {
+          "type": "STRING",
+          "defaultValue": "left",
+          "menu": "portraitPlacement"
+        },
+        "X": {
+          "type": "NUMBER",
+          "defaultValue": 0
+        },
+        "Y": {
+          "type": "NUMBER",
+          "defaultValue": 0
+        },
+        "ZOOM": {
+          "type": "NUMBER",
+          "defaultValue": 100
+        },
+        "RADIUS": {
+          "type": "NUMBER",
+          "defaultValue": 0
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setBubbleDistance",
+      "blockType": "COMMAND",
+      "text": "set bubble distance [DISTANCE] for bubble style [STYLE]",
+      "description": "Sets the distance from the actor bounds to the tail tip for actor-relative placement.",
+      "arguments": {
+        "DISTANCE": {
+          "type": "NUMBER",
+          "defaultValue": 12
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setBubbleVisualStyle",
+      "blockType": "COMMAND",
+      "text": "set bubble visual style [VISUAL_STYLE] for bubble style [STYLE]",
+      "description": "Sets the inseparable SVG body and tail or trail shape pair used by this bubble style.",
+      "arguments": {
+        "VISUAL_STYLE": {
+          "type": "STRING",
+          "defaultValue": "NORMAL",
+          "menu": "visualStyle"
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setBubbleTailLength",
+      "blockType": "COMMAND",
+      "text": "set bubble tail length [LENGTH] for bubble style [STYLE]",
+      "description": "Sets the nominal length from the bubble border to the tail tip for actor-relative placement.",
+      "arguments": {
+        "LENGTH": {
+          "type": "NUMBER",
+          "defaultValue": 18
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setBubbleOffset",
+      "blockType": "COMMAND",
+      "text": "set bubble offset x [X] y [Y] scale [SCALE] % for bubble style [STYLE]",
+      "description": "Offsets and scales the bubble body while keeping scale-only actor distance constant.",
+      "arguments": {
+        "X": {
+          "type": "NUMBER",
+          "defaultValue": 0
+        },
+        "Y": {
+          "type": "NUMBER",
+          "defaultValue": 0
+        },
+        "SCALE": {
+          "type": "NUMBER",
+          "defaultValue": 100
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setBlinkFrames",
+      "blockType": "COMMAND",
+      "text": "set blink frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]",
+      "description": "Sets comma-separated registered image assets for the portrait blink layer. An empty list removes blink animation.",
+      "arguments": {
+        "ASSETS": {
+          "type": "STRING",
+          "defaultValue": "EyesOpen,EyesClosed"
+        },
+        "SECONDS": {
+          "type": "NUMBER",
+          "defaultValue": .4
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setLipSyncFrames",
+      "blockType": "COMMAND",
+      "text": "set lip-sync frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]",
+      "description": "Sets comma-separated registered image assets for the portrait lip-sync layer. An empty list removes lip-sync animation.",
+      "arguments": {
+        "ASSETS": {
+          "type": "STRING",
+          "defaultValue": "MouthClosed,MouthOpen"
+        },
+        "SECONDS": {
+          "type": "NUMBER",
+          "defaultValue": .1
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setContinueFrames",
+      "blockType": "COMMAND",
+      "text": "set continue frames [ASSETS] every [SECONDS] seconds for bubble style [STYLE]",
+      "description": "Sets at least two comma-separated registered image assets for the awaiting-continue indicator. An empty list removes the indicator.",
+      "arguments": {
+        "ASSETS": {
+          "type": "STRING",
+          "defaultValue": "Next1,Next2"
+        },
+        "SECONDS": {
+          "type": "NUMBER",
+          "defaultValue": 1
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setContinueAnimation",
+      "blockType": "COMMAND",
+      "text": "set continue animation [MODE] period [SECONDS] seconds for bubble style [STYLE]",
+      "description": "Sets the full loop duration and crossfade or blink mode. Configure continue frames first. Defaults to a two-second crossfade loop.",
+      "arguments": {
+        "MODE": {
+          "type": "STRING",
+          "defaultValue": "crossfade",
+          "menu": "continueAnimationMode"
+        },
+        "SECONDS": {
+          "type": "NUMBER",
+          "defaultValue": 2
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setBubbleReveal",
+      "blockType": "COMMAND",
+      "text": "set bubble reveal unit [UNIT] every [SECONDS] seconds layout [LAYOUT] for bubble style [STYLE]",
+      "description": "Sets CHARACTER, WORD, LINE, or BLOCK sequential reveal. WORD uses the configured delimiters; DYNAMIC reflows as text grows and RESERVED reserves the final text size.",
+      "arguments": {
+        "UNIT": {
+          "type": "STRING",
+          "defaultValue": "CHARACTER",
+          "menu": "revealUnit"
+        },
+        "SECONDS": {
+          "type": "NUMBER",
+          "defaultValue": .05
+        },
+        "LAYOUT": {
+          "type": "STRING",
+          "defaultValue": "DYNAMIC",
+          "menu": "revealLayout"
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setBubbleWordDelimiters",
+      "blockType": "COMMAND",
+      "text": "set bubble word delimiters [DELIMITERS] show [SHOW] for bubble style [STYLE]",
+      "description": "Sets the character set used by WORD reveal and chooses whether delimiters remain visible.",
+      "arguments": {
+        "DELIMITERS": {
+          "type": "STRING",
+          "defaultValue": " /"
+        },
+        "SHOW": {
+          "type": "STRING",
+          "defaultValue": "false",
+          "menu": "boolean"
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setBubbleRevealSound",
+      "blockType": "COMMAND",
+      "text": "set bubble reveal sound [ASSET] for bubble style [STYLE]",
+      "description": "Sets a named audio asset played once per CHARACTER, WORD, LINE, or BLOCK reveal.",
+      "arguments": {
+        "ASSET": {
+          "type": "STRING",
+          "defaultValue": "Typewriter"
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setBubbleVoice",
+      "blockType": "COMMAND",
+      "text": "set bubble voice [ASSET] for bubble style [STYLE]",
+      "description": "Sets the named full-voice audio asset played when the Bubble starts.",
+      "arguments": {
+        "ASSET": {
+          "type": "STRING",
+          "defaultValue": "Voice"
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "finishBubbleReveal",
+      "blockType": "COMMAND",
+      "text": "finish [UNIT] with condition [CONDITION] or timeout after [TIMEOUT] seconds",
+      "description": "Reveals the remaining units and waits for the Runtime Expression condition or timeout before completing.",
+      "arguments": {
+        "UNIT": {
+          "type": "STRING",
+          "defaultValue": "CHARACTER",
+          "menu": "revealUnit"
+        },
+        "CONDITION": {
+          "type": "STRING",
+          "defaultValue": "input == \"pressed\""
+        },
+        "TIMEOUT": {
+          "type": "NUMBER",
+          "defaultValue": 10
+        }
+      }
+    },
+    {
+      "opcode": "setBubbleShowAnimation",
+      "blockType": "COMMAND",
+      "text": "set bubble show animation [MOTION] for [SECONDS] seconds for bubble style [STYLE]",
+      "description": "Selects the animation played when a Bubble starts displaying.",
+      "arguments": {
+        "MOTION": {
+          "type": "STRING",
+          "defaultValue": "fadeIn",
+          "menu": "showMotion"
+        },
+        "SECONDS": {
+          "type": "NUMBER",
+          "defaultValue": .2
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setBubbleHideAnimation",
+      "blockType": "COMMAND",
+      "text": "set bubble hide animation [MOTION] for [SECONDS] seconds for bubble style [STYLE]",
+      "description": "Selects the animation played before a Bubble is closed. It works with both DYNAMIC and RESERVED layout.",
+      "arguments": {
+        "MOTION": {
+          "type": "STRING",
+          "defaultValue": "fadeOut",
+          "menu": "hideMotion"
+        },
+        "SECONDS": {
+          "type": "NUMBER",
+          "defaultValue": .2
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "animateBubble",
+      "blockType": "COMMAND",
+      "text": "animate this bubble [MOTION]",
+      "description": "Plays an immediate display animation such as shake, explode, or a named show/hide motion.",
+      "arguments": { "MOTION": {
+        "type": "STRING",
+        "defaultValue": "shake",
+        "menu": "motion"
+      } }
+    },
+    {
+      "opcode": "shakeBubble",
+      "blockType": "COMMAND",
+      "text": "shake this bubble direction [DIRECTION] count [COUNT] ease [EASE]",
+      "description": "Shakes the complete Bubble surface, including portrait and text, with an easing selection.",
+      "arguments": {
+        "DIRECTION": {
+          "type": "NUMBER",
+          "defaultValue": 90
+        },
+        "COUNT": {
+          "type": "NUMBER",
+          "defaultValue": 2
+        },
+        "EASE": {
+          "type": "STRING",
+          "defaultValue": "easeInOut",
+          "menu": "ease"
+        }
+      }
+    },
+    {
+      "opcode": "explodeBubble",
+      "blockType": "COMMAND",
+      "text": "explode this bubble relative scale [SCALE] count [COUNT] ease [EASE]",
+      "description": "Changes the complete Bubble surface size by a relative amount for the requested number of cycles.",
+      "arguments": {
+        "SCALE": {
+          "type": "NUMBER",
+          "defaultValue": 1.15
+        },
+        "COUNT": {
+          "type": "NUMBER",
+          "defaultValue": 2
+        },
+        "EASE": {
+          "type": "STRING",
+          "defaultValue": "easeOut",
+          "menu": "ease"
+        }
+      }
+    },
+    {
+      "opcode": "animateBubbleShape",
+      "blockType": "COMMAND",
+      "text": "animate bubble shape to [VISUAL_STYLE] speed [SPEED] for [SECONDS] seconds",
+      "description": "Transitions the Bubble outline to THINKING, DREAMING, YELLING, WAVY, WHISPERING, or another visual style.",
+      "arguments": {
+        "VISUAL_STYLE": {
+          "type": "STRING",
+          "defaultValue": "WAVY",
+          "menu": "visualStyle"
+        },
+        "SPEED": {
+          "type": "NUMBER",
+          "defaultValue": 1
+        },
+        "SECONDS": {
+          "type": "NUMBER",
+          "defaultValue": .5
+        }
+      }
+    },
+    {
+      "opcode": "say",
+      "blockType": "COMMAND",
+      "text": "say [MESSAGE]",
+      "description": "Shows or replaces this sprite's Scratch-compatible default say bubble. An empty message closes it.",
+      "arguments": { "MESSAGE": {
+        "type": "STRING",
+        "defaultValue": "Hello!"
+      } }
+    },
+    {
+      "opcode": "think",
+      "blockType": "COMMAND",
+      "text": "think [MESSAGE]",
+      "description": "Shows or replaces this sprite's Scratch-compatible default think bubble. An empty message closes it.",
+      "arguments": { "MESSAGE": {
+        "type": "STRING",
+        "defaultValue": "Hmm..."
+      } }
+    },
+    {
+      "opcode": "showWithBubbleStyle",
+      "blockType": "COMMAND",
+      "text": "show [MESSAGE] with bubble style [STYLE]",
+      "description": "Shows or replaces this sprite's Bubble. The selected style determines the complete body and tail or trail shape.",
+      "arguments": {
+        "MESSAGE": {
+          "type": "STRING",
+          "defaultValue": "Hello!"
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "say"
+        }
+      }
+    },
+    {
+      "opcode": "sayWithBubbleStyle",
+      "blockType": "COMMAND",
+      "text": "say [MESSAGE] with bubble style [STYLE]",
+      "description": "Shows or replaces this sprite's say bubble in talking animation mode. An empty message closes the basic profile.",
+      "hideFromPalette": true,
+      "arguments": {
+        "MESSAGE": {
+          "type": "STRING",
+          "defaultValue": "Hello!"
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "thinkWithBubbleStyle",
+      "blockType": "COMMAND",
+      "text": "think [MESSAGE] with bubble style [STYLE]",
+      "description": "Shows or replaces this sprite's think bubble in talking animation mode. An empty message closes the basic profile.",
+      "hideFromPalette": true,
+      "arguments": {
+        "MESSAGE": {
+          "type": "STRING",
+          "defaultValue": "Hmm..."
+        },
+        "STYLE": {
+          "type": "STRING",
+          "defaultValue": "dialogue"
+        }
+      }
+    },
+    {
+      "opcode": "setBubbleAnimationMode",
+      "blockType": "COMMAND",
+      "text": "set this bubble animation mode [MODE]",
+      "description": "Changes this sprite's bubble animation mode. Awaiting continue stops lip-sync animation and starts the configured continue frames.",
+      "arguments": { "MODE": {
+        "type": "STRING",
+        "defaultValue": "awaiting-continue",
+        "menu": "animationMode"
+      } }
+    },
+    {
+      "opcode": "waitForBubbleContinue",
+      "blockType": "COMMAND",
+      "text": "wait with this bubble until condition [CONDITION] or timeout after [TIMEOUT] seconds",
+      "description": "Switches to awaiting-continue mode, evaluates a Runtime Expression condition using variables updated by Async Input, and waits until the condition is true or the timeout expires. Zero disables the timeout.",
+      "arguments": {
+        "CONDITION": {
+          "type": "STRING",
+          "defaultValue": "input == \"pressed\""
+        },
+        "TIMEOUT": {
+          "type": "NUMBER",
+          "defaultValue": 10
+        }
+      }
+    },
+    {
+      "opcode": "waitAndCloseBubbleWithPolicy",
+      "blockType": "COMMAND",
+      "text": "wait and close this bubble using close policy [POLICY]",
+      "description": "Snapshots the named close policy, waits for its trigger, then closes this sprite's bubble and releases its resources.",
+      "arguments": { "POLICY": {
+        "type": "STRING",
+        "defaultValue": "advance-or-timeout"
+      } }
+    },
+    {
+      "opcode": "closeBubble",
+      "blockType": "COMMAND",
+      "text": "close this bubble",
+      "description": "Closes this sprite's bubble and releases its timers and rendering resources.",
+      "arguments": {}
+    },
+    {
+      "opcode": "getVersion",
+      "blockType": "REPORTER",
+      "text": "Bubble version",
+      "description": "Returns the Bubble implementation version.",
+      "arguments": {}
+    }
+  ],
+  menus: {
+    "continueAnimationMode": {
+      "acceptReporters": true,
+      "items": [{
+        "text": "クロスフェード / Crossfade",
+        "value": "crossfade"
+      }, {
+        "text": "ブリンク / Blink",
+        "value": "blink"
+      }]
+    },
+    "closePolicyTrigger": {
+      "acceptReporters": true,
+      "items": [
+        "condition",
+        "timeout",
+        "condition-or-timeout"
+      ]
+    },
+    "portraitPlacement": {
+      "acceptReporters": true,
+      "items": [
+        "none",
+        "left",
+        "right",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ]
+    },
+    "visualStyle": {
+      "acceptReporters": true,
+      "items": [
+        "NORMAL",
+        "THINKING",
+        "DREAMING",
+        "YELLING",
+        "OFF_PANEL",
+        "WAVY",
+        "WHISPERING",
+        "ANNOUNCEMENT",
+        "NARRATION",
+        "NO_BUBBLE"
+      ]
+    },
+    "placement": {
+      "acceptReporters": true,
+      "items": [
+        "up",
+        "up-up-right",
+        "up-right",
+        "right-up-right",
+        "right",
+        "right-down-right",
+        "down-right",
+        "down-down-right",
+        "down",
+        "down-down-left",
+        "down-left",
+        "left-down-left",
+        "left",
+        "left-up-left",
+        "up-left",
+        "up-up-left",
+        "HEADER_LIKE",
+        "CENTER",
+        "FOOTER_LIKE"
+      ]
+    },
+    "animationMode": {
+      "acceptReporters": true,
+      "items": [
+        "talking",
+        "awaiting-continue",
+        "idle"
+      ]
+    },
+    "revealUnit": {
+      "acceptReporters": true,
+      "items": [
+        "CHARACTER",
+        "WORD",
+        "LINE",
+        "BLOCK"
+      ]
+    },
+    "revealLayout": {
+      "acceptReporters": true,
+      "items": ["DYNAMIC", "RESERVED"]
+    },
+    "boolean": {
+      "acceptReporters": true,
+      "items": ["false", "true"]
+    },
+    "showMotion": {
+      "acceptReporters": true,
+      "items": [
+        "fadeIn",
+        "floatIn",
+        "zoomIn",
+        "riseUp"
+      ]
+    },
+    "hideMotion": {
+      "acceptReporters": true,
+      "items": [
+        "fadeOut",
+        "floatOut",
+        "zoomOut",
+        "sink"
+      ]
+    },
+    "motion": {
+      "acceptReporters": true,
+      "items": [
+        "fadeIn",
+        "floatIn",
+        "zoomIn",
+        "riseUp",
+        "fadeOut",
+        "floatOut",
+        "zoomOut",
+        "sink",
+        "shake",
+        "explode",
+        "animateBubbleShape"
+      ]
+    },
+    "ease": {
+      "acceptReporters": true,
+      "items": [
+        "linear",
+        "easeIn",
+        "easeOut",
+        "easeInOut"
+      ]
+    }
+  }
+};
+//#endregion
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-extension-data-editor@0.13.8_react@18.3.1/node_modules/@kubohiroya/turbowarp-extension-data-editor/dist/fixed-input-schema.js
+var numberToken$1 = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/u;
+var invalidNumber = Object.freeze({
+  kind: "invalid",
+  code: "fixed-number-input-invalid"
+});
+/**
+* Parse a NEW numeric draft according to NP-finite-new-input-v1.
+* Never apply this to opening/no-op raw values or use it as an owner validator.
+* Keep the validated token so negative zero, precision and exponent spelling survive.
+*/
+function parseFixedNumberInput(input) {
+  if (typeof input === "number") {
+    if (!Number.isFinite(input)) return invalidNumber;
+    return Object.freeze({
+      kind: "valid",
+      token: Object.is(input, -0) ? "-0" : String(input),
+      value: input
+    });
+  }
+  if (typeof input !== "string") return invalidNumber;
+  const token = input.trim();
+  if (!numberToken$1.test(token)) return invalidNumber;
+  const value = Number(token);
+  return Number.isFinite(value) ? Object.freeze({
+    kind: "valid",
+    token,
+    value
+  }) : invalidNumber;
+}
+//#endregion
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-extension-data-editor@0.13.8_react@18.3.1/node_modules/@kubohiroya/turbowarp-extension-data-editor/dist/fixed-input-owner.js
+var revision = "fixed-inputs-v1";
+var schemaPath = "schemas/block-editor-fixed-inputs.schema.json";
+var isNumeric = (schema) => schema.type === "number" || schema.type === "integer";
+/** Saved spellings such as `001` are projections only. A blank or nonfinite field stays readonly. */
+function readNumber(value) {
+  if (typeof value !== "string" && typeof value !== "number" || typeof value === "string" && value.trim() === "") throw new TypeError("Invalid numeric projection.");
+  const number = Number(value);
+  if (!Number.isFinite(number)) throw new TypeError("Invalid numeric projection.");
+  return number;
+}
+function accepts(schema, candidate) {
+  if (!isNumeric(schema)) return typeof candidate === "string" && schema.enum.includes(candidate);
+  let number;
+  try {
+    number = readNumber(candidate);
+  } catch (_a) {
+    return false;
+  }
+  return (schema.type !== "integer" || Number.isInteger(number)) && (schema.minimum === void 0 || number >= schema.minimum) && (schema.maximum === void 0 || number <= schema.maximum) && (schema.exclusiveMinimum === void 0 || number > schema.exclusiveMinimum) && (!schema.enum || schema.enum.includes(number));
+}
+function schemaBundle(owner, opcode, argument, schema) {
+  const { repository } = owner;
+  const source = {
+    repository,
+    path: schemaPath,
+    symbol: `/$defs/${opcode}/properties/${argument}`
+  };
+  return {
+    identity: {
+      ownerId: repository,
+      contractId: `${opcode}.${argument}`,
+      revision,
+      variantId: "fixed"
+    },
+    dialect: "draft-07",
+    root: {
+      retrievalUri: `${owner.schemas.$id}?binding=${opcode}.${argument}`,
+      document: schema,
+      artifact: {
+        role: "canonical-schema",
+        source
+      }
+    },
+    resources: [],
+    provenance: {
+      canonicalSources: [
+        source,
+        {
+          repository,
+          path: "src/block-definitions.json"
+        },
+        {
+          repository,
+          path: "src/extension.ts",
+          symbol: opcode
+        }
+      ],
+      generatedFiles: [],
+      referenceSchemas: [],
+      generationSources: []
+    }
+  };
+}
+function binding(owner, opcode, argument, schema) {
+  const numeric = isNumeric(schema);
+  const { projectChoice = (_opcode, _argument, value) => value, validate = () => true } = owner;
+  return {
+    argument,
+    schemaBundle: schemaBundle(owner, opcode, argument, schema),
+    control: numeric ? { kind: "number" } : {
+      kind: "enum",
+      choices: schema.enum.map((value) => ({
+        value,
+        label: String(value)
+      }))
+    },
+    read(value) {
+      if (numeric) return readNumber(value);
+      if (typeof value !== "string") throw new TypeError("Invalid string projection.");
+      return projectChoice(opcode, argument, value);
+    },
+    encode(value) {
+      if (numeric) {
+        const parsed = parseFixedNumberInput(value);
+        if (parsed.kind !== "valid") throw new TypeError("Invalid new number.");
+        return parsed.token;
+      }
+      if (typeof value !== "string" || !schema.enum.includes(value)) throw new TypeError("Invalid new enum value.");
+      return value;
+    },
+    validateCandidate(candidate, _context, snapshot) {
+      return accepts(schema, candidate) && validate(opcode, argument, candidate, snapshot) ? [] : [{
+        path: argument,
+        message: "Check this value before saving."
+      }];
+    }
+  };
+}
+/** Registers at once, and again for each project until disposed. */
+function startRegistration(scratch, runtime, definitions) {
+  const { gui = {} } = scratch || {};
+  const api = gui.blockEditors;
+  if (!api || api.apiVersion !== 1 || typeof api.registerFixedInputEditor !== "function") return void 0;
+  const events = runtime || {};
+  const removers = [];
+  let registered = false;
+  let disposed = false;
+  let between = false;
+  const release = () => {
+    registered = false;
+    for (const remove of removers.splice(0).reverse()) remove();
+  };
+  const register = () => {
+    if (disposed || registered) return;
+    registered = true;
+    try {
+      for (const definition of definitions) {
+        const remove = api.registerFixedInputEditor(definition);
+        if (typeof remove !== "function") throw new TypeError("Invalid fixed input registration disposer.");
+        removers.push(remove);
+      }
+    } catch (error) {
+      release();
+      throw error;
+    }
+  };
+  const restore = () => {
+    between = false;
+    try {
+      register();
+    } catch (error) {
+      console.error("Fixed input editors were not registered again:", error);
+    }
+  };
+  const suspend = () => {
+    between = true;
+    release();
+  };
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    if (events.off) {
+      events.off("RUNTIME_DISPOSED", suspend);
+      events.off("PROJECT_LOADED", restore);
+    }
+    release();
+  };
+  try {
+    register();
+    if (events.on) {
+      events.on("RUNTIME_DISPOSED", suspend);
+      events.on("PROJECT_LOADED", restore);
+    }
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+  return {
+    register,
+    betweenProjects: () => between,
+    dispose
+  };
+}
+/**
+* Registers `definitions` again for each project, until disposed. An extension that does this itself
+* must stop, or its editors are registered twice. Returns `undefined` without GUI support.
+*/
+function registerFixedInputDefinitions(scratch, runtime, definitions) {
+  const registration = startRegistration(scratch, runtime, definitions);
+  return registration && registration.dispose;
+}
+/** Builds and registers the fixed-input editors of an extension from its ID, its schemas and its own rules. */
+function createFixedInputOwnerEditors(owner) {
+  const { extensionId, repository } = owner;
+  const options = () => Object.entries(owner.schemas.$defs).map(([opcode, { properties }]) => ({
+    apiVersion: 1,
+    extensionId,
+    editorId: `${extensionId}.fixed.${opcode}`,
+    opcodes: [`${extensionId}_${opcode}`],
+    contractId: `${repository}.${opcode}.fixed`,
+    contractRevision: revision,
+    validationContext: () => ({
+      consumerId: repository,
+      nowMs: 0,
+      settings: null
+    }),
+    bindings: Object.entries(properties).map(([argument, schema]) => binding(owner, opcode, argument, schema))
+  }));
+  return {
+    options,
+    register(scratch, runtime, visibleBlocks) {
+      const visible = new Set(visibleBlocks.map((block) => `${extensionId}_${(block || {}).opcode}`));
+      return registerFixedInputDefinitions(scratch, runtime, options().filter(({ opcodes }) => opcodes.some((opcode) => visible.has(opcode))));
+    }
+  };
+}
+var block_editor_fixed_inputs_schema_default$1 = {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://kubohiroya.github.io/turbowarp-bubble/schemas/block-editor-fixed-inputs.schema.json",
+  title: "turbowarp-bubble fixed editing contracts",
+  $defs: {
+    "defineBubbleClosePolicy": {
+      "type": "object",
+      "properties": {
+        "TRIGGER": {
+          "type": "string",
+          "enum": [
+            "condition",
+            "timeout",
+            "condition-or-timeout"
+          ]
+        },
+        "TIMEOUT": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "setPortraitLayout": {
+      "type": "object",
+      "properties": {
+        "PLACEMENT": {
+          "type": "string",
+          "enum": [
+            "none",
+            "left",
+            "right",
+            "top-left",
+            "top-right",
+            "bottom-left",
+            "bottom-right"
+          ]
+        },
+        "X": { "type": "number" },
+        "Y": { "type": "number" },
+        "ZOOM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "RADIUS": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "setBubbleDistance": {
+      "type": "object",
+      "properties": { "DISTANCE": {
+        "type": "number",
+        "minimum": 0
+      } },
+      "additionalProperties": false
+    },
+    "setBubbleVisualStyle": {
+      "type": "object",
+      "properties": { "VISUAL_STYLE": {
+        "type": "string",
+        "enum": [
+          "NORMAL",
+          "THINKING",
+          "DREAMING",
+          "YELLING",
+          "OFF_PANEL",
+          "WAVY",
+          "WHISPERING",
+          "ANNOUNCEMENT",
+          "NARRATION",
+          "NO_BUBBLE"
+        ]
+      } },
+      "additionalProperties": false
+    },
+    "setBubbleTailLength": {
+      "type": "object",
+      "properties": { "LENGTH": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      } },
+      "additionalProperties": false
+    },
+    "setBubbleOffset": {
+      "type": "object",
+      "properties": {
+        "X": { "type": "number" },
+        "Y": { "type": "number" },
+        "SCALE": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "setBlinkFrames": {
+      "type": "object",
+      "properties": { "SECONDS": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      } },
+      "additionalProperties": false
+    },
+    "setLipSyncFrames": {
+      "type": "object",
+      "properties": { "SECONDS": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      } },
+      "additionalProperties": false
+    },
+    "setContinueFrames": {
+      "type": "object",
+      "properties": { "SECONDS": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      } },
+      "additionalProperties": false
+    },
+    "setBubbleReveal": {
+      "type": "object",
+      "properties": {
+        "UNIT": {
+          "type": "string",
+          "enum": [
+            "CHARACTER",
+            "WORD",
+            "LINE",
+            "BLOCK"
+          ]
+        },
+        "SECONDS": {
+          "type": "number",
+          "minimum": 0
+        },
+        "LAYOUT": {
+          "type": "string",
+          "enum": ["DYNAMIC", "RESERVED"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "setBubbleWordDelimiters": {
+      "type": "object",
+      "properties": { "SHOW": {
+        "type": "string",
+        "enum": ["false", "true"]
+      } },
+      "additionalProperties": false
+    },
+    "finishBubbleReveal": {
+      "type": "object",
+      "properties": {
+        "UNIT": {
+          "type": "string",
+          "enum": [
+            "CHARACTER",
+            "WORD",
+            "LINE",
+            "BLOCK"
+          ]
+        },
+        "TIMEOUT": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "setBubbleShowAnimation": {
+      "type": "object",
+      "properties": {
+        "MOTION": {
+          "type": "string",
+          "enum": [
+            "fadeIn",
+            "floatIn",
+            "zoomIn",
+            "riseUp"
+          ]
+        },
+        "SECONDS": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "setBubbleHideAnimation": {
+      "type": "object",
+      "properties": {
+        "MOTION": {
+          "type": "string",
+          "enum": [
+            "fadeOut",
+            "floatOut",
+            "zoomOut",
+            "sink"
+          ]
+        },
+        "SECONDS": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "animateBubble": {
+      "type": "object",
+      "properties": { "MOTION": {
+        "type": "string",
+        "enum": [
+          "fadeIn",
+          "floatIn",
+          "zoomIn",
+          "riseUp",
+          "fadeOut",
+          "floatOut",
+          "zoomOut",
+          "sink",
+          "shake",
+          "explode",
+          "animateBubbleShape"
+        ]
+      } },
+      "additionalProperties": false
+    },
+    "shakeBubble": {
+      "type": "object",
+      "properties": {
+        "DIRECTION": { "type": "number" },
+        "COUNT": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "EASE": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "easeIn",
+            "easeOut",
+            "easeInOut"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "explodeBubble": {
+      "type": "object",
+      "properties": {
+        "SCALE": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "COUNT": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "EASE": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "easeIn",
+            "easeOut",
+            "easeInOut"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "animateBubbleShape": {
+      "type": "object",
+      "properties": {
+        "VISUAL_STYLE": {
+          "type": "string",
+          "enum": [
+            "NORMAL",
+            "THINKING",
+            "DREAMING",
+            "YELLING",
+            "OFF_PANEL",
+            "WAVY",
+            "WHISPERING",
+            "ANNOUNCEMENT",
+            "NARRATION",
+            "NO_BUBBLE"
+          ]
+        },
+        "SPEED": {
+          "type": "number",
+          "minimum": 0
+        },
+        "SECONDS": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "setBubbleAnimationMode": {
+      "type": "object",
+      "properties": { "MODE": {
+        "type": "string",
+        "enum": [
+          "talking",
+          "awaiting-continue",
+          "idle"
+        ]
+      } },
+      "additionalProperties": false
+    },
+    "waitForBubbleContinue": {
+      "type": "object",
+      "properties": { "TIMEOUT": {
+        "type": "number",
+        "minimum": 0
+      } },
+      "additionalProperties": false
+    }
+  }
+};
+//#endregion
+//#region src/fixed-input-editors.ts
+function normalizeChoice$1(opcode, argument, value) {
+  const trimmed = value.trim();
+  if ([
+    "VISUAL_STYLE",
+    "UNIT",
+    "LAYOUT"
+  ].includes(argument)) return trimmed.toUpperCase();
+  if ([
+    "TRIGGER",
+    "SHOW",
+    "MODE",
+    "PLACEMENT"
+  ].includes(argument)) {
+    const lowered = trimmed.toLowerCase();
+    return opcode === "setPortraitLayout" ? lowered.replaceAll("_", "-") : lowered;
+  }
+  return trimmed;
+}
+var editors = createFixedInputOwnerEditors({
+  extensionId: extensionConfig$1.id,
+  repository: "turbowarp-bubble",
+  schemas: block_editor_fixed_inputs_schema_default$1,
+  projectChoice: normalizeChoice$1
+});
+/** TIMEOUT applies only to the triggers that use it. */
+var closePolicy = {
+  readOnlyArguments: ["CONDITION"],
+  dependencies: [{
+    selector: "TRIGGER",
+    dependents: ["TIMEOUT"]
+  }],
+  branchPolicies: [{
+    selector: "TRIGGER",
+    normalize: {
+      trim: true,
+      lowercase: true
+    },
+    cases: [
+      {
+        values: ["condition"],
+        activeDependents: [],
+        requireOnSelectorChange: [{
+          argument: "CONDITION",
+          rule: "nonempty-string"
+        }]
+      },
+      {
+        values: ["timeout"],
+        activeDependents: ["TIMEOUT"]
+      },
+      {
+        values: ["condition-or-timeout"],
+        activeDependents: ["TIMEOUT"],
+        requireOnSelectorChange: [{
+          argument: "CONDITION",
+          rule: "nonempty-string"
+        }]
+      }
+    ]
+  }]
+};
+var fixedInputEditorOptions$1 = () => editors.options().map((options) => options.opcodes[0] === `${extensionConfig$1.id}_defineBubbleClosePolicy` ? {
+  ...options,
+  ...closePolicy
+} : options);
+/** Optional GUI capability; ordinary runtime/composition consumers do not load the editor. */
+var registerFixedInputEditors$1 = (scratch, runtime) => registerFixedInputDefinitions(scratch, runtime, fixedInputEditorOptions$1());
+//#endregion
+//#region src/placement.ts
+var bubbleDirectionNames = [
+  "up",
+  "up-up-right",
+  "up-right",
+  "right-up-right",
+  "right",
+  "right-down-right",
+  "down-right",
+  "down-down-right",
+  "down",
+  "down-down-left",
+  "down-left",
+  "left-down-left",
+  "left",
+  "left-up-left",
+  "up-left",
+  "up-up-left"
+];
+var bubbleBackgroundRegions = [
+  "HEADER_LIKE",
+  "CENTER",
+  "FOOTER_LIKE"
+];
+var aliasToDirection = /* @__PURE__ */ new Map([
+  ["east", "right"],
+  ["east-northeast", "right-up-right"],
+  ["east-southeast", "right-down-right"],
+  ["north", "up"],
+  ["northeast", "up-right"],
+  ["north-northeast", "up-up-right"],
+  ["northwest", "up-left"],
+  ["north-northwest", "up-up-left"],
+  ["south", "down"],
+  ["southeast", "down-right"],
+  ["south-southeast", "down-down-right"],
+  ["southwest", "down-left"],
+  ["south-southwest", "down-down-left"],
+  ["west", "left"],
+  ["west-northwest", "left-up-left"],
+  ["west-southwest", "left-down-left"]
+]);
+var directionSet = new Set(bubbleDirectionNames);
+var backgroundRegionSet = new Set(bubbleBackgroundRegions);
+var intermediateDirectionOffset = Math.SQRT2 - 1;
+var directionVectors = Object.freeze({
+  down: {
+    x: 0,
+    y: -1
+  },
+  "down-down-left": {
+    x: -intermediateDirectionOffset,
+    y: -1
+  },
+  "down-down-right": {
+    x: intermediateDirectionOffset,
+    y: -1
+  },
+  "down-left": {
+    x: -1,
+    y: -1
+  },
+  "down-right": {
+    x: 1,
+    y: -1
+  },
+  left: {
+    x: -1,
+    y: 0
+  },
+  "left-down-left": {
+    x: -1,
+    y: -intermediateDirectionOffset
+  },
+  "left-up-left": {
+    x: -1,
+    y: intermediateDirectionOffset
+  },
+  right: {
+    x: 1,
+    y: 0
+  },
+  "right-down-right": {
+    x: 1,
+    y: -intermediateDirectionOffset
+  },
+  "right-up-right": {
+    x: 1,
+    y: intermediateDirectionOffset
+  },
+  up: {
+    x: 0,
+    y: 1
+  },
+  "up-left": {
+    x: -1,
+    y: 1
+  },
+  "up-right": {
+    x: 1,
+    y: 1
+  },
+  "up-up-left": {
+    x: -intermediateDirectionOffset,
+    y: 1
+  },
+  "up-up-right": {
+    x: intermediateDirectionOffset,
+    y: 1
+  }
+});
+function normalizedVectorComponent(value) {
+  if (Math.abs(value) < 1e-12) return 0;
+  if (Math.abs(1 - Math.abs(value)) < 1e-12) return Math.sign(value);
+  return value;
+}
+/** Accepts API values and numeric strings supplied by Scratch block inputs. */
+function normalizeBubblePlacement(value) {
+  if (typeof value === "number") {
+    if (!Number.isFinite(value) || value < 0 || value > 360) throw new TypeError("Bubble placement angle must be from 0 through 360.");
+    return Object.freeze({
+      basis: "actor",
+      direction: value === 360 ? 0 : value
+    });
+  }
+  if (typeof value !== "string" || value.trim().length === 0) throw new TypeError("Bubble placement must be a direction, angle, or region.");
+  const trimmed = value.trim();
+  const region = trimmed.toUpperCase();
+  if (backgroundRegionSet.has(region)) return Object.freeze({
+    basis: "background",
+    region
+  });
+  const direction = trimmed.toLowerCase();
+  if (directionSet.has(direction)) return Object.freeze({
+    basis: "actor",
+    direction
+  });
+  const alias = aliasToDirection.get(direction);
+  if (alias) return Object.freeze({
+    basis: "actor",
+    direction: alias
+  });
+  const degrees = Number(trimmed);
+  if (Number.isFinite(degrees) && degrees >= 0 && degrees <= 360) return Object.freeze({
+    basis: "actor",
+    direction: degrees === 360 ? 0 : degrees
+  });
+  throw new TypeError("Bubble placement is invalid.");
+}
+function bubbleDirectionVector(direction) {
+  if (typeof direction === "string") return directionVectors[direction];
+  const radians = direction * Math.PI / 180;
+  return Object.freeze({
+    x: normalizedVectorComponent(Math.sin(radians)),
+    y: normalizedVectorComponent(Math.cos(radians))
+  });
+}
+//#endregion
+//#region src/actor-transform.ts
+var defaultBubbleOffset = Object.freeze({
+  x: 0,
+  y: 0,
+  scalePercent: 100
+});
+function requireFinite(value, label) {
+  if (typeof value !== "number" || !Number.isFinite(value)) throw new TypeError(`${label} must be a finite number.`);
+  return value;
+}
+function normalizeBubbleDistance(value) {
+  const distance = requireFinite(value, "Bubble distance");
+  if (distance < 0) throw new TypeError("Bubble distance must be zero or greater.");
+  return distance;
+}
+function normalizeBubbleTailLength(value) {
+  const length = requireFinite(value, "Bubble tail length");
+  if (length <= 0) throw new TypeError("Bubble tail length must be greater than zero.");
+  return length;
+}
+function normalizeBubbleOffset(value) {
+  if (!Array.isArray(value) || value.length !== 2 && value.length !== 3) throw new TypeError("Bubble offset must be [x, y] or [x, y, scale].");
+  const x = requireFinite(value[0], "Bubble offset x");
+  const y = requireFinite(value[1], "Bubble offset y");
+  const scalePercent = requireFinite(value.length === 3 ? value[2] : 100, "Bubble offset scale");
+  if (scalePercent <= 0) throw new TypeError("Bubble offset scale must be greater than zero.");
+  return Object.freeze({
+    x,
+    y,
+    scalePercent
+  });
+}
+function actorRelativeBubbleCenter(input) {
+  const actorCenterX = (input.bounds.left + input.bounds.right) / 2;
+  const actorCenterY = (input.bounds.top + input.bounds.bottom) / 2;
+  const vector = bubbleDirectionVector(input.direction);
+  const gap = input.distance + input.tailLength;
+  const horizontalDistance = vector.x < 0 ? actorCenterX - input.bounds.left + gap + input.bubbleWidth / 2 : input.bounds.right - actorCenterX + gap + input.bubbleWidth / 2;
+  const verticalDistance = vector.y < 0 ? actorCenterY - input.bounds.bottom + gap + input.bubbleHeight / 2 : input.bounds.top - actorCenterY + gap + input.bubbleHeight / 2;
+  const placementScale = Math.min(vector.x === 0 ? Number.POSITIVE_INFINITY : horizontalDistance / Math.abs(vector.x), vector.y === 0 ? Number.POSITIVE_INFINITY : verticalDistance / Math.abs(vector.y));
+  return Object.freeze({
+    x: actorCenterX + vector.x * placementScale + input.offset.x,
+    y: actorCenterY + vector.y * placementScale + input.offset.y
+  });
+}
+//#endregion
 //#region src/inline-appearance.ts
 function normalizeInlineAppearance$1(value) {
   if (value === void 0) return void 0;
@@ -14529,7 +14581,7 @@ var builtInBubbleStyles = Object.freeze([Object.freeze({
   textStyle: "default"
 })]);
 var EXTENSION_DOCS_URI = "https://kubohiroya.github.io/turbowarp-bubble/";
-var EXTENSION_VERSION = "0.27.2";
+var EXTENSION_VERSION = "0.27.3";
 var BLOCK_ICON_URI = extensionConfig$1.blockIconURI;
 function extensionError(message) {
   const error = /* @__PURE__ */ new Error(`[Bubble] ${message}`);
@@ -14546,11 +14598,13 @@ var BubbleExtension = class {
     _defineProperty(this, "waits", /* @__PURE__ */ new Map());
     _defineProperty(this, "waitScheduler", void 0);
     _defineProperty(this, "composition", null);
+    _defineProperty(this, "removeSpeech", void 0);
     _defineProperty(this, "disposed", false);
     _defineProperty(this, "fixedEditorsDispose", void 0);
     if (!runtime) throw extensionError("TurboWarp runtime is unavailable.");
     this.runtime = runtime;
     this.options = options;
+    this.removeSpeech = installSpeech(runtime, this.styles);
     this.waitScheduler = options.scheduler ?? Object.freeze({
       setTimeout: (callback, milliseconds) => globalThis.setTimeout(callback, milliseconds),
       clearTimeout: (handle) => globalThis.clearTimeout(handle)
@@ -15006,6 +15060,7 @@ var BubbleExtension = class {
   async disposeBubbles() {
     if (this.disposed) return;
     this.disposed = true;
+    this.removeSpeech?.();
     this.cancelAllWaits("Bubble extension was disposed.");
     if (this.composition) await this.composition.dispose();
     this.handles.clear();
