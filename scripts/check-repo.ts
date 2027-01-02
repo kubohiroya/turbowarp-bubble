@@ -1,3 +1,5 @@
+// What only this extension needs. `turbowarp-extension-tools repo check` runs first and checks
+// what the whole family shares.
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import process from "node:process";
@@ -14,24 +16,11 @@ interface PackageManifest {
 }
 
 interface RepoPolicy {
-  profile: string;
-  packageName: string;
-  extensionId: string;
-  standaloneBundle: string;
-  compositionBundle: string;
-  typesEntry: string;
-  readmes: {
-    english: string;
-    japanese: string;
-  };
   companionVersions: {
     "@kubohiroya/turbowarp-svg-text": string;
     "@kubohiroya/turbowarp-asset-cache": string;
     "@kubohiroya/turbowarp-async-input": string;
     "@kubohiroya/turbowarp-runtime-expression": string;
-  };
-  minimumRuntimeCapabilities: {
-    "@kubohiroya/turbowarp-asset-cache": string;
   };
   integrationIssues: string[];
 }
@@ -103,33 +92,15 @@ if (typeof version !== "string" || !/^\d+\.\d+\.\d+$/u.test(version)) {
   throw new Error("package.json must contain a stable semantic version.");
 }
 
-if (policy.profile !== "extension-composition-with-third-party-notices") {
-  throw new Error("repo-policy.json has an unexpected profile.");
-}
-if (policy.packageName !== manifest.name) {
-  throw new Error("repo-policy.json packageName must match package.json name.");
+if (manifest.name !== "@kubohiroya/turbowarp-bubble") {
+  throw new Error("package.json has an unexpected name.");
 }
 if (manifest.homepage !== "https://kubohiroya.github.io/turbowarp-bubble/") {
   throw new Error("package.json homepage must point to GitHub Pages.");
 }
-if (policy.readmes?.japanese !== "README.ja.md") {
-  throw new Error("repo-policy.json must identify README.ja.md.");
-}
-
 if (manifest.files?.includes("README_ja.md")) {
   throw new Error("package.json files must not include README_ja.md.");
 }
-for (const requiredFile of [
-  "README.md",
-  "README.ja.md",
-  "LICENSE",
-  "THIRD_PARTY_NOTICES.md",
-]) {
-  if (!manifest.files?.includes(requiredFile)) {
-    throw new Error(`package.json files must include ${requiredFile}.`);
-  }
-}
-
 requireText(readme, "English | [日本語](README.ja.md)", "README.md");
 requireText(japaneseReadme, "[English](README.md) | 日本語", "README.ja.md");
 forbidText(readme, "README_ja.md", "README.md");
